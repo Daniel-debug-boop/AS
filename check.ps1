@@ -5,7 +5,7 @@ param(
     [string]$Command = "all",
 
     [Parameter(ValueFromRemainingArguments = $true)]
-    [string[]]$Arguments
+    [string[]]$RemainingArgs
 )
 
 $ErrorActionPreference = "Stop"
@@ -45,7 +45,7 @@ switch ($Command) {
         Write-Host "== Unit tests =="
         Invoke-PythonCheck @("-m", "unittest", "discover", "-s", "tests", "-v")
         Write-Host "== Link checks =="
-        Invoke-PythonCheck (@("scripts/check_links.py") + $Arguments)
+        Invoke-PythonCheck (@("scripts/check_links.py") + $RemainingArgs)
         Write-Host "== Attributions =="
         if (Test-Path "assets") {
             Invoke-PythonCheck @("scripts/attributions.py", "--sidecars", "assets", "--out", "ATTRIBUTIONS.md")
@@ -55,21 +55,21 @@ switch ($Command) {
     }
     "manifests" { Invoke-PythonCheck @("scripts/validate_manifests.py") }
     "tests" { Invoke-PythonCheck @("-m", "unittest", "discover", "-s", "tests", "-v") }
-    "links" { Invoke-PythonCheck (@("scripts/check_links.py") + $Arguments) }
+    "links" { Invoke-PythonCheck (@("scripts/check_links.py") + $RemainingArgs) }
     "attributions" {
         if (Test-Path "assets") {
-            Invoke-PythonCheck (@("scripts/attributions.py", "--sidecars", "assets", "--out", "ATTRIBUTIONS.md") + $Arguments)
+            Invoke-PythonCheck (@("scripts/attributions.py", "--sidecars", "assets", "--out", "ATTRIBUTIONS.md") + $RemainingArgs)
         } else {
             Write-Host "Skipped: no assets sidecar directory exists yet."
         }
     }
     "room" {
-        if (-not $Arguments -or $Arguments.Count -lt 1) { throw "Usage: .\check.ps1 room path\to\room.glb" }
-        Invoke-PythonCheck @("scripts/audit_glb.py", $Arguments[0], "--room", "--budget-from", $ManifestBudget)
+        if (-not $RemainingArgs -or $RemainingArgs.Count -lt 1) { throw "Usage: .\check.ps1 room path\to\room.glb" }
+        Invoke-PythonCheck @("scripts/audit_glb.py", $RemainingArgs[0], "--room", "--budget-from", $ManifestBudget)
     }
     "cluster" {
-        if (-not $Arguments -or $Arguments.Count -lt 1) { throw "Usage: .\check.ps1 cluster street.glb room1.glb ..." }
-        Invoke-PythonCheck (@("scripts/audit_cluster.py") + $Arguments + @("--budget-from", $ManifestBudget))
+        if (-not $RemainingArgs -or $RemainingArgs.Count -lt 1) { throw "Usage: .\check.ps1 cluster street.glb room1.glb ..." }
+        Invoke-PythonCheck (@("scripts/audit_cluster.py") + $RemainingArgs + @("--budget-from", $ManifestBudget))
     }
 }
 
