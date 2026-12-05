@@ -35,10 +35,15 @@ def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
     def add(name: str, value: Any, cap: Any, passed: bool | None, detail: str) -> None:
         checks.append({"check": name, "value": value, "cap": cap, "passed": passed, "detail": detail})
 
-    required_meta = ("scenario_id", "build_id", "engine", "engine_version", "os", "cpu", "target_hardware_label")
+    required_meta = ("scenario_id", "build_id", "engine", "engine_version", "os", "cpu", "gpu_adapter_label", "target_hardware_label")
     missing_meta = [key for key in required_meta if not metadata.get(key)]
     add("capture_identity", missing_meta or "complete", "all required metadata", not missing_meta,
         "missing: " + ", ".join(missing_meta) if missing_meta else "capture identity present")
+
+    system_ram_gb = metadata.get("system_ram_gb")
+    ram_valid = isinstance(system_ram_gb, (int, float)) and not isinstance(system_ram_gb, bool) and system_ram_gb > 0
+    add("system_ram_gb", system_ram_gb, "positive hardware value", ram_valid,
+        f"{system_ram_gb} GB" if ram_valid else "missing or invalid system RAM metadata")
 
     sample_count = metrics.get("sample_count")
     min_samples = int(budget.get("min_samples", 1))
@@ -88,9 +93,13 @@ def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
             "not required by this budget; CPU frame time is not a GPU measurement")
 
     label = metadata.get("target_hardware_label", "")
-    if not label or str(label).startswith("replace-"):
+    if not label or str(label).startswith("replace-") or str(label).lower() == "unknown":
         add("target_hardware_confirmation", label, "confirmed hardware", False,
             "replace the example hardware label with the exact tested device")
+    gpu_label = metadata.get("gpu_adapter_label", "")
+    if not gpu_label or str(gpu_label).startswith("replace-") or str(gpu_label).lower() == "unknown":
+        add("gpu_adapter_confirmation", gpu_label, "exact GPU adapter", False,
+            "record the actual GPU/adapter used for the capture")
 
     return checks
 
