@@ -1,7 +1,7 @@
 # Shortcuts for the checks in this repo. `make` alone lists them.
 # They all call ./check.sh so there is exactly one implementation.
 
-.PHONY: help check manifests links attributions room cluster clean
+.PHONY: help check manifests tests links attributions room cluster clean
 
 help:
 	@sed -n '2,6p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
@@ -18,6 +18,9 @@ check:
 
 manifests:
 	@./check.sh manifests
+
+tests:
+	@./check.sh tests
 
 links:
 	@./check.sh links
