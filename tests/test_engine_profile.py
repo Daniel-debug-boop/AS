@@ -1,0 +1,55 @@
+import unittest
+from pathlib import Path
+
+from scripts.validate_engine_profile import validate
+
+
+class EngineProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.profile = {
+            "metadata": {
+                "scenario_id": "slice-worst-case", "build_id": "abc123",
+                "engine": "Godot", "engine_version": {"major": 4, "minor": 4},
+                "os": "Windows", "cpu": "Intel Core i5",
+                "target_hardware_label": "ThinkPad test device"
+            },
+            "metrics": {
+                "sample_count": 2000, "frame_time_p95_ms": 28.0,
+                "physics_time_p95_ms": 3.0, "video_memory_peak_bytes": 512 * 1024 * 1024,
+                "draw_calls_max": 500, "primitives_max": 800000,
+                "streaming_hitch_max_ms": 50.0, "gpu_frame_time_p95_ms": None
+            },
+            "evidence": {"gpu_trace_path": ""}
+        }
+        self.budget = {
+            "min_samples": 1800, "frame_time_p95_ms_max": 33.3,
+            "physics_time_p95_ms_max": 8.0, "video_memory_peak_mb_max": 768,
+            "draw_calls_max": 900, "primitives_max": 1500000,
+            "streaming_hitch_ms_max": 100, "require_gpu_trace": False
+        }
+
+    def test_valid_cpu_and_renderer_capture_passes_without_claiming_gpu_measurement(self):
+        checks = validate(self.profile, self.budget, Path("profile.json"))
+        self.assertTrue(all(item["passed"] is True for item in checks))
+
+    def test_missing_memory_counter_does_not_pass_as_zero(self):
+        self.profile["metrics"]["video_memory_peak_bytes"] = None
+        checks = validate(self.profile, self.budget, Path("profile.json"))
+        memory = next(item for item in checks if item["check"] == "video_memory_peak_bytes")
+        self.assertFalse(memory["passed"])
+
+    def test_gpu_required_without_gpu_trace_does_not_pass(self):
+        self.budget["require_gpu_trace"] = True
+        checks = validate(self.profile, self.budget, Path("profile.json"))
+        gpu = next(item for item in checks if item["check"] == "gpu_profile")
+        self.assertFalse(gpu["passed"])
+
+    def test_example_hardware_label_is_not_accepted(self):
+        self.profile["metadata"]["target_hardware_label"] = "replace-with-exact-device"
+        checks = validate(self.profile, self.budget, Path("profile.json"))
+        hardware = next(item for item in checks if item["check"] == "target_hardware_confirmation")
+        self.assertFalse(hardware["passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()
