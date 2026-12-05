@@ -38,6 +38,12 @@ def main() -> int:
         value = sidecar.get(key)
         if not isinstance(value, str) or not value.strip() or "replace-" in value.lower() or value.strip().lower() == "unknown":
             blockers.append(f"{key} must contain a confirmed value")
+    axis_mapping = str(sidecar.get("axis_mapping", "")).lower()
+    if axis_mapping.startswith("document exact") or "replace-" in axis_mapping:
+        blockers.append("axis_mapping must state the actual source-to-engine axis conversion")
+    attribution = str(sidecar.get("attribution", "")).lower()
+    if "exact required attribution" in attribution or "replace-" in attribution:
+        blockers.append("attribution must contain the actual credit or explicitly state none")
     pipeline = sidecar.get("transform_pipeline")
     if not isinstance(pipeline, list) or not pipeline or any(
         not isinstance(step, str) or "replace-" in step.lower() or step.lower().startswith("tool version")
