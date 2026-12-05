@@ -34,10 +34,13 @@ def main() -> int:
         if not isinstance(value, str) or not value.strip() or value.strip().lower() in {"unknown", "replace-me", "verify"} or "replace-with" in value.lower():
             blockers.append(".".join(path) + " must be replaced with a confirmed value")
 
+    project = brief.get("project") if isinstance(brief.get("project"), dict) else {}
     engine = brief.get("engine") if isinstance(brief.get("engine"), dict) else {}
     geography = brief.get("geography") if isinstance(brief.get("geography"), dict) else {}
+    require_known(("project", "name"), project.get("name"))
+    require_known(("project", "core_verb"), project.get("core_verb"))
     require_known(("engine", "version"), engine.get("version"))
-    for key in ("place", "dataset_id", "source_crs", "target_crs", "aoi_bounds"):
+    for key in ("place", "dataset_id", "dataset_release_or_date", "source_crs", "target_crs", "aoi_bounds"):
         require_known(("geography", key), geography.get(key))
 
     hardware = brief.get("target_hardware") if isinstance(brief.get("target_hardware"), dict) else {}
