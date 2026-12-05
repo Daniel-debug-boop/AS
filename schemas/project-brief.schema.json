@@ -52,7 +52,7 @@
       "type": "object",
       "required": ["scope_class", "exterior_buildings_max", "enterable_buildings_max", "rooms_max", "core_loop_steps", "non_goals"],
       "properties": {
-        "scope_class": {"enum": ["single_space", "city_block", "city_district"]},
+        "scope_class": {"enum": ["single_space", "city_block", "city_district", "district_with_interiors"]},
         "exterior_buildings_max": {"type": "integer", "minimum": 1, "maximum": 24},
         "enterable_buildings_max": {"type": "integer", "minimum": 0, "maximum": 6},
         "rooms_max": {"type": "integer", "minimum": 0, "maximum": 24},
