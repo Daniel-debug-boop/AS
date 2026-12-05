@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("all", "manifests", "tests", "brief", "links", "attributions", "room", "cluster")]
+    [ValidateSet("all", "manifests", "tests", "brief", "sidecars", "links", "attributions", "room", "cluster")]
     [string]$Command = "all",
 
     [Parameter(ValueFromRemainingArguments = $true)]
@@ -30,6 +30,14 @@ function Ensure-Python {
     }
 }
 
+function Invoke-SidecarChecks {
+    $SidecarDir = if ($env:SIDECARS) { $env:SIDECARS } else { "assets" }
+    if (-not (Test-Path $SidecarDir)) { Write-Host "Skipped: no sidecar directory '$SidecarDir'."; return }
+    $Files = Get-ChildItem -Path $SidecarDir -Filter "*.sidecar.json" -File -Recurse
+    if (-not $Files) { Write-Host "Skipped: no *.sidecar.json files in '$SidecarDir'."; return }
+    foreach ($File in $Files) { Invoke-PythonCheck @("scripts/validate_asset_sidecar.py", $File.FullName) }
+}
+
 function Invoke-BriefCheck {
     $Brief = if ($env:PROJECT_BRIEF) { $env:PROJECT_BRIEF } else { "docs/project-brief.json" }
     if (-not (Test-Path $Brief)) { throw "Missing $Brief. Copy templates/project-brief.example.json and fill confirmed values first." }
@@ -53,6 +61,7 @@ switch ($Command) {
         if (Test-Path "docs/project-brief.json") { Write-Host "== G0 project brief =="; Invoke-BriefCheck } else { Write-Host "G0 brief skipped: docs/project-brief.json not created yet." }
         Write-Host "== Link checks =="
         Invoke-PythonCheck (@("scripts/check_links.py") + $RemainingArgs)
+        Write-Host "== Provenance sidecars =="; Invoke-SidecarChecks
         Write-Host "== Attributions =="
         if (Test-Path "assets") {
             Invoke-PythonCheck @("scripts/attributions.py", "--sidecars", "assets", "--out", "ATTRIBUTIONS.md")
@@ -63,6 +72,7 @@ switch ($Command) {
     "manifests" { Invoke-PythonCheck @("scripts/validate_manifests.py") }
     "tests" { Invoke-PythonCheck @("-m", "unittest", "discover", "-s", "tests", "-v") }
     "brief" { Invoke-BriefCheck }
+    "sidecars" { Invoke-SidecarChecks }
     "links" { Invoke-PythonCheck (@("scripts/check_links.py") + $RemainingArgs) }
     "attributions" {
         if (Test-Path "assets") {
