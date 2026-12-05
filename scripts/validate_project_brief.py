@@ -39,8 +39,10 @@ def main() -> int:
     geography = brief.get("geography") if isinstance(brief.get("geography"), dict) else {}
     require_known(("project", "name"), project.get("name"))
     require_known(("project", "core_verb"), project.get("core_verb"))
+    require_known(("engine", "id"), engine.get("id"))
     require_known(("engine", "version"), engine.get("version"))
-    for key in ("place", "dataset_id", "dataset_release_or_date", "source_crs", "target_crs", "aoi_bounds"):
+    require_known(("engine", "renderer"), engine.get("renderer"))
+    for key in ("place", "dataset_id", "dataset_release_or_date", "source_crs", "target_crs", "vertical_datum", "aoi_bounds"):
         require_known(("geography", key), geography.get(key))
 
     hardware = brief.get("target_hardware") if isinstance(brief.get("target_hardware"), dict) else {}
@@ -55,6 +57,8 @@ def main() -> int:
             blockers.append(f"references.{index} must be an object")
             continue
         require_known(("references", str(index), "url"), reference.get("url"))
+        if isinstance(reference.get("url"), str) and not reference["url"].startswith("https://"):
+            blockers.append(f"references.{index}.url must use HTTPS")
         require_known(("references", str(index), "rights"), reference.get("rights"))
 
     for blocker in blockers:
