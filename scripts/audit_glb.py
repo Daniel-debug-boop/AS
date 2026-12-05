@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Audit a .glb against the production budget before it may enter an engine.
 
-Parses the binary glTF container directly (no dependencies) and measures what an
-engine would actually pay for: triangles, draw calls, material count, texture
-bytes, world-space bounding box, root scale, and whether any primitive has no
-texture at all.
+Parses the binary glTF container directly (no dependencies) and measures static content
+metrics: triangles, draw calls, material count, embedded texture payload bytes, bounds,
+root scale, and base-color bindings. It cannot measure decoded texture allocation,
+GPU VRAM, or runtime frame time.
 
 The budget comes from a manifest's `defaults.budget` block:
 
@@ -259,7 +259,7 @@ def measure(path: Path) -> dict:
             deviation = max(abs(float(value) - 1.0) for value in scale)
             stats["root_scale_max_deviation"] = max(stats["root_scale_max_deviation"], deviation)
 
-    if lo[0] is not math.inf:
+    if math.isfinite(lo[0]):
         stats["bbox_min"] = [round(v, 4) for v in lo]
         stats["bbox_max"] = [round(v, 4) for v in hi]
         stats["size_m"] = [round(hi[i] - lo[i], 4) for i in range(3)]
@@ -395,7 +395,8 @@ def main() -> int:
 
     if args.json:
         print(json.dumps({"asset": str(path), "budget": budget, "stats": stats,
-                          "checks": checks, "passed": not failed}, indent=2))
+                          "checks": checks, "passed": not failed,
+                          "requires_engine_validation": ["texture_vram_mb_max", "p95_frame_time"]}, indent=2))
     else:
         print(f"\n  {path}  ({stats['file_bytes'] / 1024 / 1024:.2f} MB)\n")
         print(f"  triangles        {stats['triangles']:>12,}")
