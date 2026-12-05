@@ -444,6 +444,44 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "A high-value addition: local MCP with asset search, license-check and curated-stack tools; no hosted account required."
+    },
+    {
+      "id": "mcp-unreal-official-epic",
+      "name": "Epic Games Unreal Engine MCP (official Claude Code plugin)",
+      "category": "mcp_server",
+      "access_method": "direct_download",
+      "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin",
+      "api_docs_url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT plugin code. Requires Unreal Editor's ModelContextProtocol and AllToolsets plugins; Unreal Engine licensing remains separate."
+      },
+      "tags": [
+        "mcp",
+        "unreal",
+        "epic_games",
+        "claude_code",
+        "blueprints",
+        "materials",
+        "niagara",
+        "sequencer",
+        "testing"
+      ],
+      "agent_instructions": "Use this official Epic integration when the project already targets Unreal and the agent is Claude Code. Install `/plugin install unreal-engine-skills-for-claude-code@claude-plugins-official`, enable ModelContextProtocol and AllToolsets in the editor, start the editor server using `ModelContextProtocol.StartServer`, and generate client config with `ModelContextProtocol.GenerateClientConfig ClaudeCode`. Verify `/mcp` and run a read-only `List all actors in the current level` request before editing. Default endpoint is localhost port 8000 path /mcp; do not expose it publicly. For other MCP clients, compare the community `mcp-unreal` entry instead.",
+      "endpoints": [
+        "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/blob/main/skills/unreal-mcp/references/setup.md"
+      ],
+      "example_request": "ModelContextProtocol.StartServer  # run in Unreal Editor console",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Official Epic alternative to the community Unreal MCP bridge; Claude Code-specific plugin with broad editor toolsets."
     }
   ]
 }
