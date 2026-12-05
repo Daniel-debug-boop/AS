@@ -34,10 +34,16 @@ def main() -> int:
         print(f"SIDECAR FAIL {location}: {error.message}")
     blockers = []
     for key in ("asset_id", "source_entry_id", "dataset_name", "dataset_version_or_date",
-                "download_query_or_bbox", "source_crs", "target_crs", "units_before", "license_spdx"):
+                "download_query_or_bbox", "source_crs", "target_crs", "units_before", "axis_mapping", "license_spdx", "attribution"):
         value = sidecar.get(key)
         if not isinstance(value, str) or not value.strip() or "replace-" in value.lower() or value.strip().lower() == "unknown":
             blockers.append(f"{key} must contain a confirmed value")
+    pipeline = sidecar.get("transform_pipeline")
+    if not isinstance(pipeline, list) or not pipeline or any(
+        not isinstance(step, str) or "replace-" in step.lower() or step.lower().startswith("tool version")
+        for step in pipeline
+    ):
+        blockers.append("transform_pipeline must contain exact tool versions and commands")
     source_url = sidecar.get("source_url", "")
     if not isinstance(source_url, str) or not source_url.startswith("https://") or "replace-" in source_url.lower():
         blockers.append("source_url must use HTTPS")
@@ -53,6 +59,8 @@ def main() -> int:
             try:
                 document = json.loads(manifest_path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
+                continue
+            if not isinstance(document, dict):
                 continue
             if document.get("manifest_id") == manifest_id:
                 manifest_found = any(
