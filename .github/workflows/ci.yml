@@ -54,4 +54,4 @@ jobs:
           python-version: "3.11"
       - name: Run native PowerShell validation
         shell: pwsh
-        run: .\check.ps1 all
+        run: .\check.ps1 all --timeout 5 --jobs 16
