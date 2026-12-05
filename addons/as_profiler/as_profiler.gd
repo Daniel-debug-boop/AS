@@ -9,6 +9,8 @@ class_name ASProfiler
 @export var output_path: String = "user://as_profile.json"
 @export var build_id: String = "replace-with-git-commit"
 @export var target_hardware_label: String = "replace-with-exact-device"
+@export var gpu_adapter_label: String = "replace-with-exact-gpu-adapter"
+@export var system_ram_gb: float = 0.0
 @export var display_resolution_label: String = "1280x720"
 @export var quality_preset: String = "low"
 
@@ -74,6 +76,8 @@ func _finish_capture() -> void:
             "cpu": OS.get_processor_name(),
             "logical_cpu_count": OS.get_processor_count(),
             "target_hardware_label": target_hardware_label,
+            "gpu_adapter_label": gpu_adapter_label,
+            "system_ram_gb": system_ram_gb,
             "display_resolution": display_resolution_label,
             "quality_preset": quality_preset,
             "renderer": ProjectSettings.get_setting("rendering/renderer/rendering_method", "unknown"),
