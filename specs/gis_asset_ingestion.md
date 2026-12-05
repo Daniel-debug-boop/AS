@@ -66,4 +66,4 @@ Every converted chunk/asset must record source manifest and entry IDs, source UR
 - Bad GIS geometry: isolate feature ID, preserve raw data, repair derived copy and record it.
 - Chunk seam: regenerate both neighbors using the same transform/grid and rerun seam inspection.
 
-An asset advances only when provenance, cleanup, static checks and target-engine inspection agree.
+Validate every sidecar with `python scripts/validate_asset_sidecar.py path/to/asset.sidecar.json`. The validator checks the sidecar schema and confirms that the recorded manifest/entry pair exists in the AS manifests. An asset advances only when provenance, cleanup, static checks and target-engine inspection agree.
