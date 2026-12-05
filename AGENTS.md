@@ -22,7 +22,9 @@ artifact is measured before it enters the engine.
 
 ---
 
-The production workflow lives in [`game-studio-foreman/AGENTS.md`](game-studio-foreman/AGENTS.md). For every project, combine these source, license and optimization rules with its G0–G6 gates, task-specific skill and genre playbook. The root constitution remains authoritative for source and asset validation.\n\n## 1. Route before you build
+The production workflow lives in [`game-studio-foreman/AGENTS.md`](game-studio-foreman/AGENTS.md). For every project, combine these source, license and optimization rules with its G0–G6 gates, task-specific skill and genre playbook. The root constitution remains authoritative for source and asset validation.
+
+## 1. Route before you build
 
 Read the manifests in this order and take the first source that satisfies the request.
 
