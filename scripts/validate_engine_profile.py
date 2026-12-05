@@ -26,6 +26,17 @@ def percentile_value(metrics: dict, key: str) -> float | None:
     return value if math.isfinite(value) and value >= 0 else None
 
 
+
+def normalize_budget(budget_doc: dict) -> dict:
+    budget = budget_doc.get("performance_budget", budget_doc)
+    if not isinstance(budget, dict):
+        raise ValueError("budget must be an object or a project brief with performance_budget")
+    budget = dict(budget)
+    if "min_profile_samples" in budget and "min_samples" not in budget:
+        budget["min_samples"] = budget["min_profile_samples"]
+    return budget
+
+
 def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
     metrics = profile.get("metrics") if isinstance(profile.get("metrics"), dict) else {}
     metadata = profile.get("metadata") if isinstance(profile.get("metadata"), dict) else {}
@@ -120,12 +131,7 @@ def main() -> int:
     try:
         profile = load_json(args.profile)
         budget_doc = load_json(args.budget)
-        budget = budget_doc.get("performance_budget", budget_doc)
-        if not isinstance(budget, dict):
-            raise ValueError("budget must be an object or a project brief with performance_budget")
-        if "min_profile_samples" in budget and "min_samples" not in budget:
-            budget = dict(budget)
-            budget["min_samples"] = budget["min_profile_samples"]
+        budget = normalize_budget(budget_doc)
         checks = validate(profile, budget, args.profile)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
