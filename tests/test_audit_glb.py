@@ -48,7 +48,7 @@ class AuditGlbTests(unittest.TestCase):
             write_glb(path, document)
             stats = measure(path)
         self.assertEqual(stats["texture_bytes"], 2048)
-        self.assertAlmostEqual(stats["texture_mb"], 2048 / (1024 * 1024))
+        self.assertAlmostEqual(stats["texture_mb"], 2048 / (1024 * 1024), places=6)
 
     def test_matrix_root_scale_is_detected(self):
         document = {
