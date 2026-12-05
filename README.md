@@ -1,6 +1,6 @@
 # AS — Open-World Game Development Toolkit
 
-A **Universal Open-Source & Free Asset / Physics / Dataset Router** for AI game-building agents.
+A **Universal Free Asset / Physics / Dataset Router** for AI game-building agents.
 
 Agents waste enormous effort inventing physics solvers, extruding grey boxes into "cities", and
 guessing at asset URLs. This repository replaces that guesswork with a small, machine-readable
@@ -9,6 +9,12 @@ scripts that enforce both.
 
 It ships **pointers, not binaries**. The rules that bind an agent live in [`AGENTS.md`](AGENTS.md) —
 read that first.
+
+## Repository license
+
+No repository-level `LICENSE` file has been selected yet. Until the owner chooses and adds one,
+the AS source code should be treated as all-rights-reserved; this is separate from the individual
+licenses recorded for assets, tools, datasets, and linked resources in the manifests.
 
 ## OpenCode integration
 
