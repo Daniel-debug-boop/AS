@@ -1,7 +1,7 @@
 # Shortcuts for the checks in this repo. `make` alone lists them.
 # They all call ./check.sh so there is exactly one implementation.
 
-.PHONY: help check manifests tests brief links attributions room cluster clean
+.PHONY: help check manifests tests brief sidecars links attributions room cluster clean
 
 help:
 	@sed -n '2,6p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
@@ -10,6 +10,7 @@ help:
 	@echo "  make manifests             schema + invariants + budgets"
 	@echo "  make tests                 regression/unit tests"
 	@echo "  make brief                 validate docs/project-brief.json at G0"
+	@echo "  make sidecars              validate provenance sidecars in assets/"
 	@echo "  make links                 every URL resolves"
 	@echo "  make attributions          ATTRIBUTIONS.md from sidecars"
 	@echo "  make room GLB=rooms/a.glb  one room against the per-room budget"
@@ -26,6 +27,9 @@ tests:
 
 brief:
 	@./check.sh brief
+
+sidecars:
+	@./check.sh sidecars
 
 links:
 	@./check.sh links
