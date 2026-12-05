@@ -192,6 +192,47 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "Promising validation-oriented alternative; compare its checks with AS before duplicating scripts."
+    },
+    {
+      "id": "3dassets-dev-agent-skill",
+      "name": "3DAssets.dev Agent Skill (CC0 GLB discovery)",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/3dassets-dev/3dassets",
+      "api_docs_url": "https://3dassets.dev/skill.md",
+      "formats": [
+        "json",
+        "glb",
+        "gltf",
+        "zip"
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "Creative Commons Zero 1.0 Universal",
+        "url": "https://github.com/3dassets-dev/3dassets/blob/main/LICENSE",
+        "attribution_required": false,
+        "notes": "The skill repository and hosted asset library state CC0 1.0. Verify individual asset metadata at retrieval time."
+      },
+      "tags": [
+        "agent_skill",
+        "cc0",
+        "3d_assets",
+        "glb",
+        "gltf",
+        "godot",
+        "blender",
+        "threejs",
+        "unity"
+      ],
+      "agent_instructions": "Install with `npx skills add 3dassets-dev/3dassets` or read https://3dassets.dev/skill.md. Use the skill to discover CC0 GLB assets, but still inspect usage metadata and store provenance. When MCP is available, prefer search_assets/get_asset/get_asset_usage; otherwise use the documented REST API. Every imported model must pass AS's optimization and GLB audit gates.",
+      "endpoints": [
+        "https://3dassets.dev/skill.md",
+        "https://3dassets.dev/.well-known/agent-skills/index.json"
+      ],
+      "example_request": "npx skills add 3dassets-dev/3dassets",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Directly complements the 3DAssets.dev MCP and model-source records."
     }
   ]
 }
