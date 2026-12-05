@@ -38,7 +38,7 @@ If hardware is unknown, mark it `unknown` and do not claim a performance target 
 
 Create `docs/routes.md` and record one source ID for every road, building, terrain, material, prop, sound and system. Record the dataset date/version, query/bbox, CRS, license and attribution. Never silently combine datasets with incompatible coordinate reference systems or vertical datums.
 
-Use `specs/gis_asset_ingestion.md`. Keep source data immutable in `raw_assets/`; generated/cleaned artifacts go to `build/` and carry a sidecar with source, transformation, units, CRS, tool version and license.
+Use `specs/gis_asset_ingestion.md` and validate each provenance sidecar with `scripts/validate_asset_sidecar.py`. Keep source data immutable in `raw_assets/`; generated/cleaned artifacts go to `build/` and carry a sidecar with source, transformation, units, CRS, tool version and license.
 
 ## G2 — Build only the slice
 
