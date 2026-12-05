@@ -28,7 +28,7 @@ cd AS
 opencode
 ```
 
-On Windows PowerShell, run `./check.ps1 all`; on macOS/Linux/Git Bash, run `./check.sh all`. Both runners use the pinned `requirements-dev.txt` inside a project-local virtual environment.
+On Windows PowerShell, run `.\check.ps1 all`; on macOS/Linux/Git Bash, run `./check.sh all`. Both runners use the pinned `requirements-dev.txt` inside a project-local virtual environment.
 
 Inside OpenCode, run `/as-audit` to execute the repository validation workflow. Check MCP status
 with `opencode mcp list`. Only enable editor MCPs for the engine actually used; see
