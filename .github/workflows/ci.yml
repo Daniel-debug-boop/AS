@@ -35,6 +35,25 @@ jobs:
           $errors = $null
           [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD "check.ps1"), [ref]$tokens, [ref]$errors) | Out-Null
           if ($errors.Count -gt 0) { $errors | Format-List | Out-String | Write-Error }
+      - name: Download Godot 4.4.1 for GDScript validation
+        run: |
+          curl -fsSL https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
+      - name: Parse the AS profiler in Godot
+        run: |
+          mkdir -p /tmp/as-godot-smoke/addons/as_profiler
+          cp addons/as_profiler/as_profiler.gd /tmp/as-godot-smoke/addons/as_profiler/as_profiler.gd
+          cat > /tmp/as-godot-smoke/project.godot <<'EOF'
+          config_version=5
+
+          [application]
+          config/name="AS Profiler Smoke"
+
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          EOF
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path /tmp/as-godot-smoke --quit
       - name: Compile Python scripts
         run: python -m compileall -q scripts tests
       - name: Run unit tests
