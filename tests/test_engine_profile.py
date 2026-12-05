@@ -51,6 +51,19 @@ class EngineProfileTests(unittest.TestCase):
         hardware = next(item for item in checks if item["check"] == "target_hardware_confirmation")
         self.assertFalse(hardware["passed"])
 
+    def test_required_gpu_metric_and_trace_pass_when_both_exist(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "gpu.trace").write_text("trace", encoding="utf-8")
+            self.profile["metrics"]["gpu_frame_time_p95_ms"] = 12.5
+            self.profile["evidence"]["gpu_trace_path"] = "gpu.trace"
+            self.budget["require_gpu_trace"] = True
+            checks = validate(self.profile, self.budget, root / "profile.json")
+        gpu = next(item for item in checks if item["check"] == "gpu_profile")
+        self.assertTrue(gpu["passed"])
+
 
 if __name__ == "__main__":
     unittest.main()
