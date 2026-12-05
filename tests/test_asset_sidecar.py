@@ -53,6 +53,11 @@ class AssetSidecarTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("SIDECAR READY", result.stdout)
 
+        sidecar["license_spdx"] = "CC0-1.0"
+        mismatch = self._run(sidecar)
+        self.assertEqual(mismatch.returncode, 1)
+        self.assertIn("license_spdx must match manifest route license", mismatch.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
