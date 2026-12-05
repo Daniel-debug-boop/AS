@@ -84,8 +84,10 @@ def read_glb(path: Path) -> tuple[dict, int]:
             doc = json.loads(chunk.decode("utf-8").rstrip("\x00 "))
         elif kind == CHUNK_BIN:
             bin_length = length
-    if doc is None:
-        raise ValueError("GLB has no JSON chunk")
+    if offset != total:
+        raise ValueError("GLB ends with an incomplete chunk header")
+    if not isinstance(doc, dict):
+        raise ValueError("GLB has no valid JSON object chunk")
     return doc, bin_length
 
 
