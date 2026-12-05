@@ -275,7 +275,7 @@ def measure(path: Path) -> dict:
         if isinstance(view_index, int) and view_index < len(buffer_views):
             texture_bytes += int(buffer_views[view_index].get("byteLength", 0))
     stats["texture_bytes"] = texture_bytes
-    stats["texture_mb"] = round(texture_bytes / (1024 * 1024), 4)
+    stats["texture_mb"] = round(texture_bytes / (1024 * 1024), 6)
     stats["texture_memory_note"] = (
         "Embedded image payload only; excludes external images, decoded mipmaps, "
         "GPU format alignment, residency, and runtime allocations. Not a VRAM measurement."
