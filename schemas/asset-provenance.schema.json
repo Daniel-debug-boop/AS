@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Daniel-debug-boop/AS/schemas/asset-provenance.schema.json",
+  "title": "AS Asset Provenance Sidecar",
+  "type": "object",
+  "required": ["asset_id", "source_manifest_id", "source_entry_id", "source_url", "dataset_name", "dataset_version_or_date", "download_query_or_bbox", "source_crs", "target_crs", "vertical_datum", "units_before", "units_after", "axis_mapping", "origin_rebase", "transform_pipeline", "license_spdx", "attribution", "repairs", "validation"],
+  "properties": {
+    "asset_id": {"type": "string", "minLength": 1},
+    "source_manifest_id": {"type": "string", "minLength": 1},
+    "source_entry_id": {"type": "string", "minLength": 1},
+    "source_url": {"type": "string", "format": "uri"},
+    "dataset_name": {"type": "string", "minLength": 1},
+    "dataset_version_or_date": {"type": "string", "minLength": 1},
+    "download_query_or_bbox": {"type": "string", "minLength": 1},
+    "source_crs": {"type": "string", "minLength": 1},
+    "target_crs": {"type": "string", "minLength": 1},
+    "vertical_datum": {"type": "string", "minLength": 1},
+    "units_before": {"type": "string", "minLength": 1},
+    "units_after": {"const": "metres"},
+    "axis_mapping": {"type": "string", "minLength": 1},
+    "origin_rebase": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "transform_pipeline": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "license_spdx": {"type": "string", "minLength": 1},
+    "attribution": {"type": "string", "minLength": 1},
+    "repairs": {"type": "array", "items": {"type": "string"}},
+    "validation": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}
