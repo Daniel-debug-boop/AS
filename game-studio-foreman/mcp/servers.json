@@ -1,0 +1,157 @@
+{
+  "version": "1.1.0",
+  "note": "Every entry is verified against ../manifests/11_mcp_servers.json. Run scripts/check_links.py there to re-verify. Nothing here needs a paid account except Aseprite itself.",
+  "servers": [
+    {
+      "id": "mcp-blender",
+      "manifest_entry": "mcp-blender",
+      "purpose": "Repair, re-pivot, retopo, bake, decimate to LODs, export .glb",
+      "install": "uvx mcp-for-blender setup",
+      "requires": [
+        "Blender 4.x",
+        "uv"
+      ],
+      "transport": "stdio",
+      "notes": "Blender add-on listens on 127.0.0.1:9876 with no authentication. Save before batch operations."
+    },
+    {
+      "id": "mcp-godot",
+      "manifest_entry": "mcp-godot",
+      "purpose": "Create and save scenes, add nodes, run the project, read debug output",
+      "install": "npx @coding-solo/godot-mcp",
+      "requires": [
+        "Godot 4.x",
+        "GODOT_PATH env var"
+      ],
+      "transport": "stdio",
+      "notes": "Baseline Godot bridge. Verify each scene change by running the project."
+    },
+    {
+      "id": "mcp-godot-ai",
+      "manifest_entry": "mcp-godot-ai",
+      "purpose": "UI, materials, animation, particles, cameras, environment in a live editor",
+      "install": "uvx godot-ai attach",
+      "requires": [
+        "Godot 4.7+",
+        "uv"
+      ],
+      "transport": "stdio + authenticated local websocket",
+      "notes": "46 tools, 120+ operations. Prefer for HUD and material work."
+    },
+    {
+      "id": "mcp-unity",
+      "manifest_entry": "mcp-unity",
+      "purpose": "Scenes, GameObjects, C# edits, tests, profiling, builds",
+      "install": "openupm add com.coplaydev.unity-mcp",
+      "requires": [
+        "Unity 2021.3 LTS - 6.x",
+        "Python 3.10+ via uv"
+      ],
+      "transport": "stdio",
+      "notes": "Unity itself is proprietary. Only use when the project already targets Unity."
+    },
+    {
+      "id": "mcp-unreal",
+      "manifest_entry": "mcp-unreal",
+      "purpose": "Actors, blueprints, levels in Unreal 5",
+      "install": "git clone https://github.com/chongdashu/unreal-mcp.git",
+      "requires": [
+        "Unreal Engine 5",
+        "Python 3.10+"
+      ],
+      "transport": "http on 127.0.0.1:8000, no auth",
+      "notes": "Experimental. Loopback only. Confirm every action by reading state back."
+    },
+    {
+      "id": "mcp-playwright",
+      "manifest_entry": "mcp-playwright",
+      "purpose": "Playtest any web build: screenshots, console, input, regression diffs",
+      "install": "npx @playwright/mcp@latest",
+      "requires": [
+        "Node 18+"
+      ],
+      "transport": "stdio",
+      "notes": "Mandatory for three.js, Babylon.js, PlayCanvas and Godot web exports. A web build is unverified without it."
+    },
+    {
+      "id": "mcp-aseprite",
+      "manifest_entry": "mcp-aseprite",
+      "purpose": "Scripted pixel-art sprites and animation sheets",
+      "install": "uvx aseprite-mcp",
+      "requires": [
+        "Aseprite licence"
+      ],
+      "transport": "stdio",
+      "notes": "Paid editor. Without a licence, do the same work in Pixelorama and export a sheet + JSON."
+    },
+    {
+      "id": "mcp-registry",
+      "manifest_entry": "mcp-registry",
+      "purpose": "Directory of reference servers (filesystem, git, fetch, memory)",
+      "install": "https://modelcontextprotocol.io/",
+      "requires": [
+        "none"
+      ],
+      "transport": "n/a",
+      "notes": "Read each server's own licence before adding it; the registry licence does not cover them."
+    },
+    {
+      "id": "mcp-freecad",
+      "manifest_entry": "mcp-freecad",
+      "purpose": "Parametric room shells: walls, doorways, floors by script",
+      "install": "uvx freecad-mcp",
+      "requires": [
+        "FreeCAD 1.x",
+        "uv"
+      ],
+      "transport": "stdio",
+      "notes": "Read geometry back (object list + bbox) after every operation; a tool return value is not evidence that a wall exists."
+    },
+    {
+      "id": "mcp-openscad",
+      "manifest_entry": "mcp-openscad",
+      "purpose": "Scripted modular shells with parametric door and window openings",
+      "install": "see https://github.com/RobertCoop/openscad-mcp",
+      "requires": [
+        "OpenSCAD",
+        "Python 3.10+"
+      ],
+      "transport": "stdio",
+      "notes": "Best when many rooms share a few plans: the shell is a module with parameters, reviewable in a diff."
+    }
+  ],
+  "recommended_stack": {
+    "web_3d": [
+      "mcp-blender",
+      "mcp-playwright",
+      "mcp-registry"
+    ],
+    "godot_3d": [
+      "mcp-blender",
+      "mcp-godot",
+      "mcp-godot-ai",
+      "mcp-playwright"
+    ],
+    "unity_3d": [
+      "mcp-blender",
+      "mcp-unity"
+    ],
+    "unreal_5": [
+      "mcp-blender",
+      "mcp-unreal"
+    ],
+    "pixel_2d": [
+      "mcp-aseprite",
+      "mcp-godot",
+      "mcp-playwright"
+    ],
+    "interiors_godot": [
+      "mcp-freecad",
+      "mcp-openscad",
+      "mcp-blender",
+      "mcp-godot",
+      "mcp-playwright"
+    ]
+  },
+  "evidence_rule": "An engine action is verified only when state is read back (node list, actor list, console output, or screenshot) after the action. Tool calls that return success without a read-back are not evidence."
+}
