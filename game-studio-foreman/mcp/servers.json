@@ -1,6 +1,6 @@
 {
   "version": "1.1.0",
-  "note": "Every entry is verified against ../manifests/11_mcp_servers.json. Run scripts/check_links.py there to re-verify. Nothing here needs a paid account except Aseprite itself.",
+  "note": "Every entry is verified against ../../manifests/11_mcp_servers.json. Run ../../scripts/check_links.py to re-verify. Nothing here needs a paid account except Aseprite itself.",
   "servers": [
     {
       "id": "mcp-blender",
