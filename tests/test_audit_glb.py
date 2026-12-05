@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_glb import measure
+from scripts.audit_glb import evaluate, measure
 
 
 def write_glb(path: Path, document: dict) -> None:
@@ -49,6 +49,38 @@ class AuditGlbTests(unittest.TestCase):
             stats = measure(path)
         self.assertEqual(stats["texture_bytes"], 2048)
         self.assertAlmostEqual(stats["texture_mb"], 2048 / (1024 * 1024))
+
+    def test_matrix_root_scale_is_detected(self):
+        document = {
+            "scene": 0,
+            "scenes": [{"nodes": [0]}],
+            "nodes": [{"matrix": [
+                2.0, 0.0, 0.0, 0.0,
+                0.0, 1.0, 0.0, 0.0,
+                0.0, 0.0, 1.0, 0.0,
+                0.0, 0.0, 0.0, 1.0,
+            ]}],
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "matrix-root.glb"
+            write_glb(path, document)
+            stats = measure(path)
+        self.assertAlmostEqual(stats["root_scale_max_deviation"], 1.0)
+
+    def test_embedded_payload_is_not_reported_as_vram_gate(self):
+        stats = {
+            "triangles": 0, "draw_calls": 0, "materials_used": 0,
+            "size_m": [1.0, 1.0, 1.0], "bbox_min": [0.0, 0.0, 0.0],
+            "root_scale_max_deviation": 0.0, "untextured_primitives": 0,
+            "lights": 0, "texture_mb": 9000.0,
+        }
+        budget = {
+            "triangles_visible_max": 1000, "draw_calls_max": 10,
+            "materials_max_per_asset": 4, "lights_max": 2,
+            "texture_vram_mb_max": 1,
+        }
+        checks = evaluate(stats, budget)
+        self.assertNotIn("texture_vram_mb_max", [item["check"] for item in checks])
 
 if __name__ == "__main__":
     unittest.main()
