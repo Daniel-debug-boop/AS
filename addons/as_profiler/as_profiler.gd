@@ -1,7 +1,7 @@
 extends Node
 class_name ASProfiler
 ## Lightweight Godot 4 capture helper for the AS vertical-slice runtime gate.
-## This is not a GPU timing profiler.
+## Captures Godot viewport GPU render time; it is not an external GPU trace profiler.
 
 @export var scenario_id: String = "vertical_slice_worst_case"
 @export_range(0.0, 120.0, 1.0) var warmup_seconds: float = 10.0
@@ -104,6 +104,7 @@ func _finish_capture() -> void:
             "video_memory_peak_bytes": _positive_max(_video_memory_bytes),
             "texture_memory_peak_bytes": _positive_max(_texture_memory_bytes),
             "streaming_hitch_max_ms": _maximum_float(_streaming_hitches_ms),
+            "gpu_sample_count": _gpu_ms.size(),
             "gpu_frame_time_p95_ms": _percentile(_gpu_ms, 0.95)
         },
         "evidence": {
