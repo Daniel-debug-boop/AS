@@ -26,6 +26,12 @@ The production workflow lives in [`game-studio-foreman/AGENTS.md`](game-studio-f
 
 ## 1. Route before you build
 
+**Vertical-slice rule:** never interpret “make a big realistic open world” as permission to generate a whole city. Start with one measured block (default 100 × 100 m), one core 3–5 minute gameplay loop, one enterable building with 2–4 rooms, real door portals, and a tested street-to-room navmesh route. Expand one adjacent chunk at a time only after the current slice passes static and runtime gates. Use `game-studio-foreman/playbooks/open-world-city.md` and `templates/project-brief.example.json`.
+
+Before implementation, require explicit engine/version, geographic area and dataset, source/target CRS, exact target hardware, renderer/resolution, frame-time budget, gameplay loop, first milestone and non-goals. If any are unknown, ask instead of inventing them. Run `scripts/validate_project_brief.py docs/project-brief.json` at G0. The example brief is not user confirmation.
+
+GIS and scanned 3D sources are not production-ready. Follow `specs/gis_asset_ingestion.md`: preserve provenance, reproject to a local metric CRS, rebase origin, validate axis/scale, repair geometry/normals/UVs/materials, and test chunk seams before import.
+
 Read the manifests in this order and take the first source that satisfies the request.
 
 | # | Manifest | Use it for |
