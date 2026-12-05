@@ -8,6 +8,7 @@ help:
 	@echo
 	@echo "  make check                 every check"
 	@echo "  make manifests             schema + invariants + budgets"
+	@echo "  make tests                 regression/unit tests"
 	@echo "  make links                 every URL resolves"
 	@echo "  make attributions          ATTRIBUTIONS.md from sidecars"
 	@echo "  make room GLB=rooms/a.glb  one room against the per-room budget"
