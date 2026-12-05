@@ -31,7 +31,7 @@ open-world-manifest/
 │   ├── 08_audio_sfx_music.json      # Freesound (token), OpenGameArt, jsfxr, Audacity, LMMS, Ardour
 │   ├── 09_art_authoring_tools.json  # Blender, Material Maker, ArmorPaint, Krita, Pixelorama, glTF-Validator
 │   ├── 10_procedural_and_level_tools.json # GDAL, PDAL, OSRM, FastNoiseLite, BlenderGIS, Tiled, LDtk
-│   ├── 11_mcp_servers.json          # Blender/Godot/Unity/Unreal/Playwright + CC0 asset MCP
+│   ├── 11_mcp_servers.json          # Blender/Godot/Unity/Unreal/Playwright + asset search/license MCPs
 │   ├── 13_agent_skills.json         # reusable Godot/Blender/multi-engine agent skills
 │   └── 14_free_resource_catalogs.json # asset discovery + geospatial MCP directories
 ├── check.sh                         # one command / interactive menu for every check
@@ -57,7 +57,7 @@ open-world-manifest/
 | `08_audio_sfx_music` | SFX, ambience, music | Open + token (Freesound) |
 | `09_art_authoring_tools` | Repairing, baking, painting, atlasing, validating | Open source |
 | `10_procedural_and_level_tools` | Terrain math, geodata, routing, tile levels | Open source |
-| `11_mcp_servers` | Letting an agent drive the engine, DCC and asset catalogues | Local open-source + optional hosted |
+| `11_mcp_servers` | Letting an agent drive the engine, DCC, asset search and license checks | Local open-source + optional hosted |
 | `13_agent_skills` | Reusable task skills for game design, Godot, Blender and CC0 asset discovery | Open source; inspect each skill license |
 | `14_free_resource_catalogs` | Discovering additional free assets and geospatial MCP servers | Mixed; check every linked source |
 
@@ -85,7 +85,7 @@ Expected:
 ```
   01_gis_3d_cities.json            entries= 5  manifest_id=01_gis_3d_cities  version=1.1.0
   ...
-  files checked: 14   unique entry ids: 78
+  files checked: 14   unique entry ids: 79
 
 OK: all manifests are valid, unique, and internally consistent.
 OK: no dead URLs.
