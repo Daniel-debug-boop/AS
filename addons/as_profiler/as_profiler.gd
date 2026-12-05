@@ -70,6 +70,12 @@ func record_streaming_hitch(duration_ms: float) -> void:
 
 func _finish_capture() -> void:
     _capturing = false
+    var memory_info := OS.get_memory_info()
+    var detected_ram_bytes := int(memory_info.get("physical", -1))
+    var detected_ram_gb := system_ram_gb
+    if detected_ram_gb <= 0.0 and detected_ram_bytes > 0:
+        detected_ram_gb = float(detected_ram_bytes) / 1073741824.0
+    var viewport_size := get_viewport().get_visible_rect().size
     var report := {
         "schema_version": 1,
         "metadata": {
@@ -82,7 +88,8 @@ func _finish_capture() -> void:
             "logical_cpu_count": OS.get_processor_count(),
             "target_hardware_label": target_hardware_label,
             "gpu_adapter_label": RenderingServer.get_video_adapter_name() if not RenderingServer.get_video_adapter_name().is_empty() else gpu_adapter_label,
-            "system_ram_gb": system_ram_gb,
+            "system_ram_gb": snappedf(detected_ram_gb, 0.01),
+            "viewport_resolution": "%dx%d" % [int(viewport_size.x), int(viewport_size.y)],
             "display_resolution": display_resolution_label,
             "quality_preset": quality_preset,
             "renderer": RenderingServer.get_current_rendering_method(),
