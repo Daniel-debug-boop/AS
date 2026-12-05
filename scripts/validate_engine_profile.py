@@ -103,7 +103,13 @@ def main() -> int:
     args = parser.parse_args()
     try:
         profile = load_json(args.profile)
-        budget = load_json(args.budget)
+        budget_doc = load_json(args.budget)
+        budget = budget_doc.get("performance_budget", budget_doc)
+        if not isinstance(budget, dict):
+            raise ValueError("budget must be an object or a project brief with performance_budget")
+        if "min_profile_samples" in budget and "min_samples" not in budget:
+            budget = dict(budget)
+            budget["min_samples"] = budget["min_profile_samples"]
         checks = validate(profile, budget, args.profile)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
