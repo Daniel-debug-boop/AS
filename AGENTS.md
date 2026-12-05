@@ -340,7 +340,7 @@ Full contract and acceptance tests: `specs/interior_streaming.md`.
 
 ## 9. Runtime profiling is a separate gate
 
-Static GLB/cluster audits do not measure GPU frame time, decoded texture residency, shader cost, physics cost or streaming stalls. Capture on the exact target device using `specs/engine_profiling.md` and, for Godot 4, `addons/as_profiler/as_profiler.gd`; validate with `scripts/validate_engine_profile.py`. Missing or unsupported metrics are unverified, never zero. Never call a static audit a profiler.
+Static GLB/cluster audits do not measure GPU frame time, decoded texture residency, shader cost, physics cost or streaming stalls. Capture on the exact target device using `specs/engine_profiling.md` and, for Godot 4.4+, `addons/as_profiler/as_profiler.gd`; validate with `scripts/validate_engine_profile.py`. Missing or unsupported metrics are unverified, never zero. Never call a static audit a profiler.
 
 ## 10. Verification — the only accepted proof of done
 
