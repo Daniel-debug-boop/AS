@@ -469,7 +469,8 @@
             "strict_2d_only",
             "mandatory_optimization_gate",
             "skill_install",
-            "catalog_lookup"
+            "catalog_lookup",
+            "hosted_mcp"
           ],
           "description": "How an agent must obtain this resource. Governs tooling and failure handling."
         },
