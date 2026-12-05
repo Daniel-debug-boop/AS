@@ -41,6 +41,8 @@ Example project-owned budget:
 ```json
 {
   "frame_time_p95_ms_max": 16.7,
+  "gpu_frame_time_p95_ms_max": 16.7,
+  "require_gpu_timing": true,
   "physics_time_p95_ms_max": 4.0,
   "video_memory_peak_mb_max": 1024,
   "draw_calls_max": 1500,
