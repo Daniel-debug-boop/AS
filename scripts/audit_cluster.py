@@ -110,6 +110,7 @@ def main() -> int:
         "triangles": sum(s["triangles"] for _, s in per_file),
         "texture_mb": round(sum(s["texture_mb"] for _, s in per_file), 2),
         "texture_memory_note": "Embedded image payload only; not decoded or GPU memory.",
+        "texture_memory_note": "Embedded image payload only; not decoded or GPU memory.",
         "materials_used": sum(s["materials_used"] for _, s in per_file),
         "lights": sum(s["lights"] for _, s in per_file),
         "lights_shadow_declared": sum(s["lights_shadow_declared"] for _, s in per_file),
