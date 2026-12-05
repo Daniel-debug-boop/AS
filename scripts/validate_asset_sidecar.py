@@ -15,6 +15,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sidecar", type=Path)
     parser.add_argument("--schema", type=Path, default=Path("schemas/asset-provenance.schema.json"))
+    parser.add_argument("--manifests-dir", type=Path, default=Path("manifests"))
     args = parser.parse_args()
     try:
         sidecar = json.loads(args.sidecar.read_text(encoding="utf-8"))
@@ -28,8 +29,42 @@ def main() -> int:
     for error in errors:
         location = ".".join(str(part) for part in error.path) or "<root>"
         print(f"SIDECAR FAIL {location}: {error.message}")
-    if errors:
-        print(f"NOT READY: {len(errors)} provenance error(s)")
+    blockers = []
+    for key in ("asset_id", "source_entry_id", "dataset_name", "dataset_version_or_date",
+                "download_query_or_bbox", "source_crs", "target_crs", "units_before", "license_spdx"):
+        value = sidecar.get(key)
+        if not isinstance(value, str) or not value.strip() or "replace-" in value.lower() or value.strip().lower() == "unknown":
+            blockers.append(f"{key} must contain a confirmed value")
+    source_url = sidecar.get("source_url", "")
+    if not isinstance(source_url, str) or not source_url.startswith("https://"):
+        blockers.append("source_url must use HTTPS")
+    vertical_datum = str(sidecar.get("vertical_datum", "")).lower()
+    if not vertical_datum or vertical_datum.strip() == "unknown":
+        blockers.append("vertical_datum must be identified or explicitly marked approximate")
+
+    manifest_id = sidecar.get("source_manifest_id")
+    entry_id = sidecar.get("source_entry_id")
+    manifest_found = False
+    if isinstance(manifest_id, str) and isinstance(entry_id, str) and args.manifests_dir.is_dir():
+        for manifest_path in args.manifests_dir.glob("*.json"):
+            try:
+                document = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if document.get("manifest_id") == manifest_id:
+                manifest_found = any(
+                    item.get("id") == entry_id
+                    for item in document.get("entries", [])
+                    if isinstance(item, dict)
+                )
+                break
+    if not manifest_found:
+        blockers.append(f"source route {manifest_id}/{entry_id} does not resolve to an entry in {args.manifests_dir}")
+
+    for blocker in blockers:
+        print("SIDECAR BLOCKER " + blocker)
+    if errors or blockers:
+        print(f"NOT READY: {len(errors)} schema error(s), {len(blockers)} provenance blocker(s)")
         return 1
     print(f"SIDECAR READY: {sidecar.get('asset_id', args.sidecar.stem)}")
     return 0
