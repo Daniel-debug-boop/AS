@@ -23,7 +23,7 @@
     "license_spdx": {"type": "string", "minLength": 1},
     "attribution": {"type": "string", "minLength": 1},
     "repairs": {"type": "array", "items": {"type": "string"}},
-    "validation": {"type": "array", "items": {"type": "string"}}
+    "validation": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
   },
   "additionalProperties": true
 }
