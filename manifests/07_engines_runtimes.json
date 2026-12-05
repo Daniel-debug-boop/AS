@@ -1,0 +1,199 @@
+{
+  "manifest_id": "07_engines_runtimes",
+  "title": "Open-Source Engines & Runtimes",
+  "version": "1.0.0",
+  "description": "Engines and runtimes that consume the output of this router. Pick exactly one per project; every one of them imports glTF 2.0, so the gate in 06 produces assets that work everywhere.",
+  "defaults": {
+    "requires_optimization_gate": false
+  },
+  "entries": [
+    {
+      "id": "godot-engine",
+      "name": "Godot 4",
+      "category": "game_engine",
+      "access_method": "direct_download",
+      "url": "https://godotengine.org/",
+      "api_docs_url": "https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html",
+      "formats": ["glb", "gltf", "zip", "json"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License (engine); exported games carry no engine royalty",
+        "url": "https://godotengine.org/license/",
+        "attribution_required": false,
+        "notes": "MIT covers the engine and the export templates. Third-party components keep their own licences; check the about box before shipping."
+      },
+      "tags": ["engine", "godot", "gdscript", "3d", "2d", "open_world", "mit", "headless_export"],
+      "agent_instructions": "Default choice for a 3D or 2D game that must stay fully open-source: MIT, no royalty, headless export via 'godot --headless --export-release'. Pair with Godot Jolt (05) for physics and Terrain3D (05) for terrain. Import optimized .glb only; set Import > Meshes > Ensure Tangents on, and keep textures as KTX2 with VRAM compression enabled. Export templates must be installed before the first export, and CI must pin the engine version in the project file.",
+      "endpoints": [
+        "https://github.com/godotengine/godot",
+        "https://github.com/godotengine/godot/releases",
+        "https://docs.godotengine.org/en/stable/"
+      ],
+      "example_request": "curl -fsSL https://api.github.com/repos/godotengine/godot/releases/latest | grep -E '\"tag_name\"|browser_download_url' | head",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Best all-round free engine for solo or agent-driven production: small binary, fast iteration, C#/GDScript, one-click web export."
+    },
+    {
+      "id": "bevy-engine",
+      "name": "Bevy",
+      "category": "game_engine",
+      "access_method": "direct_download",
+      "url": "https://bevyengine.org/",
+      "api_docs_url": "https://docs.rs/bevy/latest/bevy/",
+      "formats": ["glb", "gltf", "zip", "json"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT OR Apache-2.0 (dual licensed)",
+        "url": "https://github.com/bevyengine/bevy/blob/main/LICENSE-MIT",
+        "attribution_required": true,
+        "notes": "Choose either licence; keep the notice of the one you pick."
+      },
+      "tags": ["engine", "bevy", "rust", "ecs", "3d", "wasm", "data_driven"],
+      "agent_instructions": "Use when the target is a Rust codebase and the world must be data-driven and testable. Structure the game as ECS systems; load .glb through bevy_gltf, and generate collision from the same meshes with one of the maintained physics crates (Avian or Rapier). Build once with 'cargo build --release' and measure frame time with a fixed-step schedule; do not hand-roll broadphase or sleeping.",
+      "endpoints": [
+        "https://github.com/bevyengine/bevy",
+        "https://bevyengine.org/examples/",
+        "https://docs.rs/bevy/latest/bevy/"
+      ],
+      "example_request": "cargo add bevy && cargo run --release",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Strongest option when determinism, headless simulation and property tests matter more than editor tooling."
+    },
+    {
+      "id": "threejs",
+      "name": "three.js",
+      "category": "game_engine",
+      "access_method": "direct_download",
+      "url": "https://threejs.org/",
+      "api_docs_url": "https://threejs.org/docs/",
+      "formats": ["glb", "gltf", "ktx2", "webp", "json"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/mrdoob/three.js/blob/dev/LICENSE",
+        "attribution_required": true,
+        "notes": "Keep the MIT notice in the bundled build."
+      },
+      "tags": ["web", "threejs", "webgl", "webgpu", "3d", "javascript", "typescript"],
+      "agent_instructions": "Use for browser 3D when you want explicit control of the render graph. Load the gated .glb with GLTFLoader, KTX2 textures with KTX2Loader plus a Basis transcoder served locally, and Draco/meshopt with DRACOLoader/MeshoptDecoder. Physics is JoltPhysics.js (05), never a hand-written loop. Batch static city geometry with InstancedMesh or BatchedMesh and enable frustum culling; keep draw calls inside the manifest budget.",
+      "endpoints": [
+        "https://github.com/mrdoob/three.js",
+        "https://threejs.org/examples/",
+        "https://threejs.org/docs/"
+      ],
+      "example_request": "npm install three && npx vite",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The reference WebGL/WebGPU implementation. Expect to build your own editor, streaming and culling layer on top."
+    },
+    {
+      "id": "babylonjs",
+      "name": "Babylon.js",
+      "category": "game_engine",
+      "access_method": "direct_download",
+      "url": "https://www.babylonjs.com/",
+      "api_docs_url": "https://doc.babylonjs.com/",
+      "formats": ["glb", "gltf", "ktx2", "webp", "json"],
+      "license": {
+        "spdx": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://github.com/BabylonJS/Babylon.js/blob/master/license.md",
+        "attribution_required": true,
+        "notes": "Keep the NOTICE and licence text in distributed builds."
+      },
+      "tags": ["web", "babylonjs", "webgl", "webgpu", "3d", "typescript", "physics", "inspector"],
+      "agent_instructions": "Use for browser 3D when you want batteries included: inspector, glTF loader with KTX2/meshopt support, and a physics plugin. Import gated .glb with the asset container API, and prefer the Havok or Ammo plugin over a custom integrator. Enable scene.freezeActiveMeshes and hardware scaling for large districts; verify with the built-in inspector before declaring performance work done.",
+      "endpoints": [
+        "https://github.com/BabylonJS/Babylon.js",
+        "https://doc.babylonjs.com/",
+        "https://playground.babylonjs.com/"
+      ],
+      "example_request": "npm install @babylonjs/core @babylonjs/loaders",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The fastest path from a gated glTF to an interactive web scene with a real inspector."
+    },
+    {
+      "id": "playcanvas-engine",
+      "name": "PlayCanvas (engine and editor)",
+      "category": "game_engine",
+      "access_method": "direct_download",
+      "url": "https://playcanvas.com/",
+      "api_docs_url": "https://developer.playcanvas.com/",
+      "formats": ["glb", "gltf", "ktx2", "json"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License (engine); editor is free to use",
+        "url": "https://github.com/playcanvas/engine/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "Engine is MIT. The hosted editor is a free service, not open source; self-host the engine if you need the whole stack free."
+      },
+      "tags": ["web", "playcanvas", "webgl2", "webgpu", "3d", "editor", "javascript"],
+      "agent_instructions": "Use when a browser game benefits from a real editor plus an MIT engine. Import gated .glb, use KTX2 compressed textures, and drive physics through ammo.js rather than custom code. Prefer the engine package (npm 'playcanvas') with your own build for the free path; the hosted editor is convenient but not open source.",
+      "endpoints": [
+        "https://github.com/playcanvas/engine",
+        "https://developer.playcanvas.com/"
+      ],
+      "example_request": "npm install playcanvas",
+      "free_tier": true,
+      "requires_account": true,
+      "notes": "MIT engine with the most mature browser editor workflow; the editor itself is hosted."
+    },
+    {
+      "id": "raylib",
+      "name": "raylib",
+      "category": "game_engine",
+      "access_method": "direct_download",
+      "url": "https://www.raylib.com/",
+      "api_docs_url": "https://www.raylib.com/cheatsheet/cheatsheet.html",
+      "formats": ["glb", "gltf", "obj", "zip", "json"],
+      "license": {
+        "spdx": "Zlib",
+        "name": "zlib/libpng License",
+        "url": "https://github.com/raysan5/raylib/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "Keep the notice; commercial and closed-source use is allowed."
+      },
+      "tags": ["engine", "raylib", "c", "2d", "3d", "prototype", "small_binary"],
+      "agent_instructions": "Use for small, fast, dependency-free builds: game jams, tools, prototypes and 2D games. Load gated .glb with LoadModel, and keep collision simple (raylib's own shape tests) or bring Jolt for anything beyond a few hundred bodies. Good target when the deliverable must compile anywhere in seconds.",
+      "endpoints": [
+        "https://github.com/raysan5/raylib",
+        "https://www.raylib.com/examples.html",
+        "https://www.raylib.com/cheatsheet/cheatsheet.html"
+      ],
+      "example_request": "git clone --depth 1 https://github.com/raysan5/raylib.git && cd raylib/src && make",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The smallest credible engine here. Not the choice for an open world, but unbeatable for a playable prototype in minutes."
+    },
+    {
+      "id": "o3de",
+      "name": "Open 3D Engine (O3DE)",
+      "category": "game_engine",
+      "access_method": "direct_download",
+      "url": "https://github.com/o3de/o3de",
+      "api_docs_url": "https://docs.o3de.org/",
+      "formats": ["glb", "gltf", "fbx", "zip", "json"],
+      "license": {
+        "spdx": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://github.com/o3de/o3de/blob/development/LICENSE.txt",
+        "attribution_required": true,
+        "notes": "Keep the NOTICE file; the engine is a Linux Foundation project with no royalty."
+      },
+      "tags": ["engine", "o3de", "aaa", "renderer", "open_world", "c++", "apache"],
+      "agent_instructions": "Use when the target needs a AAA-class renderer, streaming open worlds and a full editor without licensing fees. Import optimized .glb/FBX through the Asset Processor, use the Atom renderer, and build large levels as streaming sectors rather than one scene. Heavyweight: budget build time and disk, and pin the engine version.",
+      "endpoints": [
+        "https://docs.o3de.org/",
+        "https://github.com/o3de/o3de/releases",
+        "https://o3de.org/"
+      ],
+      "example_request": "git clone --depth 1 https://github.com/o3de/o3de.git",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The closest open-source equivalent to a AAA in-house engine: Atom renderer, streaming, Lua/C++ scripting, Apache-2.0."
+    }
+  ]
+}

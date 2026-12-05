@@ -1,0 +1,170 @@
+{
+  "manifest_id": "08_audio_sfx_music",
+  "title": "Audio, SFX & Music Sources",
+  "version": "1.0.0",
+  "description": "Free and open sound sources plus the tools that generate or edit them. Audio is where most AI-built games ship nothing at all; a silent world reads as unfinished no matter how good the geometry is.",
+  "defaults": {
+    "requires_optimization_gate": false
+  },
+  "entries": [
+    {
+      "id": "freesound-api",
+      "name": "Freesound API v2",
+      "category": "audio_source",
+      "access_method": "user_api_token",
+      "url": "https://freesound.org/docs/api/",
+      "api_docs_url": "https://freesound.org/docs/api/resources_apiv2.html",
+      "formats": ["wav", "flac", "ogg", "mp3"],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Per-sound: CC0, CC BY, or CC BY-NC",
+        "url": "https://freesound.org/docs/api/resources_apiv2.html",
+        "attribution_required": true,
+        "notes": "CC BY-NC sounds are forbidden in a commercial build. Filter to CC0 first, CC BY only when attribution ships. The original file download requires OAuth2; the token endpoint gives previews."
+      },
+      "tags": ["audio", "sfx", "foley", "field_recording", "api", "token", "cc0"],
+      "agent_instructions": "Check the FREESOUND_API_TOKEN environment variable first; if unset, ask the user once and point them at https://freesound.org/apiv2/apply. Search GET /apiv2/search/text/?query=<q>&filter=license:%22Creative%20Commons%200%22&fields=id,name,previews,license,duration&token=<TOKEN>. Never accept a CC BY-NC result. Previews are mp3/ogg and are enough for prototyping; for shipping, download the original through OAuth2 or ask the user to fetch it. Keep to 60 requests/minute and 2000/day. Always trim, normalise to -16 LUFS for SFX and -14 LUFS for music, and convert to Ogg Vorbis for the build.",
+      "auth_env_var": "FREESOUND_API_TOKEN",
+      "endpoints": [
+        "https://freesound.org/apiv2/search/text/",
+        "https://freesound.org/apiv2/sounds/{id}/",
+        "https://freesound.org/apiv2/apply"
+      ],
+      "example_request": "curl -s 'https://freesound.org/apiv2/search/text/?query=footstep%20gravel&filter=license:%22Creative%20Commons%200%22&fields=id,name,license,previews&token=$FREESOUND_API_TOKEN' | head -c 600",
+      "free_tier": true,
+      "requires_account": true,
+      "notes": "The largest searchable CC0/CC-BY SFX library with a real API. The only entry here that needs a token for serious use."
+    },
+    {
+      "id": "opengameart",
+      "name": "OpenGameArt.org",
+      "category": "audio_source",
+      "access_method": "direct_download",
+      "url": "https://opengameart.org/",
+      "api_docs_url": "https://opengameart.org/",
+      "formats": ["wav", "ogg", "mp3", "png", "zip"],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Per-asset: CC0, CC BY, CC BY-SA, OGA-BY, GPL",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution_required": true,
+        "notes": "Filter to CC0 for a clean commercial build. GPL and CC BY-SA assets infect the derivative work and must not be mixed into a proprietary game."
+      },
+      "tags": ["audio", "sfx", "music", "sprites", "cc0", "cc_by", "community", "archive"],
+      "agent_instructions": "Browse the licence-filtered listings (Art Type: Sound Effect or Music, Licence: CC0) and download the individual file, not the whole collection. Read each asset page's licence line: OGA hosts CC0, CC BY, CC BY-SA, OGA-BY and GPL in the same catalogue. Reject GPL and share-alike for any closed build. Record author and licence URL in ATTRIBUTIONS.md for anything that is not CC0.",
+      "endpoints": [
+        "https://opengameart.org/art-search-advanced",
+        "https://opengameart.org/art-search"
+      ],
+      "example_request": "curl -fsSL 'https://opengameart.org/art-search-advanced?keys=&field_art_type_tid%5B%5D=13' | grep -oE 'href=\"/content/[a-z0-9-]+\"' | sort -u | head",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Huge, human-curated, licence-tagged archive covering SFX, music, sprites and 3D. Always verify the individual asset licence."
+    },
+    {
+      "id": "jsfxr",
+      "name": "jsfxr (procedural retro SFX generator)",
+      "category": "audio_tool",
+      "access_method": "direct_download",
+      "url": "https://sfxr.me/",
+      "api_docs_url": "https://github.com/chr15m/jsfxr",
+      "formats": ["wav", "json"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License (generator); generated sounds are yours",
+        "url": "https://github.com/chr15m/jsfxr/blob/master/LICENSE",
+        "attribution_required": false,
+        "notes": "The tool is MIT and the sounds it renders carry no upstream claim. Keep the parameter JSON so the sound can be regenerated."
+      },
+      "tags": ["audio", "sfx", "procedural", "retro", "generator", "8bit", "cc0"],
+      "agent_instructions": "Generate every retro/arcade SFX here instead of downloading one: jump, pickup, hit, explosion, laser, UI click. Keep the parameter set as JSON next to the .wav so the sound is reproducible and can be re-tuned without re-recording. Batch-generate a family of 6-10 variations per event with slight pitch and length changes, then pick three per event; a single repeated blip is the fastest way to make a game sound cheap.",
+      "endpoints": [
+        "https://github.com/chr15m/jsfxr"
+      ],
+      "example_request": "open https://sfxr.me/  # generate, then 'Export .wav' and save the parameter JSON",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "No download licensing questions at all: you generate the asset. Ideal for stylized, arcade and mobile games."
+    },
+    {
+      "id": "audacity",
+      "name": "Audacity",
+      "category": "audio_tool",
+      "access_method": "direct_download",
+      "url": "https://www.audacityteam.org/",
+      "api_docs_url": "https://manual.audacityteam.org/",
+      "formats": ["wav", "flac", "ogg", "mp3"],
+      "license": {
+        "spdx": "GPL-2.0-or-later",
+        "name": "GNU General Public License v2 or later",
+        "url": "https://github.com/audacity/audacity/blob/master/LICENSE.txt",
+        "attribution_required": true,
+        "notes": "GPL applies to the editor, not to audio you edit with it. Keep the licence notice if you redistribute the binary."
+      },
+      "tags": ["audio", "editing", "normalize", "trim", "batch", "loudness"],
+      "agent_instructions": "Batch-normalise and trim every downloaded sound with the command-line capable chain: high-pass below 80 Hz for UI, normalise to -16 LUFS for SFX, trim silence, export Ogg Vorbis at quality 6. Use 'Audacity' interactively only for repairs; prefer scripting with ffmpeg for repeatable builds and record the exact filter chain in the asset sidecar.",
+      "endpoints": [
+        "https://manual.audacityteam.org/",
+        "https://github.com/audacity/audacity",
+        "https://www.audacityteam.org/download/"
+      ],
+      "example_request": "ffmpeg -i in.wav -af 'highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11' -c:a libvorbis -q:a 6 out.ogg",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The free standard for cutting, fading and repairing raw SFX before they enter the project."
+    },
+    {
+      "id": "lmms",
+      "name": "LMMS",
+      "category": "audio_tool",
+      "access_method": "direct_download",
+      "url": "https://lmms.io/",
+      "api_docs_url": "https://lmms.io/documentation/",
+      "formats": ["wav", "ogg", "flac", "midi"],
+      "license": {
+        "spdx": "GPL-2.0-or-later",
+        "name": "GNU General Public License v2 or later",
+        "url": "https://github.com/LMMS/lmms/blob/master/LICENSE.txt",
+        "attribution_required": true,
+        "notes": "GPL covers the DAW. Compositions you make are yours; bundled sample packs keep their own licences."
+      },
+      "tags": ["audio", "music", "daw", "midi", "loops", "composition", "free"],
+      "agent_instructions": "Use for original loops and stingers when no downloaded track fits: build a 8-16 bar loop per mood (calm, tense, combat, night), export WAV stems, then encode Ogg for the build. Keep the project file next to the exported stem so the loop can be re-arranged. Never ship third-party sample packs whose licence you did not read.",
+      "endpoints": [
+        "https://lmms.io/download",
+        "https://github.com/LMMS/lmms"
+      ],
+      "example_request": "sudo apt install lmms  # or download the AppImage from lmms.io/download",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Free DAW that runs on modest hardware and is scriptable enough for loop generation tasks."
+    },
+    {
+      "id": "ardour",
+      "name": "Ardour",
+      "category": "audio_tool",
+      "access_method": "direct_download",
+      "url": "https://ardour.org/",
+      "api_docs_url": "https://manual.ardour.org/",
+      "formats": ["wav", "flac", "ogg", "midi"],
+      "license": {
+        "spdx": "GPL-2.0-or-later",
+        "name": "GNU General Public License v2 or later",
+        "url": "https://ardour.org/",
+        "attribution_required": true,
+        "notes": "Source is GPL; official binaries are paid downloads that fund development. Build from source for a free binary."
+      },
+      "tags": ["audio", "music", "daw", "mixing", "multitrack", "linux", "free"],
+      "agent_instructions": "Use when a soundtrack or ambience bed needs real multitrack mixing: layered ambience, ducking under dialogue, and a mastered loop that loops seamlessly. Export a seamless loop (identical head and tail samples) and a one-shot stinger per state change. Verify loop points in-engine, not only in the DAW.",
+      "endpoints": [
+        "https://manual.ardour.org/",
+        "https://community.ardour.org/download",
+        "https://github.com/Ardour/ardour"
+      ],
+      "example_request": "git clone --depth 1 https://github.com/Ardour/ardour.git",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Better than LMMS for mixing finished ambience and music beds; source builds are free."
+    }
+  ]
+}

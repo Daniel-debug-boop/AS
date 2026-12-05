@@ -64,7 +64,10 @@
             "CDLA-PERMISSIVE-2.0",
             "MIT",
             "Apache-2.0",
+            "BSD-2-Clause",
             "BSD-3-Clause",
+            "GPL-2.0-or-later",
+            "GPL-3.0-only",
             "Zlib",
             "MIXED-CHECK-PER-ASSET",
             "PROPRIETARY-FREE-TIER"
@@ -134,6 +137,14 @@
         "tga",
         "exr",
         "hdr",
+        "wav",
+        "ogg",
+        "flac",
+        "mp3",
+        "midi",
+        "ldtk",
+        "tmx",
+        "tscn",
         "svg",
         "atlas",
         "json",
@@ -188,7 +199,15 @@
             "vehicle_physics",
             "terrain_system",
             "optimization_tool",
-            "conversion_tool"
+            "conversion_tool",
+            "game_engine",
+            "audio_source",
+            "audio_tool",
+            "art_tool",
+            "level_editor",
+            "procedural_tool",
+            "validator_tool",
+            "mcp_server"
           ]
         },
         "access_method": {

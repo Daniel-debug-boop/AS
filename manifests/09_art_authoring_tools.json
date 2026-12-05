@@ -1,0 +1,192 @@
+{
+  "manifest_id": "09_art_authoring_tools",
+  "title": "Art & Material Authoring Tools",
+  "version": "1.0.0",
+  "description": "The free tools that create, repair and validate the assets the rest of this router supplies. Every entry here runs offline and writes formats the gate in 06 can consume.",
+  "defaults": {
+    "requires_optimization_gate": false
+  },
+  "entries": [
+    {
+      "id": "blender",
+      "name": "Blender",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://www.blender.org/",
+      "api_docs_url": "https://docs.blender.org/api/current/",
+      "formats": ["glb", "gltf", "fbx", "obj", "blend", "usd", "exr", "png"],
+      "license": {
+        "spdx": "GPL-2.0-or-later",
+        "name": "GNU General Public License v2 or later",
+        "url": "https://www.blender.org/about/license/",
+        "attribution_required": true,
+        "notes": "GPL covers the application. Models, textures and renders you produce are yours; keep the notice if you redistribute Blender itself."
+      },
+      "tags": ["3d", "dcc", "blender", "python", "headless", "retopo", "uv", "gltf_export", "pivot"],
+      "agent_instructions": "The one DCC an agent can drive end to end: install once, then script it headless with 'blender --background --python script.py'. Use it to (1) re-pivot assets to bottom_center, (2) set units to meters with a 1.0 scale, (3) apply transforms before export, (4) decimate to LODs when the source has no LODs, (5) bake normals, and (6) export .glb with +Y up and -Z forward. Never model a building by hand when 01 supplies it; use Blender for repair, retopo, UV, bake and export only.",
+      "endpoints": [
+        "https://docs.blender.org/api/current/",
+        "https://www.blender.org/download/",
+        "https://github.com/blender/blender"
+      ],
+      "example_request": "blender --background --python-expr \"import bpy; bpy.ops.import_scene.gltf(filepath='in.glb'); bpy.ops.export_scene.gltf(filepath='out.glb', export_format='GLB', export_yup=True)\"",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The backbone of every asset repair and export path in this router. Pair with the Blender MCP server (11) for interactive runs."
+    },
+    {
+      "id": "material-maker",
+      "name": "Material Maker",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://www.materialmaker.org/",
+      "api_docs_url": "https://github.com/RodZill4/material-maker",
+      "formats": ["png", "exr", "glb", "json"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/RodZill4/material-maker/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "Materials you generate are yours. Keep the MIT notice if you redistribute the application."
+      },
+      "tags": ["materials", "pbr", "procedural", "texture", "albedo", "normal", "roughness", "graph"],
+      "agent_instructions": "Generate the missing material families procedurally instead of downloading a 150 MB scan: brick, concrete, asphalt, plaster, metal, glass, tile, wood. Build a node graph per family, export the matched map set (albedo, normal, roughness, AO) at 1024-2048, and keep texel density consistent across the set. Export the graph JSON next to the maps so a material can be regenerated and re-scaled without re-authoring.",
+      "endpoints": [
+        "https://github.com/RodZill4/material-maker",
+        "https://github.com/RodZill4/material-maker/releases"
+      ],
+      "example_request": "curl -fsSL https://api.github.com/repos/RodZill4/material-maker/releases/latest | grep browser_download_url | head",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The free, open, GPU-based answer to Substance Designer. Ideal when no scanned material matches the art direction."
+    },
+    {
+      "id": "armorpaint",
+      "name": "ArmorPaint",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://armorpaint.org/",
+      "api_docs_url": "https://github.com/armory3d/armortools",
+      "formats": ["png", "exr", "glb", "json"],
+      "license": {
+        "spdx": "Zlib",
+        "name": "zlib/libpng License",
+        "url": "https://github.com/armory3d/armortools/blob/master/LICENSE.md",
+        "attribution_required": true,
+        "notes": "Source is zlib; official binaries are paid and support development. Build from source for a free binary."
+      },
+      "tags": ["3d", "texturing", "pbr", "painting", "bake", "vertex_color", "decal"],
+      "agent_instructions": "Use for texture painting and baking on gated meshes when vertex colours or decal passes are needed: grime at contact points, wear on kerbs and door handles, paint variation on facades. Bake AO and curvature into the mesh, then composite in the shader instead of adding geometry. Keep the painting project next to the exported maps.",
+      "endpoints": [
+        "https://github.com/armory3d/armortools"
+      ],
+      "example_request": "git clone --depth 1 https://github.com/armory3d/armortools.git",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Free-source 3D painter for the wear-and-grime layer that separates a shipped scene from a render test."
+    },
+    {
+      "id": "krita",
+      "name": "Krita",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://krita.org/",
+      "api_docs_url": "https://docs.krita.org/en/",
+      "formats": ["png", "jpg", "webp", "svg", "exr"],
+      "license": {
+        "spdx": "GPL-3.0-only",
+        "name": "GNU General Public License v3.0",
+        "url": "https://github.com/KDE/krita/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "Artwork you create is yours. The GPL governs the application only."
+      },
+      "tags": ["2d", "painting", "concept", "texture", "ui", "decals", "krita"],
+      "agent_instructions": "Use for concept plates, UI panels, decal sheets and hand-painted texture passes. Export decals as a single atlas with transparent margins so the runtime needs one material, not twelve. Keep the .kra source and the exported atlas side by side.",
+      "endpoints": [
+        "https://docs.krita.org/en/",
+        "https://krita.org/en/download/",
+        "https://github.com/KDE/krita"
+      ],
+      "example_request": "https://krita.org/en/download/  # install, then paint a 2048 decal atlas",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The practical free replacement for Photoshop in a game pipeline."
+    },
+    {
+      "id": "pixelorama",
+      "name": "Pixelorama",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://pixelorama.org/",
+      "api_docs_url": "https://github.com/Orama-Interactive/Pixelorama/wiki",
+      "formats": ["png", "webp", "svg", "json"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/Orama-Interactive/Pixelorama/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "Artwork is yours; keep the MIT notice if you redistribute the editor."
+      },
+      "tags": ["2d", "pixel_art", "sprites", "animation", "tileset", "ui", "free"],
+      "agent_instructions": "Use for pixel-art sprites, tilesets and UI when the art direction is stylized. Export sprite sheets with a JSON atlas (Aseprite format) and keep the palette file; a locked palette across the whole game is what makes pixel art look authored instead of generated. Free-tex-packer (this manifest) can merge sheets if the engine wants one atlas.",
+      "endpoints": [
+        "https://github.com/Orama-Interactive/Pixelorama",
+        "https://docs.pixelorama.org/"
+      ],
+      "example_request": "curl -fsSL https://api.github.com/repos/Orama-Interactive/Pixelorama/releases/latest | grep browser_download_url | head",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Open, MIT, and good enough to replace Aseprite for most 2D work."
+    },
+    {
+      "id": "free-tex-packer",
+      "name": "Free Texture Packer",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://github.com/odrick/free-tex-packer",
+      "api_docs_url": "https://github.com/odrick/free-tex-packer#readme",
+      "formats": ["png", "webp", "json", "atlas"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/odrick/free-tex-packer/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT; the atlases you produce are yours."
+      },
+      "tags": ["atlas", "sprites", "packing", "optimization", "ui", "draw_calls"],
+      "agent_instructions": "Pack every UI sprite and decal set into one atlas per layer with JSON metadata, then draw from that single material. Use power-of-two sizes with 2 px padding to avoid bleeding under mipmaps, and cap the atlas at 2048 or 4096 depending on the texture budget. One atlas per UI layer is the difference between 6 and 200 draw calls.",
+      "endpoints": [
+        "https://github.com/odrick/free-tex-packer/releases"
+      ],
+      "example_request": "npm install -g free-tex-packer-cli && free-tex-packer",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The free atlas builder; keeps 2D draw calls flat as the UI grows."
+    },
+    {
+      "id": "gltf-validator",
+      "name": "Khronos glTF Validator",
+      "category": "validator_tool",
+      "access_method": "direct_download",
+      "url": "https://github.com/KhronosGroup/glTF-Validator",
+      "api_docs_url": "https://github.com/KhronosGroup/glTF-Validator/tree/main/docs",
+      "formats": ["glb", "gltf", "json"],
+      "license": {
+        "spdx": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://github.com/KhronosGroup/glTF-Validator/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "Keep the NOTICE when redistributing the validator."
+      },
+      "tags": ["validation", "gltf", "spec", "ci", "quality", "khronos"],
+      "agent_instructions": "Run after gltfpack and before the engine import, in CI: 'npx gltf-validator in.glb' must report zero errors. Errors mean a spec violation the engine may silently tolerate or crash on; warnings about unused accessors or non-power-of-two textures are cheap wins. Keep the JSON report next to the audit_glb.py report in the asset sidecar.",
+      "endpoints": [
+        "https://github.com/KhronosGroup/glTF-Validator/releases"
+      ],
+      "example_request": "npm install -g gltf-validator && gltf-validator build/aoi_l0.glb",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The spec authority. audit_glb.py checks production budgets; this checks whether the file is legal glTF at all."
+    }
+  ]
+}

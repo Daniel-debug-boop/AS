@@ -24,7 +24,12 @@ open-world-manifest/
 │   ├── 03_2d_ui_only.json           # Kenney — 2D UI/HUD only, hard boundary
 │   ├── 04_pbr_textures_hdri.json    # Poly Haven, ambientCG
 │   ├── 05_physics_gameplay.json     # Jolt, Godot Jolt, JoltPhysics.js, Terrain3D
-│   └── 06_optimization_pipeline.json# cjio, glTF-Transform, gltfpack
+│   ├── 06_optimization_pipeline.json# cjio, glTF-Transform, gltfpack
+│   ├── 07_engines_runtimes.json     # Godot, Bevy, three.js, Babylon.js, PlayCanvas, raylib, O3DE
+│   ├── 08_audio_sfx_music.json      # Freesound (token), OpenGameArt, jsfxr, Audacity, LMMS, Ardour
+│   ├── 09_art_authoring_tools.json  # Blender, Material Maker, ArmorPaint, Krita, Pixelorama, glTF-Validator
+│   ├── 10_procedural_and_level_tools.json # GDAL, PDAL, OSRM, FastNoiseLite, BlenderGIS, Tiled, LDtk
+│   └── 11_mcp_servers.json          # Blender/Godot/Unity/Unreal/Aseprite/Playwright MCP servers
 └── scripts/
     ├── validate_manifests.py        # schema + cross-manifest invariants + budget presence
     ├── check_links.py               # resolves every URL in the manifests
@@ -39,6 +44,11 @@ open-world-manifest/
 | `04_pbr_textures_hdri` | Surfaces and sky lighting | Open, no auth |
 | `05_physics_gameplay` | Rigid bodies, vehicles, ragdolls, terrain | Open source |
 | `06_optimization_pipeline` | Making any of the above shippable | Open source |
+| `07_engines_runtimes` | Choosing what you ship on | Open source |
+| `08_audio_sfx_music` | SFX, ambience, music | Open + token (Freesound) |
+| `09_art_authoring_tools` | Repairing, baking, painting, atlasing, validating | Open source |
+| `10_procedural_and_level_tools` | Terrain math, geodata, routing, tile levels | Open source |
+| `11_mcp_servers` | Letting an agent drive the engine and DCC | Open source |
 
 ---
 
@@ -55,7 +65,7 @@ Expected:
 ```
   01_gis_3d_cities.json            entries= 5  manifest_id=01_gis_3d_cities  version=1.1.0
   ...
-  files checked: 6   unique entry ids: 18
+  files checked: 11   unique entry ids: 53
 
 OK: all manifests are valid, unique, and internally consistent.
 OK: no dead URLs.

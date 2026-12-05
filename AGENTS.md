@@ -5,42 +5,46 @@
 > If a user request conflicts with a rule, surface the conflict and require an explicit override.
 > Never silently violate a rule.
 >
-> The bar is a shipped AAA open world, not a demo. §6 defines that bar in numbers, and
-> §9 defines how you prove you met it. "It runs" is not done.
+> The target is a shipped commercial open world, not a demo. §6 defines the bar and, for every
+> row, how it is checked. A row you cannot check is not a requirement — it was removed.
 
 ---
 
 ## 0. What this repository is
 
-`open-world-manifest` is the **routing layer** for open-world construction. It ships pointers,
-not binaries: verified endpoints, licence terms, formats, access method, unit/orientation
-contracts, production budgets, and the mandatory post-processing for every source an agent is
-allowed to use.
+`open-world-manifest` is the **routing layer** for game construction. It ships pointers, not
+binaries: verified endpoints, licence terms, formats, access method, unit/orientation contracts,
+production budgets and the mandatory post-processing for every source an agent is allowed to use.
 
-**Your job is to route, then compose — never to invent.** Real cities come from real data,
-physics comes from real solvers, materials come from real scans, and every artifact is measured
-before it enters the engine.
+**Your job is to route, then compose — never to invent.** Real cities come from real data, physics
+from real solvers, materials from real scans, sound from real recordings or generators, and every
+artifact is measured before it enters the engine.
 
 ---
 
 ## 1. Route before you build
 
-Read the manifests in this order and take the first source that satisfies the request:
+Read the manifests in this order and take the first source that satisfies the request.
 
-| Step | Manifest | Use it for |
+| # | Manifest | Use it for |
 |---|---|---|
-| 1 | `01_gis_3d_cities.json` | Real place: city, district, street, road network, terrain |
-| 2 | `02_3d_models_kits.json` | Hero props, vehicles, characters, modular architecture |
-| 3 | `03_2d_ui_only.json` | HUD, icons, crosshairs, minimap, input prompts — **2D only** |
-| 4 | `04_pbr_textures_hdri.json` | Every surface material, every sky/lighting probe |
-| 5 | `05_physics_gameplay.json` | Rigid bodies, vehicles, ragdolls, characters, terrain systems |
-| 6 | `06_optimization_pipeline.json` | The gate every 3D artifact must pass before import |
+| 1 | `07_engines_runtimes.json` | Choosing the target engine/runtime — one, once, before anything else |
+| 2 | `01_gis_3d_cities.json` | Real place: city, district, street, road network, terrain |
+| 3 | `02_3d_models_kits.json` | Hero props, vehicles, characters, modular architecture |
+| 4 | `09_art_authoring_tools.json` | Repair, re-pivot, retopo, bake, paint, atlas, validate |
+| 5 | `04_pbr_textures_hdri.json` | Every surface material and every sky/lighting probe |
+| 6 | `08_audio_sfx_music.json` | SFX, ambience and music — a silent world is unfinished |
+| 7 | `03_2d_ui_only.json` | HUD, icons, crosshairs, minimap, input prompts — **2D only** |
+| 8 | `05_physics_gameplay.json` | Rigid bodies, vehicles, ragdolls, characters, terrain systems |
+| 9 | `10_procedural_and_level_tools.json` | Noise, geodata conversion, routing, tile/tilemap levels |
+| 10 | `11_mcp_servers.json` | Tooling that lets you actually drive the engine and DCC |
+| 11 | `06_optimization_pipeline.json` | The gate every 3D artifact must pass before import |
 
 If a capability is genuinely absent, say so explicitly and propose a manifest extension.
 Never fall back to invented geometry, invented physics, or a grey-box stand-in.
 
-Before writing code, write down: target place or art direction, the manifest ids you will pull,
-the budget you must hit, and the three reference images you are matching. No reference, no build.
+Before writing code, record: target engine, target place or art direction, the manifest ids you
+will pull, the budget you must hit, and **three reference images with URLs**. No reference, no build.
 
 ---
 
@@ -52,14 +56,16 @@ the budget you must hit, and the three reference images you are matching. No ref
 | P2 | Generating city blocks, buildings, roads or terrain from primitives when real data exists. | Pull from `01_gis_3d_cities.json` and slice it with `cjio`. |
 | P3 | Loading a raw `.glb`, `.gltf`, `.fbx`, `.obj`, `.city.json` or `.gml` into the engine. | Run the gate (§4). No exceptions. |
 | P4 | Using Kenney assets for 3D world geometry, terrain, characters or vehicles. | Kenney is `2D_UI_HUD_ONLY`. Use 01/02 for world content. |
-| P5 | Committing downloaded binaries, caches or raw asset dumps. | Keep them in `/raw_assets/` (raw) and `/assets/` (optimized); both are git-ignored. |
+| P5 | Committing downloaded binaries, caches or raw asset dumps. | Keep them in `/raw_assets/` and `/assets/`; both are git-ignored. |
 | P6 | Assuming an asset is CC0 because it was free to download. | Read the entry's `license`. Verify `spdx` before shipping. |
 | P7 | Hardcoding a vendored asset in a template or example. | Reference it by manifest `id` and fetch at build time. |
 | P8 | Degrading silently to placeholder cubes when a fetch fails. | Retry (§8), then report the entry `id` and the failing endpoint. |
 | P9 | Shipping any primitive with no base colour texture or factor. | `scripts/audit_glb.py` fails the asset (`no_untextured_primitives`). |
-| P10 | Shipping engine default materials (Unity grey, Godot checker, three.js white). | Every surface binds a real PBR material from 04. |
-| P11 | Shipping a single-LOD asset, or a building copied without variation. | 3 LODs minimum; vary rotation, scale, material tint and props per instance. |
+| P10 | Shipping engine default materials (Unity grey, Godot checker, three.js white). | Every surface binds a real PBR material from 04 or 09. |
+| P11 | Shipping a single-LOD asset, or a building copied without variation. | 3 LODs minimum; vary rotation, scale, tint and props per instance. |
 | P12 | Inventing scale, or "fixing" it with a runtime multiplier. | Real dimensions (§6.3), normalized at build time. |
+| P13 | Shipping a build with no audio at all. | Route to `08_audio_sfx_music.json`; silence is a missing feature, not a style. |
+| P14 | Claiming a visual or runtime result you did not observe. | Attach the artifact named by the §6 check: audit JSON, screenshot path, profiler trace. |
 
 ---
 
@@ -68,36 +74,36 @@ the budget you must hit, and the three reference images you are matching. No ref
 ### `direct_api`
 No authentication. Fetch programmatically.
 - Send a descriptive `User-Agent` (`open-world-manifest/1.0 (+project-url)`).
-- Respect limits: Poly Haven a few requests/second; Overpass at most 2 concurrent queries, back off on `429`.
+- Respect limits: Poly Haven a few requests/second; Overpass at most 2 concurrent queries, back off on `429`; Freesound 60/min and 2000/day.
 - Overpass rejects a bare request (`406`): always send a `data=` query with a bbox and a timeout.
 - Cache metadata for 24 h, immutable binaries for 30 d, under `/cache/<entry-id>/`.
 
 ### `user_api_token`
-1. Read the env var named in `auth_env_var` (Sketchfab: `SKETCHFAB_API_TOKEN`).
+1. Read the env var named in `auth_env_var` (Sketchfab `SKETCHFAB_API_TOKEN`, Freesound `FREESOUND_API_TOKEN`).
 2. If unset, ask the user **once**, in a single message, for the token and where to set it.
 3. If still missing, mark the entry `blocked` and continue with unauthenticated sources.
-4. Send it as `Authorization: Token <TOKEN>`. Filter to `downloadable=true` and licence `cc0`/`by`.
+4. Send it as documented (`Authorization: Token …` for Sketchfab, `?token=` for Freesound).
 5. Never print the token, commit it, or write it to a log.
 
 ### `browser_session_or_user_prompt`
 There is no public API (Fab / Megascans). Pick one path and state which:
 1. **Automated** — an authenticated browser tool is available and the user is signed in: open
-   `search_url_template`, apply the filters, download `.glb`/`.fbx` into `/raw_assets/<entry-id>/`.
+   `search_url_template`, apply the filters, download into `/raw_assets/<entry-id>/`.
    Never enter credentials on the user's behalf.
-2. **Manual** — otherwise pause and hand the user the exact search URL, the filters, the target
-   folder and the required extensions. Resume when the files exist.
+2. **Manual** — otherwise pause and hand the user the exact search URL, filters, target folder and
+   required extensions. Resume when the files exist.
    Never claim to have downloaded an asset you did not download.
 
 ### `direct_download`
-Public static files. Resolve the pack page first, then the archive link. Verify the licence block anyway.
+Public static files or releases. Resolve the release asset explicitly; verify the licence block anyway.
 
 ### `strict_2d_only`
 Hard boundary (P4). Permitted: HUD, crosshairs, minimap markers, input glyphs, panels, icons,
-cursors. Forbidden: anything sampled onto 3D geometry, any billboard standing in for a building
-or tree, any character or vehicle sprite.
+cursors. Forbidden: anything sampled onto 3D geometry, any billboard standing in for a building or
+tree, any character or vehicle sprite.
 
 ### `mandatory_optimization_gate`
-These are tools, not assets. Their `url` is a source repository. Install and invoke them per §4.
+These are tools, not assets. Their `url` is a source repository. Install and invoke per §4.
 
 ---
 
@@ -118,7 +124,7 @@ raw .glb/.gltf/.fbx/.city.json/.gml
    │      gltfpack         simplify/LOD chain ──► vertex cache ──► quantization ──► meshopt
    │
    └─ (4) VERIFY
-          scripts/audit_glb.py against the manifest budget — non-zero exit blocks import
+          gltf-validator (legal glTF) ──► audit_glb.py (budget) ──► non-zero exit blocks import
    │
 optimized .glb ──► engine
 ```
@@ -145,6 +151,8 @@ Record the gate result as a sidecar next to each asset:
   "draw_calls": 212,
   "texture_vram_mb": 384,
   "texture_format": "ktx2-uastc",
+  "texel_density_px_per_m": { "facade_brick": 410, "roof_tile": 380 },
+  "gltf_validator": "0 errors, 0 warnings",
   "audit": "pass",
   "verified": true
 }
@@ -168,61 +176,104 @@ A source that violates a row must be normalized in the build step, and the corre
 
 ---
 
-## 6. The AAA quality bar (measurable, pass/fail)
+## 6. The quality bar — and how each row is checked
 
-An asset or a district that fails any row here is not finished. Numbers are defaults; a manifest's
-`defaults.budget` overrides them, and the scripts in §9 enforce what can be measured mechanically.
+Every row carries a check tag, and no row exists without one:
 
-### 6.1 Density — the difference between a demo and a city
-- **Every 100 m of urban street:** ≥ 12 distinct street props, ≥ 3 distinct facade modules, ≥ 2 sign types, ≥ 1 ground-level shopfront or doorway rhythm.
-- **Every district:** ≥ 12 building archetypes, ≥ 6 roof types, ≥ 8 material families, ≥ 3 lighting scenarios (day, overcast, night).
-- **Every block:** ground plane never reads as a single tiled texture — at least two decal layers (grime, wear, leaf litter, tyre tracks) break it up.
-- Repetition is allowed; unvaried repetition is not. Vary rotation, scale, tint and props per instance (P11).
+- **[M] machine** — a script in §9 fails the build. No judgement involved.
+- **[S] scene query** — count or measure placed content in the project (engine console, scene JSON, or a project script). The count is the check.
+- **[R] render review** — a screenshot at a named camera position, attached to the change. Fails if the reviewer cannot see the stated feature.
+- **[X] evidence** — an artifact must be attached (profiler trace, validator report, sidecar field). Absence is failure.
+
+A row stated as an adjective ("reads well", "feels alive", "no visible popping") was cut or
+restated; if you need one, write the count or the render that decides it first.
+
+### 6.1 Density
+
+| Requirement | Check |
+|---|---|
+| ≥ 12 distinct street props per 100 m of urban street | **[S]** count distinct prop asset ids within 100 m of the centreline; variants count once |
+| ≥ 3 distinct facade modules per 100 m | **[S]** count distinct facade mesh/material ids in that span |
+| ≥ 12 building archetypes per district | **[S]** count distinct building source ids; a scaled duplicate is the same archetype |
+| ≥ 2 decal materials on ground and kerb | **[S]** count materials tagged `decal` bound to ground geometry |
+| 3 environment states shipped (day, overcast, night) | **[S]** count environment/lighting assets in `/assets/env/` |
+| ≥ 1 irregular element per 50 m (angled car, bin out, cracked slab) | **[S]** count entities tagged `irregular` |
 
 ### 6.2 Materials and texture
-- Texel density **256–512 px/m** for background, **512–1024 px/m** for hero, and within **±10%** across a district.
-- Every visible surface: albedo + normal + roughness, or a deliberate stylized flat material with a real palette.
-- ≤ 4 materials per prop, ≤ 8 per city chunk. Textures are KTX2 (UASTC for hero, ETC1S for background) or WebP.
-- No stretched textures (> 2× aspect distortion), no visible tiling seam at 2 m viewing distance, no 8k maps in a web target.
 
-### 6.3 Real-world scale (enforce, do not eyeball)
-| Element | Dimension |
+| Requirement | Check |
 |---|---|
-| Eye height | 1.70–1.75 m |
-| Door opening | 2.05–2.15 m |
-| Floor-to-floor | 3.0–3.6 m (residential), 3.9–4.5 m (retail ground floor) |
-| Traffic lane | 3.2–3.5 m |
-| Sidewalk | 1.5–4.0 m |
-| Curb height | 0.12–0.15 m |
-| Vehicle | 1.8 m wide, 4.5 m long (sedan) |
+| 0 untextured primitives | **[M]** `audit_glb.py` → `no_untextured_primitives` |
+| ≤ 4 materials per prop, ≤ 8 per chunk | **[M]** `audit_glb.py` → `materials_max_per_asset` |
+| Texture VRAM inside budget | **[M]** `audit_glb.py` → `texture_vram_mb_max` |
+| KTX2 or WebP only, no PNG/JPG in a production glb | **[X]** sidecar `texture_format` + `gltf-transform inspect` output |
+| Texel density 256–512 px/m background, 512–1024 px/m hero | **[X] + [R]** one `px/m` value per material in the sidecar; the reviewer recomputes 5 of them from texture size ÷ UV world size and any deviation over 5% fails |
+| No texture larger than 4096 on a web target | **[X]** `gltf-transform inspect` texture table |
+| One HDRI per lighting scenario, not per object | **[S]** count of HDRI files vs environment count |
 
-### 6.4 Silhouette and LOD
-- Every asset reads correctly as a silhouette at L2. If it is unrecognizable at 15% triangles, the base mesh is wrong.
-- 3 LODs minimum, ≤ 50% / ≤ 15% triangle ratios, ≤ 2 cm geometric error at L0→L1, no visible pop at the switch distance.
-- Roofs must read from above and facades from street level — this is why LoD2+ data is required for hero blocks.
+### 6.3 Real-world scale (measure placed content, do not eyeball)
+
+| Element | Range | Check |
+|---|---|---|
+| Eye height | 1.70–1.75 m | **[S]** camera rig value in the project |
+| Door opening | 2.05–2.15 m | **[S]** measure 5 placed doors |
+| Floor-to-floor | 3.0–3.6 m residential, 3.9–4.5 m retail ground | **[S]** measure 5 placed floors |
+| Traffic lane | 3.2–3.5 m | **[S]** measure 5 road segments |
+| Sidewalk | 1.5–4.0 m | **[S]** measure 5 segments |
+| Curb height | 0.12–0.15 m | **[S]** measure 5 curb meshes |
+| Sedan | 1.8 m wide, 4.5 m long | **[M]** `audit_glb.py` bbox on the vehicle asset |
+| Asset bounding box plausible in meters | `0.02–200 000 m` | **[M]** `audit_glb.py` → `units_meters_plausible` |
+
+### 6.4 LOD and silhouette
+
+| Requirement | Check |
+|---|---|
+| 3 LODs for every building and hero prop | **[S]** count `.glb` files per `asset_id` (`_l0`, `_l1`, `_l2`) |
+| L1 ≤ 50% and L2 ≤ 15% of L0 triangles | **[M]** `audit_glb.py --json` triangle counts per LOD, compared by script |
+| Every LOD passes the budget | **[M]** `audit_glb.py` exits 0 for each file |
+| L2 silhouette is classifiable | **[R]** render L2 alone at 48 px tall on flat background; the reviewer must name the asset class in 5 s |
+| Switch distance ≥ 3× object height | **[S]** LOD config value read from the project |
+| Real roof shape on hero blocks | **[X]** sidecar `source_entry` must be a LoD2+ dataset (`jp-plateau`, `de-citygml-lod2-lod3`, `nl-3dbag`) |
 
 ### 6.5 Performance
-- 60 fps target (§ manifest `budget`): draw calls, visible triangles, texture VRAM and per-asset material counts are hard limits.
-- Streaming chunk ≤ 500 m with occlusion and frustum culling; collision LOD at least one level below the rendered LOD.
-- No per-triangle colliders. No per-frame allocations in the physics or streaming loop. Fixed timestep 1/60 with an accumulator.
+
+| Requirement | Check |
+|---|---|
+| Inside draw-call, triangle, VRAM and material budgets | **[M]** `audit_glb.py` against the manifest `defaults.budget` |
+| 60 fps in the shipped build | **[X]** profiler trace: p95 frame time ≤ 16.7 ms over 60 s of play, attached to the change |
+| No per-frame allocation in the streaming/physics loop | **[X]** profiler trace shows 0 GC allocations per frame in that loop; without the trace the row is unverified |
+| Fixed timestep 1/60 with accumulator | **[S]** grep the loop config in the project |
+| Collision LOD at least one level below render LOD | **[S]** read the collision mesh setting per asset class |
+| Streaming chunk ≤ manifest `streaming_chunk_m` | **[S]** world partition/chunk size in the project |
 
 ### 6.6 Systems
-- Physics, vehicles, ragdolls, characters and terrain come from `05_physics_gameplay.json`. Gravity is `-9.81 m/s²` on `-Y`.
-- Collision shapes are generated at build time, not at runtime from render meshes.
-- Determinism: same seed, same world. No random placement without a recorded seed.
+
+| Requirement | Check |
+|---|---|
+| Physics from `05_physics_gameplay.json`, no custom solver | **[S]** dependency list + a grep for hand-rolled integration in the game code |
+| Gravity −9.81 m/s² on −Y | **[S]** project physics settings |
+| Determinism: same seed, same world | **[X]** two builds from the same seed produce equal content hashes |
+| Collision generated at build time | **[S]** no runtime mesh-to-collider call in the load path |
 
 ### 6.7 Proof of life
-A street with correct geometry and no evidence of use reads as a tech demo. Every scene needs:
-signage, street furniture, wear at contact points (door handles, curb edges, stair nosings), at least
-one irregular element (parked car at an angle, bin out, cracked slab), and no perfectly clean surfaces.
+
+| Requirement | Check |
+|---|---|
+| Signage on ≥ 50% of ground-floor units | **[S]** count sign meshes ÷ ground-floor units |
+| A wear decal within 0.3 m of every door and kerb contact | **[S]** distance query over placed decals |
+| ≥ 1 wear decal per 10 m of ground-level facade | **[S]** count decals ÷ facade metres |
+| Audio present for every player action | **[S]** action list vs bound sound events; an action with no event fails |
+| Ambience bed and at least one music state | **[S]** count audio buses/states in the project |
 
 ---
 
 ## 7. License discipline
 
 - **CC0 / public domain:** ship freely, no attribution. Keep provenance in the sidecar.
-- **CC-BY / ODbL / dl-de/by:** attribution is mandatory. Emit an `ATTRIBUTIONS.md` row with author,
-  source URL and licence URL, and surface it in the product's credits.
+- **CC-BY / ODbL / dl-de/by / CC-BY-SA:** attribution is mandatory. Emit an `ATTRIBUTIONS.md` row
+  with author, source URL and licence URL, and surface it in the product's credits.
+- **CC BY-NC:** forbidden in any commercial build, including Freesound results. Filter it out at query time.
+- **GPL / share-alike assets:** never mixed into a proprietary build. GPL *tools* are fine; their output is not infected.
 - **Unknown or "free but unclear":** do not ship. Ask.
 - Never relicense an asset. Never strip a licence file from a download.
 
@@ -239,11 +290,12 @@ one irregular element (parked car at an angle, bin out, cracked slab), and no pe
 
 ## 9. Verification — the only accepted proof of done
 
-Run these before claiming anything works. All three must exit `0`.
+Run these before claiming anything works. All must exit `0`.
 
 ```bash
-python3 scripts/validate_manifests.py                                   # schema + invariants + budgets
-python3 scripts/check_links.py                                          # every endpoint resolves
+python3 scripts/validate_manifests.py                                     # schema + invariants + budgets
+python3 scripts/check_links.py                                            # every endpoint resolves
+npx gltf-validator build/aoi_l0.glb                                       # legal glTF, 0 errors
 python3 scripts/audit_glb.py build/aoi_l0.glb --budget-from manifests/01_gis_3d_cities.json
 ```
 
@@ -251,19 +303,19 @@ python3 scripts/audit_glb.py build/aoi_l0.glb --budget-from manifests/01_gis_3d_
 |---|---|
 | `validate_manifests.py` | Manifests are schema-valid, ids unique, tools resolve, 3D manifests publish a budget |
 | `check_links.py` | No dead endpoint ships in the router |
-| `audit_glb.py` | The artifact is inside budget: triangles, draw calls, VRAM, materials, pivot, scale, no untextured primitives |
+| `gltf-validator` | The file is legal glTF, not merely loadable by one engine |
+| `audit_glb.py` | Inside budget: triangles, draw calls, VRAM, materials, pivot, scale, no untextured primitives |
 
-Attach the `audit_glb.py --json` output to the asset sidecar. A failing audit means the asset does
-not enter the build, whatever else looks good.
+Attach the `audit_glb.py --json` output and the validator report to the asset sidecar. A failing
+audit means the asset does not enter the build, whatever else looks good.
 
-### Definition of done for any world-building task
+### Definition of done
 
-- [ ] Every 3D asset traces to a manifest `id`, and its sidecar records the gate result.
-- [ ] `audit_glb.py` exits 0 for every LOD of every asset.
-- [ ] Transform, pivot and scale match §5; real-world dimensions match §6.3.
-- [ ] Density (§6.1), material and texel rules (§6.2) and LOD rules (§6.4) are satisfied.
-- [ ] Physics comes from `05_physics_gameplay.json`; no invented solver (P1).
-- [ ] Kenney used only for 2D UI (P4).
-- [ ] Licences verified; `ATTRIBUTIONS.md` complete for every attribution-required source.
-- [ ] No raw binaries, caches or placeholder geometry committed (P5, P8, P9–P12).
-- [ ] The scene was looked at, at eye height, and compared against the reference captured in §1.
+- [ ] Every 3D asset traces to a manifest `id`; its sidecar records the gate result.
+- [ ] `gltf-validator` reports 0 errors and `audit_glb.py` exits 0 for every LOD.
+- [ ] Every §6 row has its check satisfied, with the named artifact attached for [X] rows.
+- [ ] Physics comes from `05_physics_gameplay.json` (P1); Kenney only for 2D UI (P4).
+- [ ] Audio exists for every action and state (P13).
+- [ ] Licences verified; `ATTRIBUTIONS.md` complete; no CC BY-NC in a commercial build.
+- [ ] No raw binaries, caches or placeholder geometry committed (P5, P8–P12).
+- [ ] The scene was looked at from eye height and compared with the three references from §1; the screenshots are attached (P14).

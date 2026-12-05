@@ -1,0 +1,193 @@
+{
+  "manifest_id": "10_procedural_and_level_tools",
+  "title": "Procedural Generation & Level Tools",
+  "version": "1.0.0",
+  "description": "Noise, geospatial processing, routing and level authoring. These are the tools that turn source data into a playable layout: terrain, road graphs, tiles and hand-placed detail.",
+  "defaults": {
+    "requires_optimization_gate": false
+  },
+  "entries": [
+    {
+      "id": "fastnoise-lite",
+      "name": "FastNoiseLite",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://github.com/Auburn/FastNoiseLite",
+      "api_docs_url": "https://github.com/Auburn/FastNoiseLite#readme",
+      "formats": ["json", "zip"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/Auburn/FastNoiseLite/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "Single-header library, MIT, embeddable in any engine."
+      },
+      "tags": ["noise", "terrain", "procedural", "heightmap", "csharp", "cpp", "javascript", "gpu_free"],
+      "agent_instructions": "Use for detail noise on top of real terrain, never as the terrain itself: erode real heightmaps from 04/01 or a DEM, then add FastNoiseLite for surface variation, rock scatter and mask generation. Fix the seed per world and store it; an open world that changes between runs cannot be tested. Keep frequencies in meters: base features 200-1000 m, detail 5-50 m.",
+      "endpoints": [
+        "https://github.com/Auburn/FastNoiseLite/releases"
+      ],
+      "example_request": "curl -fsSL https://raw.githubusercontent.com/Auburn/FastNoiseLite/master/CSharp/FastNoiseLite.cs -o lib/FastNoiseLite.cs",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "One header, every language, used by Godot itself. The right noise layer under real terrain data."
+    },
+    {
+      "id": "gdal",
+      "name": "GDAL",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://gdal.org/",
+      "api_docs_url": "https://gdal.org/en/stable/programs/index.html",
+      "formats": ["gpkg", "geojson", "json", "exr", "png"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT/X11 License",
+        "url": "https://gdal.org/en/stable/license.html",
+        "attribution_required": true,
+        "notes": "Permissive; keep the notice when redistributing binaries."
+      },
+      "tags": ["gis", "raster", "vector", "reproject", "clip", "terrain", "heightmap", "cli"],
+      "agent_instructions": "The CLI for every geospatial conversion in the pipeline: reproject to a local metric CRS with gdalwarp, clip rasters with gdal_translate -projwin, convert GeoParquet/GPKG to GeoJSON with ogr2ogr, and build heightmaps with gdal_translate -of PNG/EXR. Always reproject to a metric CRS before measuring anything in meters, and record the EPSG in the sidecar.",
+      "endpoints": [
+        "https://gdal.org/en/stable/programs/index.html",
+        "https://gdal.org/en/stable/license.html",
+        "https://github.com/OSGeo/gdal"
+      ],
+      "example_request": "gdalwarp -t_srs EPSG:32633 in.tif out.tif && gdal_translate -projwin 13.38 52.53 13.42 52.50 out.tif aoi.tif",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The universal adapter for geodata. Every serious GIS pipeline is GDAL plus a wrapper."
+    },
+    {
+      "id": "pdal",
+      "name": "PDAL (point cloud processing)",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://pdal.io/",
+      "api_docs_url": "https://pdal.io/en/stable/pipeline.html",
+      "formats": ["las", "laz", "json", "gpkg"],
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "name": "BSD 3-Clause License",
+        "url": "https://github.com/PDAL/PDAL/blob/master/LICENSE.txt",
+        "attribution_required": true,
+        "notes": "Permissive; keep the notice when redistributing binaries."
+      },
+      "tags": ["lidar", "point_cloud", "dtm", "dsm", "terrain", "classification", "cli"],
+      "agent_instructions": "Use when LiDAR is available for the target area: classify ground, generate a DTM, subtract it from the DSM to get vegetation and buildings, and export a heightmap for Terrain3D (05). Chain the steps in one pipeline JSON so the terrain is reproducible. Point clouds never ship to the engine raw.",
+      "endpoints": [
+        "https://pdal.io/en/stable/pipeline.html",
+        "https://pdal.io/en/stable/",
+        "https://github.com/PDAL/PDAL"
+      ],
+      "example_request": "pdal pipeline classify.json && pdal translate -f gtiff ground.laz dtm.tif",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The open standard for LiDAR-to-terrain. Best free route to real ground elevation."
+    },
+    {
+      "id": "osrm",
+      "name": "OSRM (Open Source Routing Machine)",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://project-osrm.org/",
+      "api_docs_url": "https://project-osrm.org/docs/v5.24.0/api/",
+      "formats": ["json", "geojson"],
+      "license": {
+        "spdx": "BSD-2-Clause",
+        "name": "BSD 2-Clause License",
+        "url": "https://github.com/Project-OSRM/osrm-backend/blob/master/LICENSE.TXT",
+        "attribution_required": true,
+        "notes": "Permissive; the routing graph you build from OSM data stays ODbL."
+      },
+      "tags": ["routing", "roads", "osm", "navigation", "traffic", "graph", "api"],
+      "agent_instructions": "Turn the OSM road graph into something usable: real routes for AI traffic, delivery missions or taxi gameplay, with travel time and turn instructions. Run it locally against an extracted .osm.pbf and query the HTTP API; never ship a routing dependency to the client. Use the resulting polylines as spline inputs for road meshes.",
+      "endpoints": [
+        "https://project-osrm.org/docs/v5.24.0/api/",
+        "https://github.com/Project-OSRM/osrm-backend"
+      ],
+      "example_request": "osrm-extract -p profiles/car.lua map.osm.pbf && osrm-routed --algorithm mld map.osrm",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Real road logic from real map data. The cheapest way to make traffic behave plausibly."
+    },
+    {
+      "id": "blendergis",
+      "name": "BlenderGIS",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://github.com/domlysz/BlenderGIS",
+      "api_docs_url": "https://github.com/domlysz/BlenderGIS/wiki",
+      "formats": ["geojson", "gpkg", "png", "blend", "obj"],
+      "license": {
+        "spdx": "GPL-3.0-only",
+        "name": "GNU General Public License v3.0",
+        "url": "https://github.com/domlysz/BlenderGIS/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "GPL add-on inside a GPL application; assets you export are yours."
+      },
+      "tags": ["blender", "gis", "import", "geojson", "basemap", "elevation", "uv"],
+      "agent_instructions": "Import GeoJSON/Shapefile footprints and rasters straight into Blender, extrude them to building heights, and project satellite or map textures onto the ground. Use it for fast blockouts of a real place before pulling the higher-fidelity CityGML from 01. Always set the scene unit scale to meters and re-origin to the AOI before export.",
+      "endpoints": [
+        "https://github.com/domlysz/BlenderGIS/wiki"
+      ],
+      "example_request": "git clone https://github.com/domlysz/BlenderGIS.git  # then install the zip via Blender's Add-on preferences",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The fastest route from open map data to a blockout inside the DCC you already script."
+    },
+    {
+      "id": "tiled",
+      "name": "Tiled",
+      "category": "level_editor",
+      "access_method": "direct_download",
+      "url": "https://github.com/mapeditor/tiled",
+      "api_docs_url": "https://doc.mapeditor.org/en/stable/",
+      "formats": ["tmx", "json", "png", "csv"],
+      "license": {
+        "spdx": "GPL-2.0-or-later",
+        "name": "GNU General Public License v2 or later",
+        "url": "https://github.com/mapeditor/tiled/blob/master/LICENSE.GPL",
+        "attribution_required": true,
+        "notes": "The editor is GPL; maps and tilesets you author are yours."
+      },
+      "tags": ["2d", "tilemap", "level_design", "orthogonal", "isometric", "editor", "json"],
+      "agent_instructions": "Use for 2D and 2.5D levels: tile layers, object layers, collision shapes and spawn points in one file the engine can read. Export JSON (not TMX) for engine compatibility, keep one tileset image per atlas, and put collision in a separate object layer rather than inferring it from tiles.",
+      "endpoints": [
+        "https://doc.mapeditor.org/en/stable/",
+        "https://github.com/mapeditor/tiled/releases"
+      ],
+      "example_request": "curl -fsSL https://api.github.com/repos/mapeditor/tiled/releases/latest | grep browser_download_url | head",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Mature, scriptable tilemap editor with JSON export that every 2D engine can consume."
+    },
+    {
+      "id": "ldtk",
+      "name": "LDtk",
+      "category": "level_editor",
+      "access_method": "direct_download",
+      "url": "https://ldtk.io/",
+      "api_docs_url": "https://ldtk.io/docs/",
+      "formats": ["ldtk", "png", "json"],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/deepnight/ldtk/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT editor; the levels you author are yours."
+      },
+      "tags": ["2d", "level_design", "world_map", "entities", "editor", "json", "metroidvania"],
+      "agent_instructions": "Prefer LDtk when the game has a world map with many connected levels: it nests levels inside one project, carries entities and their fields as JSON, and supports auto-layers. Read the single project JSON at runtime and build the level from its entity definitions instead of hardcoding positions.",
+      "endpoints": [
+        "https://ldtk.io/docs/",
+        "https://github.com/deepnight/ldtk/releases"
+      ],
+      "example_request": "curl -fsSL https://api.github.com/repos/deepnight/ldtk/releases/latest | grep browser_download_url | head",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The better choice than Tiled for a connected 2D world; one JSON describes the whole map."
+    }
+  ]
+}
