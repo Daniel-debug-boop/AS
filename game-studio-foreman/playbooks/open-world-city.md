@@ -1,69 +1,115 @@
-# Playbook — Open-World City
+# Playbook — Open-World City (Vertical Slice First)
 
-A walkable/drivable district of a real city, three activities, no loading screens inside the AOI.
+A production method for growing a real, walkable city without pretending a small team or coding agent can deliver an entire AAA world in one pass.
 
-| | |
+**Default rule:** prove one dense, playable block before expanding the map. Scale by repeating a measured chunk contract, not by asking an agent to generate a huge city.
+
+## Slice contract (default)
+
+| Item | First milestone |
 |---|---|
-| **Slice** | 500 × 500 m of a real district, 3 activities, 10–20 min of play |
-| **Engine** | Godot 4 (`godot-engine`) — MIT, headless export, Jolt for physics |
-| **Budget** | `01_gis_3d_cities.json` defaults (2 000 draw calls, 3.5 M tris, 1.5 GB VRAM, 500 m chunks) |
-| **Routes** | city `jp-plateau` / `de-citygml-lod2-lod3` / `nl-3dbag` / `overture-maps`; detail `osm-overpass`; materials `ambientcg-api`; sky `polyhaven-api`; props `quaternius` or `sketchfab-data-api`; physics `godot-jolt`; terrain `terrain3d`; audio `freesound-api` + `jsfxr` |
+| Geographic area | One real block, normally 100 × 100 m; expand to 250 × 250 m only when the block needs its full street context |
+| Buildings | 3–8 exterior shells from the selected GIS source |
+| Enterable building | One building, 2–4 rooms, one connected street-to-room navigation route |
+| Portals | Real door/arch portal links; no teleport, fade or scene swap |
+| Gameplay | One core verb and one complete 3–5 minute loop |
+| Landmark | One recognizable, source-grounded landmark or corner |
+| Streaming | One chunk boundary crossed in both directions, with no visible missing geometry |
+| Engine | One engine selected at G0; this playbook's default implementation path is Godot 4 |
+| Performance | Explicit target hardware, renderer, resolution and frame-time budget recorded before implementation |
 
-## G0 scope
+The 100 × 100 m dimensions are a starting scope, not a universal engine limit. The producer may adjust them after documenting why the gameplay loop requires it.
 
-Pick one district with LoD2 buildings and a real landmark within 500 m. Write the pitch in one
-sentence: *"Walk a real Berlin block, find three collectibles, drive one car back to the depot."*
-Three references: a street-level photo, an aerial of the district, a night shot.
+## G0 — Freeze the project brief
 
-## G1 route
+Create `docs/project-brief.json` from `templates/project-brief.example.json`. Do not start world generation until it contains:
 
-Fill `docs/routes.md` line by line. Any line you cannot fill is a scope cut, not a modelling task.
+- Engine and exact engine version; renderer and export target.
+- Target operating system, CPU, GPU/adapter, system RAM, display resolution and quality preset.
+- Geographic source, dataset release/date, source CRS, target local CRS, AOI polygon/bounds and vertical datum if known.
+- Core gameplay loop, player movement mode, camera, session length and one success condition.
+- Slice dimensions, building count, enterable-room count, chunk size and explicit non-goals.
+- Frame-time budget in milliseconds (not FPS alone), memory budget and worst-case test route.
+- Three reference images with source URLs and usage rights, stored under `docs/references/`.
 
-## G2 blockout
+If hardware is unknown, mark it `unknown` and do not claim a performance target has been validated. If the user says “realistic open world” without specifying engine, area, hardware or gameplay, ask for the missing decisions instead of guessing. Use the example profile as a proposal, never as confirmed user intent.
 
-1. `cjio subset --bbox … export --format glb` on the city package; rebase origin to the AOI centre.
-2. Cut the AOI on a 500 m grid; one chunk per file.
-3. Roads from the OSM graph: centreline splines, lane widths, sidewalks, kerbs.
-4. Spawn on a sidewalk at 1.72 m eye height with the landmark visible.
-5. Verify: walk from spawn to the landmark without leaving geometry; measure 5 doors and 5 lanes.
+## G1 — Data route and provenance
 
-## G3 systems
+Create `docs/routes.md` and record one source ID for every road, building, terrain, material, prop, sound and system. Record the dataset date/version, query/bbox, CRS, license and attribution. Never silently combine datasets with incompatible coordinate reference systems or vertical datums.
 
-`godot-jolt` as the physics engine; `CharacterBody3D` for walking; a `VehicleBody3D` (or Jolt
-`VehicleConstraint`) for driving; interaction on a single spherecast. Save: versioned JSON with seed
-and player transform.
+Use `specs/gis_asset_ingestion.md`. Keep source data immutable in `raw_assets/`; generated/cleaned artifacts go to `build/` and carry a sidecar with source, transformation, units, CRS, tool version and license.
 
-## G4 dress
+## G2 — Build only the slice
 
-- Buildings: one material family per archetype, 256–512 px/m, 3 LODs.
-- Ground: asphalt + 2 decal layers (grime, tyre wear); kerbs with a wear decal every 10 m.
-- ≥ 12 distinct street props per 100 m, ≥ 3 facade modules per 100 m.
-- Signage on ≥ 50% of ground-floor units; one street-name sign per corner.
-- Audio: footsteps per surface, traffic loop, 3 city ambience beds, one music state.
-- UI: minimap markers from 03, one icon family, one type scale.
+1. Fetch the AOI plus a small context buffer; do not download a whole city for the first milestone.
+2. Reproject geographic coordinates to a suitable local metric CRS before measuring, slicing or physics setup. Record the transform and rebase the local origin near the slice.
+3. Produce one exterior chunk with stable IDs for buildings, roads and portals.
+4. Clean invalid geometry, normals, UVs and material bindings before engine import. Run the GLB audit and glTF Validator.
+5. Place one spawn, one landmark and one traversal path. A stranger must understand the space from the spawn view.
+6. Implement one complete gameplay loop; no unrelated systems until the loop is playable.
+7. For the enterable building, split each room into a cell, connect cells with door portals, bake navigation and add explicit door off-mesh links. Test a path from street to every included room.
+8. Record a playable capture and the worst-case camera path.
 
-## G5 optimize
+## G3 — Interior and navigation proof
 
-Gate every chunk; `gltf-validator` 0 errors; `audit_glb.py` exit 0 per LOD. Target: p95 ≤ 16.7 ms
-while driving at speed through the densest chunk, with the streaming hitch ≤ 1 frame.
+- First building: 2–4 rooms only. Expand the room count only after room streaming, portal visibility and navigation tests pass.
+- Room cells load asynchronously; the main thread must not wait on asset decoding or navmesh generation.
+- Closed portals occlude connected rooms; open portals expose only cells visible through the portal chain.
+- Door collision, locked state and save persistence follow `specs/interior_streaming.md`.
+- Produce a machine-readable room table and a street-to-room navigation test report.
+- Test portal open/close, traversal in both directions, door obstruction and save/load.
 
-## Acceptance tests
+## G4 — Profile on the declared hardware
 
-| Test | Pass condition |
-|---|---|
-| Spawn read | A stranger can name the city from the spawn screenshot |
-| Traversal | Spawn → landmark → depot on foot in under 4 min, no clipping |
-| Density | 12 props and 3 facade modules counted per 100 m on the main street |
-| Scale | 5/5 doors 2.05–2.15 m, 5/5 lanes 3.2–3.5 m |
-| Streaming | Drive the full AOI twice; no hitch over 100 ms, no missing chunks |
-| Audio | Every action (step, enter car, collect, damage) triggers a bound sound |
-| Budget | Draw calls, tris, VRAM all inside the manifest budget in the worst chunk |
+Static GLB and cluster audits are pre-import checks only. They do not measure GPU frame time, decoded texture allocation, shader compilation, physics cost, streaming stalls or actual video memory.
 
-## Cut list (in this order, when time runs out)
+For Godot 4, add `addons/as_profiler/as_profiler.gd` to the project, capture the same worst-case route in a release-like build, and run `scripts/validate_engine_profile.py` against the project's budget. The recorder samples Godot frame/physics monitors and RenderingServer counters; GPU frame time must come from an external GPU profiler trace where the renderer/platform does not expose it. See `specs/engine_profiling.md`.
 
-1. Second district. 2. Vehicle variety. 3. Dynamic time of day → 3 baked states. 4. NPC traffic →
-parked cars only. 5. Basement and sub-levels. Never cut: LODs, audio, scale, licences.
+Capture at least:
+- 60 seconds after a 10-second warm-up, on the declared target hardware.
+- Spawn, densest street view, fastest traversal, open-door worst case and chunk-boundary crossing.
+- p50/p95/p99 CPU frame time, physics process time, draw calls, primitives and peak reported video/texture memory.
+- Streaming hitch timings, failed/missing chunk count and navmesh path test results.
+- GPU frame-time trace when available. Never substitute CPU frame time for GPU frame time.
 
-**Interior access is no longer a cut item.** When a building must be enterable, switch to
-`dense-interiors.md` and `../specs/interior_streaming.md`: rooms are routed from
-`12_interiors_furniture.json`, streamed as cells and held to a per-room draw-call budget.
+## G5 — Expand by a repeatable chunk contract
+
+Only expand after G0–G4 pass and the critic review is resolved.
+
+- Add one adjacent chunk at a time; keep stable world IDs and shared origin/CRS rules.
+- Add buildings in batches, not all at once. Add new enterable buildings only after the first building's room/portal/navmesh tests pass.
+- Re-run the aggregate visible-frame audit and the runtime capture after each expansion.
+- Maintain a regression route that crosses every loaded chunk seam.
+- Track performance deltas against the previous accepted slice. If p95 regresses beyond the budget, stop expansion and profile before adding content.
+
+The target city may eventually be huge. The verified production unit remains a chunk plus its visible interior cluster.
+
+## Acceptance gates
+
+| Test | Pass condition | Evidence |
+|---|---|---|
+| Scope | Brief complete; one loop; non-goals explicit | `docs/project-brief.json` |
+| GIS provenance | Dataset, date, CRS, AOI, license and transforms recorded | `docs/routes.md` + sidecars |
+| Geometry | No invalid bounds/NaNs; UV/material coverage checked; scale/origin reviewed | audit JSON + Blender review |
+| Traversal | Spawn → landmark → objective → return works without clipping | video capture + test notes |
+| Interiors | 2–4 rooms connected through portals; no teleport/fade | capture + room table |
+| Navigation | Street-to-each-room paths succeed; door links tested | navigation test report |
+| Static budget | Every asset and visible cluster passes static budgets | GLB/cluster JSON |
+| Runtime budget | p95 CPU frame time and memory fit the target; GPU trace attached when required | engine profile JSON + GPU trace |
+| Streaming | No missing chunks; worst hitch within declared budget | profile JSON + log |
+| Critic | Five review questions answered with screenshots | `docs/reviews/` |
+
+A missing artifact is **unverified**, not passed.
+
+## First milestone non-goals
+
+No second district, citywide traffic simulation, crowds, multiplayer, destructible buildings, full day/night simulation, procedural quest system, hundreds of enterable buildings or cinematic campaign. These are later milestones with separate budgets.
+
+## Cut order
+
+When the slice is too expensive, cut in this order: decorative props → secondary interiors → extra activities → distant detail → dynamic weather. Never cut scale validation, licensing, source provenance, the core loop, navigation correctness or runtime profiling.
+
+## Reference profile
+
+See `templates/project-brief.example.json` for a Godot 4 desktop profile designed to be editable for low-end hardware. Its hardware assumptions and budgets are examples only; they are not proof of compatibility with any specific machine.
