@@ -102,7 +102,7 @@ run_all() {
   run_sidecars
   run_attributions
   echo
-  echo "✔ all checks passed. Room/cluster audits need asset paths: ./check.sh room FILE.glb"
+  echo "Configured checks completed. Any skipped/unverified gates are listed above. Room/cluster audits need asset paths: ./check.sh room FILE.glb"
 }
 
 menu() {
