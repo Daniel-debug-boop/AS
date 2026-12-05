@@ -407,6 +407,43 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "One of the most directly useful additions for AS: CC0 asset discovery plus a companion agent skill and MCP registry card. Hosted account tools are optional."
+    },
+    {
+      "id": "mcp-free-game-dev-assets",
+      "name": "Free Game Dev Assets MCP (catalog search and license checks)",
+      "category": "mcp_server",
+      "access_method": "direct_download",
+      "url": "https://github.com/TMHSDigital/Free-Game-Dev-Assets",
+      "api_docs_url": "https://github.com/TMHSDigital/Free-Game-Dev-Assets#for-agents-and-scripts",
+      "formats": [
+        "json",
+        "csv"
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "Creative Commons Zero 1.0 Universal",
+        "url": "https://github.com/TMHSDigital/Free-Game-Dev-Assets/blob/main/LICENSE",
+        "attribution_required": false,
+        "notes": "CC0 applies to the catalogue repository/data. Linked third-party assets have their own independent licenses."
+      },
+      "tags": [
+        "mcp",
+        "asset_search",
+        "license_check",
+        "free_assets",
+        "game_dev",
+        "catalog"
+      ],
+      "agent_instructions": "Install the local MCP using `npx -y github:TMHSDigital/Free-Game-Dev-Assets mcp` in an MCP client. Use `search_assets` with license filters, `get_asset` for source details, `check_license` for current evidence and `list_stacks` for curated starter stacks. Treat its catalog license evidence as discovery support, not legal permission: re-check the publisher's license for each asset before shipping and record the exact source and credit in the sidecar. Pin a release for reproducibility.",
+      "endpoints": [
+        "https://tmhsdigital.github.io/Free-Game-Dev-Assets/data.json",
+        "https://tmhsdigital.github.io/Free-Game-Dev-Assets/catalog.csv",
+        "https://tmhsdigital.github.io/Free-Game-Dev-Assets/llms.txt"
+      ],
+      "example_request": "npx -y github:TMHSDigital/Free-Game-Dev-Assets mcp",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "A high-value addition: local MCP with asset search, license-check and curated-stack tools; no hosted account required."
     }
   ]
 }
