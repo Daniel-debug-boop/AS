@@ -29,7 +29,7 @@ Every request maps to a manifest entry. If it does not, that is a finding, not a
 - No entry in a shipped build without a manifest `id`.
 - No CC BY-NC and no GPL asset in a commercial build.
 - No token in a file, a log or a commit.
-- `scripts/check_links.py` must still exit 0 after you touch a manifest.
+- `../scripts/check_links.py` must still exit 0 after you touch a manifest.
 
 ## When nothing fits
 
