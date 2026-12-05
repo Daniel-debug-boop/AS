@@ -43,6 +43,8 @@ class ProjectBriefTests(unittest.TestCase):
     def test_g0_validator_accepts_confirmed_project_brief(self):
         brief = json.loads((ROOT / "templates/project-brief.example.json").read_text(encoding="utf-8"))
         brief["project"]["name"] = "AS G0 Test Project"
+        brief["project"]["pitch"] = "Explore one real block, enter a house and recover a lost object."
+        brief["project"]["core_verb"] = "explore"
         brief["engine"]["version"] = "4.4.1"
         brief["geography"].update({
             "place": "Example City, Example District",
