@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from scripts.validate_engine_profile import validate
+from scripts.validate_engine_profile import normalize_budget, validate
 
 
 class EngineProfileTests(unittest.TestCase):
@@ -30,6 +30,18 @@ class EngineProfileTests(unittest.TestCase):
             "draw_calls_max": 900, "primitives_max": 1500000,
             "streaming_hitch_ms_max": 100, "require_gpu_trace": False
         }
+
+    def test_budget_can_be_read_directly_from_project_brief(self):
+        normalized = normalize_budget({
+            "performance_budget": {
+                "frame_time_p95_ms_max": 33.3,
+                "gpu_frame_time_p95_ms_max": 33.3,
+                "require_gpu_timing": True,
+                "min_profile_samples": 1800
+            }
+        })
+        self.assertEqual(normalized["min_samples"], 1800)
+        self.assertTrue(normalized["require_gpu_timing"])
 
     def test_valid_cpu_and_renderer_capture_passes_without_claiming_gpu_measurement(self):
         checks = validate(self.profile, self.budget, Path("profile.json"))
