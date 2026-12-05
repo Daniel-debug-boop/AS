@@ -1,4 +1,4 @@
-# open-world-manifest
+# AS — Open-World Game Development Toolkit
 
 A **Universal Open-Source & Free Asset / Physics / Dataset Router** for AI game-building agents.
 
@@ -15,7 +15,7 @@ read that first.
 ## Layout
 
 ```
-open-world-manifest/
+AS/
 ├── AGENTS.md                        # Binding constitution: prohibitions, gate, AAA quality bar
 ├── specs/interior_streaming.md      # Doors, room cells, portal culling, per-room budget
 ├── schema/manifest.schema.json      # JSON Schema (draft 2020-12), incl. production + per-room budgets
@@ -36,6 +36,11 @@ open-world-manifest/
 │   └── 14_free_resource_catalogs.json # asset discovery + geospatial MCP directories
 ├── check.sh                         # one command / interactive menu for every check
 ├── Makefile                         # make check | manifests | links | attributions | room | cluster
+├── game-studio-foreman/              # production gates, genre playbooks, loadable agent skills and MCP bindings
+│   ├── AGENTS.md
+│   ├── mcp/servers.json
+│   ├── skills/
+│   └── playbooks/
 └── scripts/
     ├── validate_manifests.py        # schema + cross-manifest invariants + budget presence
     ├── check_links.py               # resolves every URL in the manifests
@@ -63,7 +68,7 @@ open-world-manifest/
 
 ---
 
-## Quickstart
+## Production operating layer\n\nThe `game-studio-foreman/` directory contains the production process that complements the source manifests: G0–G6 gates, critic review protocol, reusable skills for world building, asset routing, interiors, art, gameplay and performance, plus genre playbooks and editor MCP bindings.\n\nStart here: [Game Studio Foreman guide](game-studio-foreman/README.md) · [Studio rules](game-studio-foreman/AGENTS.md) · [MCP bindings](game-studio-foreman/mcp/servers.json) · [Playbooks](game-studio-foreman/playbooks/) · [Skills](game-studio-foreman/skills/).\n\n## Quickstart
 
 ```bash
 ./check.sh            # interactive menu
