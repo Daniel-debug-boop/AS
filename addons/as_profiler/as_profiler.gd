@@ -18,6 +18,7 @@ var _capturing := false
 var _start_usec := 0
 var _frame_ms: Array[float] = []
 var _physics_ms: Array[float] = []
+var _gpu_ms: Array[float] = []
 var _draw_calls: Array[int] = []
 var _primitives: Array[int] = []
 var _video_memory_bytes: Array[int] = []
@@ -26,6 +27,7 @@ var _streaming_hitches_ms: Array[float] = []
 
 
 func _ready() -> void:
+    RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
     _begin_capture.call_deferred()
 
 
@@ -46,6 +48,9 @@ func _process(_delta: float) -> void:
         _frame_ms.append(frame_ms)
     if physics_ms >= 0.0:
         _physics_ms.append(physics_ms)
+    var gpu_ms := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+    if gpu_ms > 0.0:
+        _gpu_ms.append(gpu_ms)
 
     _draw_calls.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
     _primitives.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)))
@@ -76,7 +81,7 @@ func _finish_capture() -> void:
             "cpu": OS.get_processor_name(),
             "logical_cpu_count": OS.get_processor_count(),
             "target_hardware_label": target_hardware_label,
-            "gpu_adapter_label": gpu_adapter_label,
+            "gpu_adapter_label": RenderingServer.get_video_adapter_name() if not RenderingServer.get_video_adapter_name().is_empty() else gpu_adapter_label,
             "system_ram_gb": system_ram_gb,
             "display_resolution": display_resolution_label,
             "quality_preset": quality_preset,
@@ -97,7 +102,7 @@ func _finish_capture() -> void:
             "video_memory_peak_bytes": _positive_max(_video_memory_bytes),
             "texture_memory_peak_bytes": _positive_max(_texture_memory_bytes),
             "streaming_hitch_max_ms": _maximum_float(_streaming_hitches_ms),
-            "gpu_frame_time_p95_ms": null
+            "gpu_frame_time_p95_ms": _percentile(_gpu_ms, 0.95)
         },
         "evidence": {
             "gpu_trace_path": "",
