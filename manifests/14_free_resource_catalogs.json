@@ -118,6 +118,41 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "Discovery index, not itself a geospatial data provider or a single MCP server."
+    },
+    {
+      "id": "gameskill-dev-directory",
+      "name": "GameSkill.dev Skills and MCP Directory",
+      "category": "resource_catalog",
+      "access_method": "catalog_lookup",
+      "url": "https://gameskill.dev/skills",
+      "api_docs_url": "https://gameskill.dev/skills",
+      "formats": [
+        "json"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Mixed licenses and free/pro listings",
+        "url": "https://gameskill.dev/skills",
+        "attribution_required": true,
+        "notes": "Directory includes free and paid entries from independent publishers. Do not assume all entries are free or share a common license; inspect the individual source and pricing."
+      },
+      "tags": [
+        "catalog",
+        "agent_skill",
+        "mcp",
+        "godot",
+        "blender",
+        "unity",
+        "unreal",
+        "multi_engine"
+      ],
+      "agent_instructions": "Use as a secondary discovery index when manifests 11 and 13 do not contain a suitable integration. Filter for the active engine, agent client and task type; prefer entries explicitly marked free/open-source. Follow through to the publisher repository, verify the actual license, pricing, compatibility, last update and install instructions, then create a dedicated AS record only after inspection. Never install a whole collection just because it appears in the directory.",
+      "endpoints": [
+        "https://gameskill.dev/skills"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Directory is useful for finding new skill and MCP candidates; it includes paid and free options, so apply AS's license and cost filters."
     }
   ]
 }
