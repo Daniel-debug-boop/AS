@@ -13,6 +13,7 @@ Checks performed
    - `strict_2d_only` carries `restriction: 2D_UI_HUD_ONLY`
    - every 3D manifest entry declares `requires_optimization_gate`
    - every 3D manifest publishes a production `budget` in `defaults`
+   - the interiors manifest publishes a per-room `interior_budget` in `defaults`
    - `endpoints[]` does not repeat `url`
 4. Prints a per-file summary and exits 1 on any error.
 
@@ -59,6 +60,18 @@ REQUIRED_BUDGET_KEYS = (
     "materials_max_per_asset",
     "lod_min_levels",
 )
+INTERIOR_MANIFEST = "12_interiors_furniture.json"
+REQUIRED_INTERIOR_KEYS = (
+    "draw_calls_per_room_max",
+    "triangles_per_room_max",
+    "texture_vram_mb_per_room_max",
+    "materials_max_per_room",
+    "rooms_visible_max",
+    "portals_per_room_max",
+    "furniture_items_min",
+    "distinct_furniture_min",
+    "streaming_hitch_frames_max",
+)
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -91,6 +104,25 @@ def check_budget(name: str, doc: dict) -> None:
     lod = budget.get("lod_min_levels")
     if isinstance(lod, int) and lod < 3:
         warnings.append(f"{name}: defaults.budget lod_min_levels={lod} is below the 3-LOD contract")
+
+
+def check_interior_budget(name: str, doc: dict) -> None:
+    budget = (doc.get("defaults") or {}).get("interior_budget")
+    if not isinstance(budget, dict):
+        errors.append(f"{name}: interiors manifest must publish defaults.interior_budget")
+        return
+    for key in REQUIRED_INTERIOR_KEYS:
+        if key not in budget:
+            errors.append(f"{name}: defaults.interior_budget is missing '{key}'")
+    rooms = budget.get("rooms_visible_max")
+    if isinstance(rooms, int) and rooms > 4:
+        warnings.append(
+            f"{name}: rooms_visible_max={rooms} exceeds the 4-room portal-culling target "
+            f"in specs/interior_streaming.md"
+        )
+    hitch = budget.get("streaming_hitch_frames_max")
+    if isinstance(hitch, int) and hitch > 1:
+        warnings.append(f"{name}: streaming_hitch_frames_max={hitch} breaks the 1-frame room-load rule")
 
 
 def main() -> int:
@@ -142,6 +174,8 @@ def main() -> int:
 
         if path.name in GATE_MANIFESTS:
             check_budget(path.name, doc)
+        if path.name == INTERIOR_MANIFEST:
+            check_interior_budget(path.name, doc)
 
         for entry in doc.get("entries") or []:
             if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):

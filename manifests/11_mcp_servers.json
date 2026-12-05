@@ -1,7 +1,7 @@
 {
   "manifest_id": "11_mcp_servers",
   "title": "MCP Servers for Game Production",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Model Context Protocol servers that give an agent real tools instead of guesses: drive the engine, drive the DCC, inspect the running build. Every entry is open source and runs locally.",
   "defaults": {
     "requires_optimization_gate": false
@@ -14,7 +14,13 @@
       "access_method": "direct_download",
       "url": "https://github.com/ahujasid/mcp-for-blender",
       "api_docs_url": "https://github.com/ahujasid/mcp-for-blender#readme",
-      "formats": ["glb", "gltf", "blend", "zip", "json"],
+      "formats": [
+        "glb",
+        "gltf",
+        "blend",
+        "zip",
+        "json"
+      ],
       "license": {
         "spdx": "MIT",
         "name": "MIT License",
@@ -22,7 +28,15 @@
         "attribution_required": true,
         "notes": "MIT. The server speaks to a Blender add-on over a localhost socket with no authentication: bind it to loopback only."
       },
-      "tags": ["mcp", "blender", "dcc", "automation", "python", "assets", "render"],
+      "tags": [
+        "mcp",
+        "blender",
+        "dcc",
+        "automation",
+        "python",
+        "assets",
+        "render"
+      ],
       "agent_instructions": "Install with 'uvx mcp-for-blender setup', enable the add-on in Blender, and keep the socket on 127.0.0.1. Use it to run the repair pipeline interactively: import, re-pivot to bottom_center, apply scale, decimate to LODs, bake, export .glb. Treat every tool call as destructive on the open scene: save a copy before a batch, and never let it drive a scene the user has unsaved work in.",
       "endpoints": [
         "https://github.com/ahujasid/mcp-for-blender#readme"
@@ -39,7 +53,11 @@
       "access_method": "direct_download",
       "url": "https://github.com/Coding-Solo/godot-mcp",
       "api_docs_url": "https://github.com/Coding-Solo/godot-mcp#readme",
-      "formats": ["json", "zip", "tscn"],
+      "formats": [
+        "json",
+        "zip",
+        "tscn"
+      ],
       "license": {
         "spdx": "MIT",
         "name": "MIT License",
@@ -47,7 +65,15 @@
         "attribution_required": true,
         "notes": "MIT server. It launches the Godot binary; point it at the exact engine build you ship with."
       },
-      "tags": ["mcp", "godot", "editor", "scenes", "run", "debug", "automation"],
+      "tags": [
+        "mcp",
+        "godot",
+        "editor",
+        "scenes",
+        "run",
+        "debug",
+        "automation"
+      ],
       "agent_instructions": "Install with 'npx @coding-solo/godot-mcp' and set GODOT_PATH if auto-detection fails. Use it to create and save scenes, add nodes, run the project, and read debug output. Keep scene edits small and saved often: a failed batch leaves a half-written .tscn. Verify each change by running the project and reading the output, not by assuming the scene is correct.",
       "endpoints": [
         "https://github.com/Coding-Solo/godot-mcp#readme"
@@ -64,7 +90,11 @@
       "access_method": "direct_download",
       "url": "https://github.com/hi-godot/godot-ai",
       "api_docs_url": "https://github.com/hi-godot/godot-ai/blob/main/docs/TOOLS.md",
-      "formats": ["json", "zip", "tscn"],
+      "formats": [
+        "json",
+        "zip",
+        "tscn"
+      ],
       "license": {
         "spdx": "MIT",
         "name": "MIT License",
@@ -72,7 +102,15 @@
         "attribution_required": true,
         "notes": "MIT. Requires Godot 4.7+ and uv; the editor plugin opens an authenticated local WebSocket."
       },
-      "tags": ["mcp", "godot", "ui", "materials", "animation", "particles", "tools"],
+      "tags": [
+        "mcp",
+        "godot",
+        "ui",
+        "materials",
+        "animation",
+        "particles",
+        "tools"
+      ],
       "agent_instructions": "Use when the work is inside the Godot editor and needs breadth: UI, materials, animation, particles, cameras and environment settings, 46 tools over a live editor. Requires Godot 4.7+ and uv. Prefer this over mcp-godot for UI-heavy work and scene composition; prefer mcp-godot for pure run/debug loops.",
       "endpoints": [
         "https://github.com/hi-godot/godot-ai/blob/main/docs/TOOLS.md"
@@ -89,7 +127,12 @@
       "access_method": "direct_download",
       "url": "https://github.com/CoplayDev/unity-mcp",
       "api_docs_url": "https://coplaydev.github.io/unity-mcp/",
-      "formats": ["json", "zip", "glb", "fbx"],
+      "formats": [
+        "json",
+        "zip",
+        "glb",
+        "fbx"
+      ],
       "license": {
         "spdx": "MIT",
         "name": "MIT License",
@@ -97,7 +140,15 @@
         "attribution_required": true,
         "notes": "MIT. The Unity Editor is proprietary and licensed separately; this server only drives it."
       },
-      "tags": ["mcp", "unity", "editor", "csharp", "scenes", "tests", "profile"],
+      "tags": [
+        "mcp",
+        "unity",
+        "editor",
+        "csharp",
+        "scenes",
+        "tests",
+        "profile"
+      ],
       "agent_instructions": "Install through the Package Manager git URL ('https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity') or 'openupm add com.coplaydev.unity-mcp'. Use it for scene and GameObject work, C# script edits, test runs and profiling. Unity itself is not open source; use this entry only when the project already targets Unity, otherwise route to godot-engine (07).",
       "endpoints": [
         "https://coplaydev.github.io/unity-mcp/"
@@ -114,7 +165,12 @@
       "access_method": "direct_download",
       "url": "https://github.com/chongdashu/unreal-mcp",
       "api_docs_url": "https://github.com/chongdashu/unreal-mcp#readme",
-      "formats": ["json", "zip", "fbx", "glb"],
+      "formats": [
+        "json",
+        "zip",
+        "fbx",
+        "glb"
+      ],
       "license": {
         "spdx": "MIT",
         "name": "MIT License",
@@ -122,7 +178,14 @@
         "attribution_required": true,
         "notes": "MIT server. Unreal Engine itself is free but proprietary; its EULA governs the shipped product."
       },
-      "tags": ["mcp", "unreal", "blueprints", "actors", "levels", "experimental"],
+      "tags": [
+        "mcp",
+        "unreal",
+        "blueprints",
+        "actors",
+        "levels",
+        "experimental"
+      ],
       "agent_instructions": "Experimental: use only on a project already committed to Unreal 5. Connect on 127.0.0.1:8000 with the editor plugin running, and confirm each action by reading the actor list back. It has no authentication, so never expose the port beyond loopback. For anything greenfield, route to godot-engine (07) instead of paying the Unreal complexity cost.",
       "endpoints": [
         "https://github.com/chongdashu/unreal-mcp#readme"
@@ -139,7 +202,11 @@
       "access_method": "direct_download",
       "url": "https://github.com/diivi/aseprite-mcp",
       "api_docs_url": "https://github.com/diivi/aseprite-mcp#readme",
-      "formats": ["png", "json", "atlas"],
+      "formats": [
+        "png",
+        "json",
+        "atlas"
+      ],
       "license": {
         "spdx": "MIT",
         "name": "MIT License",
@@ -147,7 +214,14 @@
         "attribution_required": true,
         "notes": "MIT server. Aseprite itself is paid software; Pixelorama (09) covers the free path."
       },
-      "tags": ["mcp", "pixel_art", "sprites", "animation", "aseprite", "2d"],
+      "tags": [
+        "mcp",
+        "pixel_art",
+        "sprites",
+        "animation",
+        "aseprite",
+        "2d"
+      ],
       "agent_instructions": "Use for scripted pixel-art sprite and animation work: create a canvas, draw frames, export a sheet. Aseprite is paid; if the user has no licence, do the same work with Pixelorama (09) exports instead and do not install this server. Always export a sheet plus JSON metadata, never loose frames.",
       "endpoints": [
         "https://github.com/diivi/aseprite-mcp#readme"
@@ -164,7 +238,10 @@
       "access_method": "direct_download",
       "url": "https://github.com/microsoft/playwright-mcp",
       "api_docs_url": "https://github.com/microsoft/playwright-mcp#readme",
-      "formats": ["json", "png"],
+      "formats": [
+        "json",
+        "png"
+      ],
       "license": {
         "spdx": "Apache-2.0",
         "name": "Apache License 2.0",
@@ -172,7 +249,15 @@
         "attribution_required": true,
         "notes": "Apache-2.0; keep the NOTICE."
       },
-      "tags": ["mcp", "browser", "playtest", "web", "screenshots", "console", "regression"],
+      "tags": [
+        "mcp",
+        "browser",
+        "playtest",
+        "web",
+        "screenshots",
+        "console",
+        "regression"
+      ],
       "agent_instructions": "The playtest loop for any web build (three.js, Babylon, PlayCanvas, Godot web export): launch the build, take a screenshot, read the console, click and press keys, and assert the canvas is not blank. Never claim a web game works without at least one screenshot and one console read from this server. Capture a screenshot after every visual change and diff it against the previous one.",
       "endpoints": [
         "https://github.com/microsoft/playwright-mcp#readme"
@@ -189,7 +274,9 @@
       "access_method": "direct_download",
       "url": "https://github.com/modelcontextprotocol/servers",
       "api_docs_url": "https://modelcontextprotocol.io/",
-      "formats": ["json"],
+      "formats": [
+        "json"
+      ],
       "license": {
         "spdx": "MIT",
         "name": "MIT License (registry); each server keeps its own",
@@ -197,7 +284,15 @@
         "attribution_required": true,
         "notes": "Reference servers are MIT; third-party servers listed there are not covered by that licence."
       },
-      "tags": ["mcp", "registry", "filesystem", "git", "fetch", "reference", "tooling"],
+      "tags": [
+        "mcp",
+        "registry",
+        "filesystem",
+        "git",
+        "fetch",
+        "reference",
+        "tooling"
+      ],
       "agent_instructions": "Use this directory to find additional servers (filesystem, git, fetch, sqlite, memory) instead of writing glue scripts. Read the licence of each individual server before adding it to a project; the registry licence does not extend to them. Prefer official reference servers over unmaintained forks.",
       "endpoints": [
         "https://modelcontextprotocol.io/"
@@ -206,6 +301,70 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "The index to everything else. Check it before building a custom tool."
+    },
+    {
+      "id": "mcp-freecad",
+      "name": "FreeCAD MCP (neka-nat)",
+      "category": "mcp_server",
+      "access_method": "direct_download",
+      "url": "https://github.com/neka-nat/freecad-mcp",
+      "api_docs_url": "https://github.com/neka-nat/freecad-mcp/blob/main/README.md",
+      "formats": [
+        "zip",
+        "json"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/neka-nat/freecad-mcp/blob/main/LICENSE",
+        "attribution_required": false
+      },
+      "tags": [
+        "mcp",
+        "freecad",
+        "cad",
+        "parametric",
+        "shell",
+        "interiors"
+      ],
+      "agent_instructions": "Drive FreeCAD from the agent to generate parametric room shells: sketch a floor, extrude walls, boolean doorways at 0.90 x 2.10 m, export STEP/IFC. This is how an agent produces interiors without modelling by hand and without inventing a layout. Read the geometry back after every operation (object list, bounding box) before claiming the shell exists, then hand the IFC to ifcopenshell for per-room glb export.",
+      "example_request": "uvx freecad-mcp  # then connect the server, import Part/Sketcher modules, build a wall and read back the bbox",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Parametric shells that are reviewable in a script diff. Verified 2026-12-05: MIT, pushed 2026-11-29."
+    },
+    {
+      "id": "mcp-openscad",
+      "name": "OpenSCAD MCP (RobertCoop)",
+      "category": "mcp_server",
+      "access_method": "direct_download",
+      "url": "https://github.com/RobertCoop/openscad-mcp",
+      "api_docs_url": "https://github.com/RobertCoop/openscad-mcp/blob/main/README.md",
+      "formats": [
+        "zip",
+        "json",
+        "stl",
+        "3mf"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/RobertCoop/openscad-mcp/blob/main/LICENSE",
+        "attribution_required": false
+      },
+      "tags": [
+        "mcp",
+        "openscad",
+        "parametric",
+        "shell",
+        "modular",
+        "interiors"
+      ],
+      "agent_instructions": "Use to write room shells as OpenSCAD modules (a module per room type with ceiling height, door and window openings as parameters) and render them headlessly to STL/3MF per room. Because the shell is source code, changing a room's width or portal count is a diff, not a re-model. Render, then verify the mesh is watertight and the doorway measures 0.90 x 2.10 m before it enters the gate.",
+      "example_request": "openscad -o room.stl -D 'w=6.4' -D 'h=3.2' room.scad",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Scripted shells for districts where hundreds of rooms share a handful of plans. Verified 2026-12-05: MIT, pushed 2026-09-10."
     }
   ]
 }

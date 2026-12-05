@@ -27,7 +27,8 @@
         "requires_optimization_gate": { "type": "boolean" },
         "scale": { "$ref": "#/$defs/scale" },
         "pivot": { "$ref": "#/$defs/pivot" },
-        "budget": { "$ref": "#/$defs/budget" }
+        "budget": { "$ref": "#/$defs/budget" },
+        "interior_budget": { "$ref": "#/$defs/interiorBudget" }
       }
     },
     "entries": {
@@ -68,9 +69,12 @@
             "BSD-3-Clause",
             "GPL-2.0-or-later",
             "GPL-3.0-only",
+            "LGPL-2.1-or-later",
+            "LGPL-3.0-only",
             "Zlib",
             "MIXED-CHECK-PER-ASSET",
-            "PROPRIETARY-FREE-TIER"
+            "PROPRIETARY-FREE-TIER",
+            "PROPRIETARY-FREE"
           ],
           "description": "SPDX identifier, or a documented sentinel when the source mixes licenses."
         },
@@ -112,6 +116,40 @@
         }
       }
     },
+    "interiorBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Per-room budget for enterable interiors. scripts/audit_glb.py --room enforces it on every room glb; specs/interior_streaming.md defines the checks.",
+      "required": [
+        "draw_calls_per_room_max",
+        "triangles_per_room_max",
+        "texture_vram_mb_per_room_max",
+        "materials_max_per_room",
+        "rooms_visible_max",
+        "portals_per_room_max",
+        "furniture_items_min",
+        "distinct_furniture_min",
+        "streaming_hitch_frames_max"
+      ],
+      "properties": {
+        "draw_calls_per_room_max": { "type": "integer", "minimum": 1 },
+        "triangles_per_room_max": { "type": "integer", "minimum": 1000 },
+        "texture_vram_mb_per_room_max": { "type": "number", "exclusiveMinimum": 0 },
+        "materials_max_per_room": { "type": "integer", "minimum": 1 },
+        "rooms_visible_max": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "portals_per_room_max": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "furniture_items_min": { "type": "integer", "minimum": 1 },
+        "distinct_furniture_min": { "type": "integer", "minimum": 1 },
+        "door_open_ms_max": { "type": "integer", "minimum": 50 },
+        "streaming_hitch_frames_max": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "room_height_m": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
     "format": {
       "type": "string",
       "enum": [
@@ -124,6 +162,13 @@
         "cityjson",
         "citygml",
         "gml",
+        "ifc",
+        "step",
+        "stl",
+        "3mf",
+        "usd",
+        "usda",
+        "usdc",
         "blend",
         "geojson",
         "geoparquet",

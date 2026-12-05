@@ -31,17 +31,22 @@ Read the manifests in this order and take the first source that satisfies the re
 | 1 | `07_engines_runtimes.json` | Choosing the target engine/runtime — one, once, before anything else |
 | 2 | `01_gis_3d_cities.json` | Real place: city, district, street, road network, terrain |
 | 3 | `02_3d_models_kits.json` | Hero props, vehicles, characters, modular architecture |
-| 4 | `09_art_authoring_tools.json` | Repair, re-pivot, retopo, bake, paint, atlas, validate |
-| 5 | `04_pbr_textures_hdri.json` | Every surface material and every sky/lighting probe |
-| 6 | `08_audio_sfx_music.json` | SFX, ambience and music — a silent world is unfinished |
-| 7 | `03_2d_ui_only.json` | HUD, icons, crosshairs, minimap, input prompts — **2D only** |
-| 8 | `05_physics_gameplay.json` | Rigid bodies, vehicles, ragdolls, characters, terrain systems |
-| 9 | `10_procedural_and_level_tools.json` | Noise, geodata conversion, routing, tile/tilemap levels |
-| 10 | `11_mcp_servers.json` | Tooling that lets you actually drive the engine and DCC |
-| 11 | `06_optimization_pipeline.json` | The gate every 3D artifact must pass before import |
+| 4 | `12_interiors_furniture.json` | Rooms, doors, furniture, shells, interior navmesh — **with `specs/interior_streaming.md`** |
+| 5 | `09_art_authoring_tools.json` | Repair, re-pivot, retopo, bake, paint, atlas, validate |
+| 6 | `04_pbr_textures_hdri.json` | Every surface material and every sky/lighting probe |
+| 7 | `08_audio_sfx_music.json` | SFX, ambience and music — a silent world is unfinished |
+| 8 | `03_2d_ui_only.json` | HUD, icons, crosshairs, minimap, input prompts — **2D only** |
+| 9 | `05_physics_gameplay.json` | Rigid bodies, vehicles, ragdolls, characters, terrain systems |
+| 10 | `10_procedural_and_level_tools.json` | Noise, geodata conversion, routing, tile/tilemap levels |
+| 11 | `11_mcp_servers.json` | Tooling that lets you actually drive the engine and DCC |
+| 12 | `06_optimization_pipeline.json` | The gate every 3D artifact must pass before import |
 
 If a capability is genuinely absent, say so explicitly and propose a manifest extension.
 Never fall back to invented geometry, invented physics, or a grey-box stand-in.
+
+**Enterable buildings are governed by `specs/interior_streaming.md`.** A room is a cell, a door is
+a portal, and the per-room budget there overrides the district budget inside a building. Read it
+before placing a single interior wall.
 
 Before writing code, record: target engine, target place or art direction, the manifest ids you
 will pull, the budget you must hit, and **three reference images with URLs**. No reference, no build.
@@ -66,6 +71,8 @@ will pull, the budget you must hit, and **three reference images with URLs**. No
 | P12 | Inventing scale, or "fixing" it with a runtime multiplier. | Real dimensions (§6.3), normalized at build time. |
 | P13 | Shipping a build with no audio at all. | Route to `08_audio_sfx_music.json`; silence is a missing feature, not a style. |
 | P14 | Claiming a visual or runtime result you did not observe. | Attach the artifact named by the §6 check: audit JSON, screenshot path, profiler trace. |
+| P15 | Inventing a room shell, floorplan or furniture set when `12_interiors_furniture.json` supplies one. | Route the shell (IFC/floorplan/parametric) and one furniture family; composition is yours, architecture is not. |
+| P16 | Entering a building by teleport, fade or scene swap, or leaving a room un-culled. | Doors are portals per `specs/interior_streaming.md`: walk through, ≤ 1 frame hitch, portal culling on. |
 
 ---
 
@@ -137,6 +144,7 @@ Rules:
 - **LOD** at least 3 levels for buildings and hero props: `L0` full, `L1` ≈50% tris, `L2` ≈15% tris.
 - **Compression** `meshopt` for web targets; Draco only when mandated; never both in one mesh.
 - **City data** slice with `cjio` before conversion. Converting a national dataset then clipping is a defect.
+- **Interiors** one `.glb` per room per LOD (`L0`, `L1` only). Split by `IfcSpace` or wall loop, never export a whole building as one cell; `audit_glb.py --room` enforces the per-room budget.
 
 Record the gate result as a sidecar next to each asset:
 
@@ -265,6 +273,26 @@ restated; if you need one, write the count or the render that decides it first.
 | Audio present for every player action | **[S]** action list vs bound sound events; an action with no event fails |
 | Ambience bed and at least one music state | **[S]** count audio buses/states in the project |
 
+### 6.8 Interiors (only when the slice includes enterable buildings)
+
+Full contract and acceptance tests: `specs/interior_streaming.md`.
+
+| Requirement | Check |
+|---|---|
+| One room = one cell = one sealed volume | **[S]** room table vs cell count vs collider volumes |
+| Door clear opening 2.05–2.15 m, 0.80–0.95 m wide | **[S]** measure 5 placed doors |
+| Door swing 90–110° in 200–400 ms, collider released past 60% open | **[S]** door table + one capture |
+| ≤ 120 draw calls, 250 k tris, 256 MB VRAM, 16 materials per room | **[M]** `audit_glb.py --room --budget-from manifests/12_interiors_furniture.json` |
+| ≤ 4 rooms rendering at the worst crossroads | **[X]** profiler capture with the visible-room list |
+| Room load never blocks the main thread > 1 frame | **[X]** frame-time trace walking every door twice |
+| ≥ 8 furniture items, ≥ 5 distinct asset ids per room | **[S]** room record dump |
+| One furniture family per building, recorded | **[X]** room record `dressing_source` field |
+| Floor ≠ wall material; ≥ 1 wall prop; ceiling textured | **[M] + [S]** `no_untextured_primitives` + material table |
+| ≤ 4 lights per room, one family | **[S]** light count per room |
+| Navmesh path street → every room, with door links | **[S]** path query per room |
+| Door open/close sound bound; locked doors rattle | **[S]** action-to-event map |
+| Door states and room position survive save/reload | **[X]** save diff |
+
 ---
 
 ## 7. License discipline
@@ -297,6 +325,7 @@ python3 scripts/validate_manifests.py                                     # sche
 python3 scripts/check_links.py                                            # every endpoint resolves
 npx gltf-validator build/aoi_l0.glb                                       # legal glTF, 0 errors
 python3 scripts/audit_glb.py build/aoi_l0.glb --budget-from manifests/01_gis_3d_cities.json
+python3 scripts/audit_glb.py build/rooms/lobby_l0.glb --room --budget-from manifests/12_interiors_furniture.json
 ```
 
 | Command | Proves |
@@ -305,6 +334,7 @@ python3 scripts/audit_glb.py build/aoi_l0.glb --budget-from manifests/01_gis_3d_
 | `check_links.py` | No dead endpoint ships in the router |
 | `gltf-validator` | The file is legal glTF, not merely loadable by one engine |
 | `audit_glb.py` | Inside budget: triangles, draw calls, VRAM, materials, pivot, scale, no untextured primitives |
+| `audit_glb.py --room` | The same, against the per-room caps in `12_interiors_furniture.json` (120 draw calls, 250 k tris) |
 
 Attach the `audit_glb.py --json` output and the validator report to the asset sidecar. A failing
 audit means the asset does not enter the build, whatever else looks good.

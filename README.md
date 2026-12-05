@@ -17,10 +17,12 @@ read that first.
 ```
 open-world-manifest/
 ├── AGENTS.md                        # Binding constitution: prohibitions, gate, AAA quality bar
-├── schema/manifest.schema.json      # JSON Schema (draft 2020-12), incl. the production budget
+├── specs/interior_streaming.md      # Doors, room cells, portal culling, per-room budget
+├── schema/manifest.schema.json      # JSON Schema (draft 2020-12), incl. production + per-room budgets
 ├── manifests/
 │   ├── 01_gis_3d_cities.json        # PLATEAU, German CityGML, 3D BAG, Overture, OSM Overpass
 │   ├── 02_3d_models_kits.json       # Sketchfab (token), Fab/Megascans (session), Quaternius
+│   ├── 12_interiors_furniture.json  # IFC/floorplan/parametric shells, CC0+CC BY furniture, navmesh
 │   ├── 03_2d_ui_only.json           # Kenney — 2D UI/HUD only, hard boundary
 │   ├── 04_pbr_textures_hdri.json    # Poly Haven, ambientCG
 │   ├── 05_physics_gameplay.json     # Jolt, Godot Jolt, JoltPhysics.js, Terrain3D
@@ -40,6 +42,7 @@ open-world-manifest/
 |---|---|---|
 | `01_gis_3d_cities` | A real city: buildings, roofs, roads, street props | Open, no auth |
 | `02_3d_models_kits` | Hero vehicles, props, characters, modular detail | Token / browser session / direct |
+| `12_interiors_furniture` | Rooms, doors, furniture, shells, interior navmesh | Open + CC BY (mandatory attribution) |
 | `03_2d_ui_only` | Crosshairs, HUD icons, minimap markers | Direct — **2D only** |
 | `04_pbr_textures_hdri` | Surfaces and sky lighting | Open, no auth |
 | `05_physics_gameplay` | Rigid bodies, vehicles, ragdolls, terrain | Open source |
@@ -65,7 +68,7 @@ Expected:
 ```
   01_gis_3d_cities.json            entries= 5  manifest_id=01_gis_3d_cities  version=1.1.0
   ...
-  files checked: 11   unique entry ids: 53
+  files checked: 12   unique entry ids: 66
 
 OK: all manifests are valid, unique, and internally consistent.
 OK: no dead URLs.
@@ -106,11 +109,39 @@ raw .glb / .fbx / CityGML
 
 ```bash
 python3 scripts/audit_glb.py build/aoi_l0.glb --budget-from manifests/01_gis_3d_cities.json
+
+# a single interior room, against its own caps (120 draw calls, 250 k tris, 16 materials)
+python3 scripts/audit_glb.py build/rooms/lobby_l0.glb --room \
+  --budget-from manifests/12_interiors_furniture.json
 ```
 
 `audit_glb.py` has no dependencies: it reads the GLB container directly and measures what the
 engine would pay for, then fails on any budget violation. `--json` emits a report designed to be
 attached to the asset sidecar.
+
+---
+
+## Interiors
+
+Enterable buildings are specified, not improvised. [`specs/interior_streaming.md`](specs/interior_streaming.md)
+defines the door contract (2.05–2.15 m clear, 90–110° swing, 200–400 ms, collider released past
+60% open), the room-as-cell rule, portal culling, and the per-room budget that
+`12_interiors_furniture.json` publishes in `defaults.interior_budget`:
+
+| Per room | Cap |
+|---|---|
+| Draw calls | 120 |
+| Triangles | 250 000 |
+| Texture VRAM | 256 MB |
+| Materials | 16 |
+| Portals | 2 |
+| Visible rooms at once | 4 |
+| Furniture items / distinct | ≥ 8 / ≥ 5 |
+| Room-load hitch | ≤ 1 frame |
+
+Shells come from `ifcopenshell`, `sweethome3d`, `freecad` or `openscad`; furniture from
+`polyhaven-models`, `quaternius-furniture`, `poly-pizza` or `google-scanned-objects`; interior
+navmesh with door links from `recastnavigation`. Never a grey box room.
 
 ---
 

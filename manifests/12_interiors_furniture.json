@@ -1,0 +1,307 @@
+{
+  "manifest_id": "12_interiors_furniture",
+  "title": "Interiors, Furniture & Room Shells",
+  "version": "1.0.0",
+  "description": "Enterable interiors: BIM shells with real rooms and doors (IFC/USD), authored floorplans, parametric shell generators, CC0 and CC-BY furniture, room-level navmesh and the per-room production budget. Every room this manifest supplies is streamed as a cell per specs/interior_streaming.md.",
+  "defaults": {
+    "requires_optimization_gate": true,
+    "pivot": "bottom_center",
+    "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
+    "budget": {
+      "fps_target": 60,
+      "draw_calls_max": 120,
+      "triangles_visible_max": 250000,
+      "texture_vram_mb_max": 256,
+      "materials_max_per_asset": 16,
+      "lod_min_levels": 2,
+      "streaming_chunk_m": 25,
+      "texel_density_px_per_m": [256, 512]
+    },
+    "interior_budget": {
+      "draw_calls_per_room_max": 120,
+      "triangles_per_room_max": 250000,
+      "texture_vram_mb_per_room_max": 256,
+      "materials_max_per_room": 16,
+      "rooms_visible_max": 4,
+      "portals_per_room_max": 2,
+      "furniture_items_min": 8,
+      "distinct_furniture_min": 5,
+      "door_open_ms_max": 400,
+      "streaming_hitch_frames_max": 1,
+      "room_height_m": [2.7, 5.0]
+    }
+  },
+  "entries": [
+    {
+      "id": "polyhaven-models",
+      "name": "Poly Haven Models (CC0 furniture, props, decor)",
+      "category": "3d_model_source",
+      "access_method": "direct_api",
+      "url": "https://polyhaven.com/models",
+      "api_docs_url": "https://polyhaven.com/our-api",
+      "homepage": "https://polyhaven.com/",
+      "formats": ["glb", "gltf", "blend", "fbx", "usd"],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "CC0 1.0 Universal (public domain dedication)",
+        "url": "https://polyhaven.com/license",
+        "attribution_required": false,
+        "notes": "Every Poly Haven asset is CC0 as of 2024. No attribution needed; keep provenance in the sidecar anyway."
+      },
+      "tags": ["cc0", "furniture", "interior", "props", "scan", "api", "furnishing"],
+      "agent_instructions": "Query https://api.polyhaven.com/assets?t=models to list every model, then https://api.polyhaven.com/files/{asset_id} for the download map. Filter by the categories the API returns (furniture, seating, tables, decorative, kitchen, bathroom, lighting) before downloading anything. Take the gltf or blend bundle so the PBR maps arrive matched. Resolution: 1k textures for a room only seen through a doorway, 2k for the room the player stands in, never 4k inside an interior cluster. These are single objects, not room kits: a room is a shell plus furniture, never one scan scaled up. Run the gate, then instance repeats instead of duplicating meshes.",
+      "endpoints": [
+        "https://api.polyhaven.com/assets?t=models",
+        "https://api.polyhaven.com/files/{asset_id}",
+        "https://api.polyhaven.com/info/{asset_id}"
+      ],
+      "example_request": "curl -s 'https://api.polyhaven.com/assets?t=models' | head -c 400 ; curl -s 'https://api.polyhaven.com/files/ArmChair_01' | head -c 400",
+      "free_tier": true,
+      "requires_account": false,
+      "lod": { "levels": 2, "max_error_meters": 0.01 },
+      "requires_optimization_gate": true,
+      "optimization_steps": [
+        { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize raw.glb furn.glb --texture-compress ktx2 --texture-size 2048" },
+        { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i furn.glb -o furn.final.glb -cc -si 0.5" }
+      ],
+      "file_size_hint": "A single furniture model is 2-40 MB raw depending on texture tier; 0.3-3 MB after KTX2.",
+      "notes": "The strongest CC0 furniture source: photoreal scanned seating, tables, shelving and lamps with matched PBR sets."
+    },
+    {
+      "id": "poly-pizza",
+      "name": "Poly Pizza (CC0 / CC BY low-poly model archive)",
+      "category": "3d_model_source",
+      "access_method": "browser_session_or_user_prompt",
+      "url": "https://poly.pizza/",
+      "api_docs_url": "https://poly.pizza/api",
+      "formats": ["glb", "obj", "png"],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Per-model: CC0 1.0 or CC BY 3.0/4.0",
+        "url": "https://poly.pizza/licenses",
+        "attribution_required": true,
+        "notes": "Every result states its licence and author. CC0 models ship freely; CC BY models need an ATTRIBUTIONS.md row. Filter to CC0 when the pipeline has no attribution step."
+      },
+      "tags": ["cc0", "cc_by", "low_poly", "furniture", "props", "archive", "browser_session"],
+      "agent_instructions": "The site answers 403 to plain curl (bot wall) and its API answers 401 without a key, so use the browser path: open https://poly.pizza/search/{query}, filter Licence to CC0 (or CC BY when attribution is handled), and download the .glb into /raw_assets/poly-pizza/. If the user has a Poly Pizza API key, the same catalogue is reachable programmatically. Low-poly models are a different art direction from scanned cities and Poly Haven furniture: one family per building, recorded in the room record, never mixed inside a room.",
+      "search_url_template": "https://poly.pizza/search/{query}",
+      "free_tier": true,
+      "requires_account": false,
+      "lod": { "levels": 2, "max_error_meters": 0.01 },
+      "requires_optimization_gate": true,
+      "optimization_steps": [
+        { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize raw.glb low.glb --texture-compress webp --texture-size 1024" },
+        { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i low.glb -o low.final.glb -cc -si 0.4" }
+      ],
+      "notes": "Best free source for stylised low-poly interiors (tables, chairs, shelves, kitchenware). Its licence mix is the only cost."
+    },
+    {
+      "id": "quaternius-furniture",
+      "name": "Quaternius Furniture Pack (CC0 modular interiors)",
+      "category": "3d_model_source",
+      "access_method": "direct_download",
+      "url": "https://quaternius.com/packs/furniture.html",
+      "api_docs_url": "https://quaternius.com/",
+      "formats": ["glb", "fbx", "obj", "blend"],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "CC0 1.0 Universal — Quaternius packs",
+        "url": "https://quaternius.com/",
+        "attribution_required": false
+      },
+      "tags": ["cc0", "low_poly", "furniture", "modular", "stylized", "kit"],
+      "agent_instructions": "Crawl https://quaternius.com/ for /packs/<name>.html links (note: there is no packs.html index) and take the furniture pack. Low-poly CC0 kits with a single texture atlas: ideal when the art direction is stylised and the budget is 120 draw calls per room, because one atlas means one material. Do not mix this pack with Poly Haven scans in the same building. Run the gate anyway; the kits ship as .glb/.fbx with a shared atlas that must be repacked after merges.",
+      "example_request": "curl -fsSL https://quaternius.com/ | grep -oE 'href=\"/packs/[a-z0-9-]+\\.html\"' | sort -u | head -20",
+      "free_tier": true,
+      "requires_account": false,
+      "lod": { "levels": 2, "max_error_meters": 0.01 },
+      "requires_optimization_gate": true,
+      "optimization_steps": [
+        { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize raw.glb pack.glb --texture-compress webp --texture-size 1024" },
+        { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i pack.glb -o pack.final.glb -cc -si 0.5" }
+      ],
+      "notes": "Whole-room furniture in one consistent low-poly style, CC0, ~1 MB per pack after the gate."
+    },
+    {
+      "id": "google-scanned-objects",
+      "name": "Google Scanned Objects (1 030 CC BY household scans)",
+      "category": "3d_model_source",
+      "access_method": "direct_api",
+      "url": "https://fuel.gazebosim.org/1.0/GoogleResearch/models",
+      "api_docs_url": "https://fuel.gazebosim.org/1.0/GoogleResearch/models",
+      "formats": ["obj", "png", "zip"],
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution_required": true,
+        "notes": "Attribution is per object (Google Research / Gazebo Fuel). List every object used in ATTRIBUTIONS.md."
+      },
+      "tags": ["cc_by", "photoreal", "household", "furniture", "props", "scan", "api"],
+      "agent_instructions": "GET https://fuel.gazebosim.org/1.0/GoogleResearch/models to list the collection, then request each model version's files and unpack the tarball into /raw_assets/google-scanned-objects/. These are photoreal household objects (mugs, chairs, toys, kitchenware, packaging) at 10k-100k triangles each — perfect as the small clutter a room needs and expensive if instanced carelessly. Decimate to L1 and instance; never place the raw scan in a room that already carries 100 draw calls. Attribution is mandatory for every object used.",
+      "example_request": "curl -sS 'https://fuel.gazebosim.org/1.0/GoogleResearch/models' | head -c 400",
+      "free_tier": true,
+      "requires_account": false,
+      "lod": { "levels": 2, "max_error_meters": 0.01 },
+      "requires_optimization_gate": true,
+      "optimization_steps": [
+        { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize raw.glb scan.glb --texture-compress ktx2 --texture-size 1024" },
+        { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i scan.glb -o scan.final.glb -cc -si 0.3" }
+      ],
+      "file_size_hint": "Objects are 5-80 MB raw; 0.2-2 MB after the gate at L0.",
+      "notes": "The clutter layer that makes a room look lived in. Photoreal, so pair it with Poly Haven or Sketchfab, not with low-poly kits."
+    },
+    {
+      "id": "ifcopenshell",
+      "name": "IfcOpenShell + Bonsai (IFC rooms and doors → glTF)",
+      "category": "conversion_tool",
+      "access_method": "direct_download",
+      "url": "https://ifcopenshell.org/",
+      "api_docs_url": "https://docs.ifcopenshell.org/",
+      "homepage": "https://docs.bonsaibim.org/",
+      "formats": ["ifc", "glb", "gltf", "obj", "step"],
+      "license": {
+        "spdx": "LGPL-3.0-only",
+        "name": "GNU Lesser General Public License v3.0",
+        "url": "https://www.gnu.org/licenses/lgpl-3.0.html",
+        "attribution_required": false,
+        "notes": "Tool licence. Geometry and IFC files you convert keep their own licences; a GPL/LGPL tool does not infect its output (AGENTS.md §7)."
+      },
+      "tags": ["ifc", "bim", "rooms", "doors", "conversion", "blender", "shell"],
+      "agent_instructions": "This is where real interiors come from. Install with 'pip install ifcopenshell'. Convert a building IFC to glTF/glb, then split the export by IfcSpace so each space becomes one room cell, and map every IfcDoor to a portal object carrying its clear width and height plus hinge side. Keep IfcSpace.LongName and the element GlobalId as room_id and door_id — the save file, the minimap and the audio reverb zone all key off them. When no IFC exists for the building, author the shell in Bonsai (the Blender BIM add-on) instead of modelling walls by hand (P2, P15). Export per room, not per building.",
+      "endpoints": [
+        "https://docs.ifcopenshell.org/",
+        "https://docs.bonsaibim.org/"
+      ],
+      "example_request": "pip install ifcopenshell && python -c \"import ifcopenshell; m=ifcopenshell.open('haus.ifc'); print(len(m.by_type('IfcSpace')), 'spaces')\"",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The only free pipeline that yields rooms, doors and storeys with real dimensions from a building model."
+    },
+    {
+      "id": "sweethome3d",
+      "name": "Sweet Home 3D (authored floorplans → OBJ)",
+      "category": "level_editor",
+      "access_method": "direct_download",
+      "url": "https://www.sweethome3d.com/",
+      "api_docs_url": "https://www.sweethome3d.com/freeModels.jsp",
+      "formats": ["obj", "png", "zip"],
+      "license": {
+        "spdx": "GPL-2.0-or-later",
+        "name": "GNU General Public License v2.0 or later (application)",
+        "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+        "attribution_required": false,
+        "notes": "The application is GPL. Its furniture catalogue mixes licences per model (Free Art License, CC BY) — check each model before shipping, and never assume the application's licence covers an imported model."
+      },
+      "tags": ["floorplan", "rooms", "furniture", "catalog", "authoring", "obj_export"],
+      "agent_instructions": "Use when a building has no IFC and the layout must be authored rather than scanned: draw the floorplan, place doors at real widths, export OBJ per floor, then split the export into rooms by wall loops and seal each room as a cell. Its model catalogue is mixed-licence — filter to CC0 or CC BY and record authorship per model. The GPL application does not infect the exported geometry; the model licences still apply.",
+      "example_request": "open https://www.sweethome3d.com/  # then File > Export to OBJ format, one file per floor",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Fastest way to get a plausible multi-room floorplan when the target building has no published interior model."
+    },
+    {
+      "id": "freecad",
+      "name": "FreeCAD (parametric shells, BIM workbench)",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://wiki.freecad.org/Main_Page",
+      "api_docs_url": "https://github.com/neka-nat/freecad-mcp",
+      "formats": ["step", "ifc", "obj", "stl"],
+      "license": {
+        "spdx": "LGPL-2.1-or-later",
+        "name": "GNU Lesser General Public License v2.1 or later",
+        "url": "https://www.gnu.org/licenses/lgpl-2.1.html",
+        "attribution_required": false
+      },
+      "tags": ["parametric", "bim", "shell", "rooms", "doors", "mcp", "cad"],
+      "agent_instructions": "Generate room shells as parametric models instead of hand-modelling them: one sketch per floor, walls as extrusions, doorways as boolean cuts at 0.90 × 2.10 m, then export STEP/IFC and hand the IFC to ifcopenshell for per-room glb export. Drive it over the FreeCAD MCP server so the geometry is reproducible from a script rather than clicked. Every shell it produces still passes the gate and the per-room audit.",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Deterministic shells: change a wall thickness and every room updates. Pairs with the FreeCAD MCP server in 11_mcp_servers.json."
+    },
+    {
+      "id": "openscad",
+      "name": "OpenSCAD (scripted modular room shells)",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://openscad.org/documentation.html",
+      "api_docs_url": "https://github.com/RobertCoop/openscad-mcp",
+      "formats": ["stl", "3mf", "svg", "zip"],
+      "license": {
+        "spdx": "GPL-2.0-or-later",
+        "name": "GNU General Public License v2.0 or later",
+        "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+        "attribution_required": false
+      },
+      "tags": ["parametric", "shell", "modular", "rooms", "doors", "scripted", "cad"],
+      "agent_instructions": "Write shells as code: a module per room type (residential 3.2 m, retail 4.2 m, office 3.6 m ceiling) with door and window openings as parameters, then render to STL/3MF per room and import for the gate. Because the source is a script, a room's dimensions and portal count are reviewable in a diff. Use it for repeatable shells in a district where hundreds of rooms share a handful of plans; use ifcopenshell when a real IFC exists.",
+      "example_request": "openscad -o room.stl -D 'w=6.4' -D 'd=4.8' -D 'h=3.2' room.scad",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Room shells as parametric source, so a whole district's interiors are a few hundred lines of reviewable code."
+    },
+    {
+      "id": "openusd",
+      "name": "OpenUSD (layered scene assembly and per-room payloads)",
+      "category": "conversion_tool",
+      "access_method": "direct_download",
+      "url": "https://openusd.org/",
+      "api_docs_url": "https://openusd.org/release/api/index.html",
+      "formats": ["usd", "usda", "usdc", "glb"],
+      "license": {
+        "spdx": "Apache-2.0",
+        "name": "Apache License 2.0 (modified, Pixar OpenUSD)",
+        "url": "https://openusd.org/release/LICENSE.html",
+        "attribution_required": false
+      },
+      "tags": ["usd", "scene_assembly", "composition", "payload", "interiors", "pipeline"],
+      "agent_instructions": "Use USD as the assembly format for a building: one layer per floor, one reference per room, and the room asset attached as a payload so the engine/importer can load and unload a room individually. Set metersPerUnit=1 and upAxis=Y on the stage, and keep the interior root at the building's entrance. Export per-room glb for the engine target; never ship USD to a Godot build unless the importer supports it.",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The composition model that makes 'one room = one payload' explicit in the source data, before any engine streaming is configured."
+    },
+    {
+      "id": "nvidia-omniverse",
+      "name": "NVIDIA Omniverse (USD assembly, validation, free to use)",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://www.nvidia.com/en-us/omniverse/",
+      "api_docs_url": "https://docs.omniverse.nvidia.com/",
+      "formats": ["usd", "usda", "usdc", "glb", "ifc"],
+      "license": {
+        "spdx": "PROPRIETARY-FREE",
+        "name": "NVIDIA Omniverse licence — free to use, not open source",
+        "url": "https://www.nvidia.com/en-us/omniverse/",
+        "attribution_required": false,
+        "notes": "No licence fee, but the platform is proprietary and its terms bind usage; the assets you import keep their own licences (P6). Not an open-source component: never make it required at runtime for the shipped game."
+      },
+      "tags": ["usd", "validation", "pipeline", "proprietary_free", "interiors", "assembly"],
+      "agent_instructions": "Free to install, not open source — use it as an authoring and validation stage, never as a runtime dependency. Assemble a building's floors and rooms as USD, run the Kit asset validator and unit checks to catch metresPerUnit/upAxis mistakes before anything reaches the engine, and render a reference of each room for the art review. Everything it exports still passes the §4 gate, and the shipped build must run without Omniverse installed.",
+      "free_tier": true,
+      "requires_account": true,
+      "notes": "Strong USD validation and review surface. Proprietary: it is the one non-open dependency in this manifest, so it stays optional by design."
+    },
+    {
+      "id": "recastnavigation",
+      "name": "Recast & Detour (room-level navmesh with door links)",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://github.com/recastnavigation/recastnavigation",
+      "api_docs_url": "https://recastnav.com/",
+      "formats": ["json", "zip"],
+      "license": {
+        "spdx": "Zlib",
+        "name": "zlib License",
+        "url": "https://github.com/recastnavigation/recastnavigation/blob/main/LICENSE.txt",
+        "attribution_required": false
+      },
+      "tags": ["navmesh", "pathfinding", "doors", "interiors", "navigation", "zlib"],
+      "agent_instructions": "Bake one navmesh per room cell, then join rooms with a bidirectional off-mesh link at every door opening. Agent radius 0.30 m, height 1.80 m, max climb 0.25 m, max slope 45 degrees. A closed door disables its link at runtime; a locked door never enables it. Verify with a street-to-every-room path query — an interior where one room is unreachable through the navmesh is unfinished whatever it looks like.",
+      "example_request": "git clone --depth 1 https://github.com/recastnavigation/recastnavigation.git && ls recastnavigation/RecastDemo",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "The navmesh library most engines wrap. Door links are the difference between rooms that exist and rooms a character can enter."
+    }
+  ]
+}

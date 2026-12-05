@@ -10,6 +10,8 @@ The budget comes from a manifest's `defaults.budget` block:
 
     python3 scripts/audit_glb.py build/aoi.glb --budget-from manifests/01_gis_3d_cities.json
     python3 scripts/audit_glb.py build/hero.glb --budget-from manifests/02_3d_models_kits.json --json
+    python3 scripts/audit_glb.py build/rooms/lobby_l0.glb --room \
+        --budget-from manifests/12_interiors_furniture.json
 
 Exit status: 0 = every check passed, 1 = budget violated, 2 = the file could not be
 read. A failing audit means the asset does not go into the game, full stop.
@@ -39,6 +41,20 @@ DEFAULT_BUDGET = {
     "lod_min_levels": 3,
     "streaming_chunk_m": 500,
     "texel_density_px_per_m": [256, 512],
+}
+
+# specs/interior_streaming.md: a room is audited against its own caps, not the district's.
+INTERIOR_KEY_MAP = {
+    "draw_calls_per_room_max": "draw_calls_max",
+    "triangles_per_room_max": "triangles_visible_max",
+    "texture_vram_mb_per_room_max": "texture_vram_mb_max",
+    "materials_max_per_room": "materials_max_per_asset",
+}
+DEFAULT_INTERIOR_BUDGET = {
+    "draw_calls_per_room_max": 120,
+    "triangles_per_room_max": 250_000,
+    "texture_vram_mb_per_room_max": 256,
+    "materials_max_per_room": 16,
 }
 
 
@@ -235,14 +251,27 @@ def measure(path: Path) -> dict:
     return stats
 
 
-def load_budget(path: Path | None, overrides: list[str]) -> dict:
+def load_budget(path: Path | None, overrides: list[str], room: bool = False) -> dict:
     budget = dict(DEFAULT_BUDGET)
+    if room:
+        # Interiors are capped per room: no L2 (the room is culled, not simplified).
+        budget["lod_min_levels"] = 2
+        budget.update(DEFAULT_INTERIOR_BUDGET)
     if path is not None:
         doc = json.loads(path.read_text(encoding="utf-8"))
-        declared = (doc.get("defaults") or {}).get("budget")
-        if not declared:
-            raise ValueError(f"{path} has no defaults.budget block")
-        budget.update(declared)
+        defaults = doc.get("defaults") or {}
+        if room:
+            declared = defaults.get("interior_budget")
+            if not declared:
+                raise ValueError(f"{path} has no defaults.interior_budget block")
+            for source, target in INTERIOR_KEY_MAP.items():
+                if source in declared:
+                    budget[target] = declared[source]
+        else:
+            declared = defaults.get("budget")
+            if not declared:
+                raise ValueError(f"{path} has no defaults.budget block")
+            budget.update(declared)
     for item in overrides:
         key, _, raw = item.partition("=")
         if key not in budget:
@@ -309,6 +338,8 @@ def main() -> int:
     parser.add_argument("--budget-from", help="manifest whose defaults.budget applies")
     parser.add_argument("--set", dest="overrides", action="append", default=[],
                         metavar="KEY=VALUE", help="override one budget value")
+    parser.add_argument("--room", action="store_true",
+                        help="audit a single interior room cell against defaults.interior_budget")
     parser.add_argument("--json", action="store_true", help="machine-readable report")
     args = parser.parse_args()
 
@@ -320,7 +351,9 @@ def main() -> int:
         return 2
 
     try:
-        budget = load_budget(Path(args.budget_from) if args.budget_from else None, args.overrides)
+        budget = load_budget(
+            Path(args.budget_from) if args.budget_from else None, args.overrides, room=args.room
+        )
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         sys.stderr.write(f"ERROR: cannot load budget: {exc}\n")
         return 2
