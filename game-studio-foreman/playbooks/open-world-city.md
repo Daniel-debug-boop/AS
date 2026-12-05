@@ -69,7 +69,7 @@ For Godot 4.4+, add `addons/as_profiler/as_profiler.gd` to the project, capture 
 Capture at least:
 - 60 seconds after a 10-second warm-up, on the declared target hardware.
 - Spawn, densest street view, fastest traversal, open-door worst case and chunk-boundary crossing.
-- p50/p95/p99 CPU frame time, physics process time, draw calls, primitives and peak reported video/texture memory.
+- p50/p95/p99 CPU and GPU frame time, physics process time, draw calls, primitives, peak reported video/texture memory and pipeline-compilation counts.
 - Streaming hitch timings, failed/missing chunk count and navmesh path test results.
 - GPU frame-time trace when available. Never substitute CPU frame time for GPU frame time.
 
