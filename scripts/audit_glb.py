@@ -70,11 +70,14 @@ def read_glb(path: Path) -> tuple[dict, int]:
         raise ValueError("not a GLB: bad magic (expected glTF)")
     if version != 2:
         raise ValueError(f"unsupported glTF version {version}")
-    total = min(total, len(data))
+    if total != len(data):
+        raise ValueError(f"GLB header declares {total} bytes but file contains {len(data)}")
     offset, doc, bin_length = 12, None, 0
     while offset + 8 <= total:
         length, kind = struct.unpack_from("<II", data, offset)
         offset += 8
+        if offset + length > total:
+            raise ValueError("GLB chunk extends beyond the declared file length")
         chunk = data[offset : offset + length]
         offset += length
         if kind == CHUNK_JSON and doc is None:
@@ -166,7 +169,7 @@ def measure(path: Path) -> dict:
         "draw_calls": 0,
         "untextured_primitives": 0,
         "materials_used": set(),
-        "root_scale_max_deviation": 1.0,
+        "root_scale_max_deviation": 0.0,
         "lights": 0,
         "lights_shadow_declared": 0,
     }
@@ -243,9 +246,18 @@ def measure(path: Path) -> dict:
     for root in roots:
         walk(root, IDENTITY, seen)
         if root < len(nodes):
-            scale = nodes[root].get("scale", (1.0, 1.0, 1.0))
-            deviation = max(abs(float(s) - 1.0) for s in scale)
-            stats["root_scale_max_deviation"] = min(stats["root_scale_max_deviation"], deviation)
+            node = nodes[root]
+            if "matrix" in node and len(node["matrix"]) == 16:
+                matrix = [float(value) for value in node["matrix"]]
+                scale = (
+                    math.sqrt(sum(matrix[i] ** 2 for i in (0, 1, 2))),
+                    math.sqrt(sum(matrix[i] ** 2 for i in (4, 5, 6))),
+                    math.sqrt(sum(matrix[i] ** 2 for i in (8, 9, 10))),
+                )
+            else:
+                scale = node.get("scale", (1.0, 1.0, 1.0))
+            deviation = max(abs(float(value) - 1.0) for value in scale)
+            stats["root_scale_max_deviation"] = max(stats["root_scale_max_deviation"], deviation)
 
     if lo[0] is not math.inf:
         stats["bbox_min"] = [round(v, 4) for v in lo]
@@ -262,6 +274,10 @@ def measure(path: Path) -> dict:
             texture_bytes += int(buffer_views[view_index].get("byteLength", 0))
     stats["texture_bytes"] = texture_bytes
     stats["texture_mb"] = round(texture_bytes / (1024 * 1024), 2)
+    stats["texture_memory_note"] = (
+        "Embedded image payload only; excludes external images, decoded mipmaps, "
+        "GPU format alignment, residency, and runtime allocations. Not a VRAM measurement."
+    )
     stats["materials_used"] = len(stats["materials_used"])
     return stats
 
@@ -392,7 +408,8 @@ def main() -> int:
         print(f"  draw calls       {stats['draw_calls']:>12,}")
         print(f"  materials used   {stats['materials_used']:>12,}")
         print(f"  punctual lights  {stats['lights']:>12,}   ({stats['lights_shadow_declared']} declare cast_shadow)")
-        print(f"  textures         {stats['textures']:>12,}   ({stats['texture_mb']} MB)")
+        print(f"  textures         {stats['textures']:>12,}   ({stats['texture_mb']} MB embedded payload; not VRAM)")
+        print("  note             profile GPU memory in the target engine; this is not a VRAM measurement")
         print(f"  size (x, y, z)   {stats['size_m'][0]:>12} {stats['size_m'][1]:>8} {stats['size_m'][2]:>8}  m")
         print(f"  bbox min         {stats['bbox_min']}")
         print()
