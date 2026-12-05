@@ -28,7 +28,7 @@ Copy `addons/as_profiler/as_profiler.gd` into the Godot project and add an `ASPr
 
 Capture the same route every time: warm up shaders/assets; stand at the densest street corner; traverse at maximum intended speed; open doors to expose the maximum room cluster; cross chunk boundaries both ways; repeat twice. Capture first-load hitches separately from steady-state performance.
 
-The recorder writes per-frame samples and percentiles. It does not provide universal GPU timing. Attach a RenderDoc/vendor/platform trace when required. Call `record_streaming_hitch(ms)` from the chunk/room loader around actual loads. Navigation pass/fail counts must come from the project's navigation tests, not estimates.
+The recorder writes summary percentiles, maxima and sample counts (not raw per-frame arrays). It does not provide universal GPU timing. Attach a RenderDoc/vendor/platform trace when required. Call `record_streaming_hitch(ms)` from the chunk/room loader around actual loads. Navigation pass/fail counts must come from the project's navigation tests, not estimates.
 
 ## Validate
 
