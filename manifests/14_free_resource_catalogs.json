@@ -81,6 +81,43 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "Broad directory useful for finding candidates; weaker license evidence than the dedicated Free Game Dev Assets catalog."
+    },
+    {
+      "id": "geo-mcp-servers-directory",
+      "name": "Geo MCP Servers Directory",
+      "category": "resource_catalog",
+      "access_method": "catalog_lookup",
+      "url": "https://github.com/sparkgeo/geo-mcp-servers",
+      "api_docs_url": "https://github.com/sparkgeo/geo-mcp-servers#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Mixed licenses across listed MCP servers",
+        "url": "https://github.com/sparkgeo/geo-mcp-servers",
+        "attribution_required": true,
+        "notes": "Directory entries have independent licenses, dependencies, data-provider terms and API quotas. Check each project before installing or using."
+      },
+      "tags": [
+        "catalog",
+        "gis",
+        "geospatial",
+        "mcp",
+        "gdal",
+        "stac",
+        "routing",
+        "satellite",
+        "open_data"
+      ],
+      "agent_instructions": "Use this directory when a task needs a geospatial MCP beyond the tools already in AS. Choose a specific server based on required capability (STAC discovery, raster/vector processing, geocoding, routing, OSM, satellite imagery). Inspect the selected server's repository, license, supported MCP transport, data-provider terms and authentication needs before installation. Prefer local/offline tools such as GDAL/PDAL when an MCP adds no meaningful capability. Never install every server in the directory.",
+      "endpoints": [
+        "https://github.com/sparkgeo/geo-mcp-servers"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Discovery index, not itself a geospatial data provider or a single MCP server."
     }
   ]
 }
