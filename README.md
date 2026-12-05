@@ -206,7 +206,7 @@ defines the door contract (2.05–2.15 m clear, 90–110° swing, 200–400 ms, 
 |---|---|
 | Draw calls | 120 |
 | Triangles | 250 000 |
-| Texture VRAM | 256 MB |
+| Texture target | 256 MB (actual VRAM requires engine profiling) |
 | Materials | 16 |
 | Portals | 2 |
 | Visible rooms at once | 4 |
@@ -216,7 +216,7 @@ defines the door contract (2.05–2.15 m clear, 90–110° swing, 200–400 ms, 
 
 **Aggregate frame** (`defaults.scene_budget`, enforced by `audit_cluster.py --street`): the street
 chunk plus every room visible through open doors — 2 480 draw calls, 4.5 M triangles, 1 536 MB
-VRAM, 8 lights (2 casting shadows), 4 rooms. A room that passes its own audit can still blow the
+texture target, 8 lights (2 casting shadows), 4 rooms. A room that passes its own audit can still blow the
 frame; that is exactly what the cluster check exists for.
 
 Shells come from `ifcopenshell`, `sweethome3d`, `freecad` or `openscad`; furniture from
