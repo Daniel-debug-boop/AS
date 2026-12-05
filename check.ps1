@@ -64,10 +64,11 @@ switch ($Command) {
         Invoke-PythonCheck (@("scripts/check_links.py") + $RemainingArgs)
         Write-Host "== Provenance sidecars =="; Invoke-SidecarChecks
         Write-Host "== Attributions =="
-        if (Test-Path "assets") {
-            Invoke-PythonCheck @("scripts/attributions.py", "--sidecars", "assets", "--out", "ATTRIBUTIONS.md")
+        $SidecarDir = if ($env:SIDECARS) { $env:SIDECARS } else { "assets" }
+        if (Test-Path $SidecarDir) {
+            Invoke-PythonCheck @("scripts/attributions.py", "--sidecars", $SidecarDir, "--out", "ATTRIBUTIONS.md")
         } else {
-            Write-Host "Skipped: no assets sidecar directory exists yet."
+            Write-Host "Skipped: no sidecar directory '$SidecarDir' exists yet."
         }
     }
     "manifests" { Invoke-PythonCheck @("scripts/validate_manifests.py") }
@@ -76,10 +77,11 @@ switch ($Command) {
     "sidecars" { Invoke-SidecarChecks }
     "links" { Invoke-PythonCheck (@("scripts/check_links.py") + $RemainingArgs) }
     "attributions" {
-        if (Test-Path "assets") {
-            Invoke-PythonCheck (@("scripts/attributions.py", "--sidecars", "assets", "--out", "ATTRIBUTIONS.md") + $RemainingArgs)
+        $SidecarDir = if ($env:SIDECARS) { $env:SIDECARS } else { "assets" }
+        if (Test-Path $SidecarDir) {
+            Invoke-PythonCheck (@("scripts/attributions.py", "--sidecars", $SidecarDir, "--out", "ATTRIBUTIONS.md") + $RemainingArgs)
         } else {
-            Write-Host "Skipped: no assets sidecar directory exists yet."
+            Write-Host "Skipped: no sidecar directory '$SidecarDir' exists yet."
         }
     }
     "room" {
