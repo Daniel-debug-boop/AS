@@ -1,0 +1,125 @@
+{
+  "manifest_id": "02_3d_models_kits",
+  "title": "3D Model Sources & Modular Kits",
+  "version": "1.0.0",
+  "description": "Hero props, vehicles, characters, and modular architectural detail. Access ranges from open APIs to token-gated and session-gated sources; each entry states exactly how an agent may obtain the file.",
+  "defaults": {
+    "requires_optimization_gate": true,
+    "pivot": "bottom_center",
+    "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" }
+  },
+  "entries": [
+    {
+      "id": "sketchfab-data-api",
+      "name": "Sketchfab Data API v3",
+      "category": "3d_model_source",
+      "access_method": "user_api_token",
+      "url": "https://sketchfab.com/developers/download-api",
+      "api_docs_url": "https://docs.sketchfab.com/data-api/v3/index.html",
+      "homepage": "https://sketchfab.com/",
+      "formats": ["glb", "gltf", "obj", "usdz"],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Per-model licence chosen by the uploader (filter to CC0 / CC BY)",
+        "url": "https://sketchfab.com/licenses",
+        "attribution_required": true,
+        "notes": "Only models with downloadable=true and a CC0 or CC BY licence are usable. CC BY models require attribution; CC0 models do not. Never download a model whose licence is 'Editorial' or unknown."
+      },
+      "tags": ["hero_assets", "vehicles", "props", "characters", "scan", "api", "token"],
+      "agent_instructions": "Check the environment variable SKETCHFAB_API_TOKEN first. If it is unset, stop and ask the user ONCE for a Sketchfab API token and where to store it; do not guess, scrape the website, or proceed as if a model were available. With the token, send 'Authorization: Token <SKETCHFAB_API_TOKEN>' and query /v3/search with type=models, downloadable=true, and license=cc0 (or license=by when attribution is acceptable). Take the uid, then POST /v3/models/{uid}/download to receive a signed glTF/glb URL and download it into /raw_assets/<id>/. Never log the token. Never cache a signed URL for longer than its expiry. Then run the optimization gate.",
+      "auth_env_var": "SKETCHFAB_API_TOKEN",
+      "endpoints": [
+        "https://api.sketchfab.com/v3/search",
+        "https://api.sketchfab.com/v3/models/{uid}",
+        "https://api.sketchfab.com/v3/models/{uid}/download",
+        "https://api.sketchfab.com/v3/me"
+      ],
+      "example_request": "curl -s -H \"Authorization: Token $SKETCHFAB_API_TOKEN\" 'https://api.sketchfab.com/v3/search?type=models&downloadable=true&license=cc0&q=sedan&count=24'",
+      "free_tier": true,
+      "requires_account": true,
+      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
+      "pivot": "bottom_center",
+      "lod": { "levels": 3, "max_error_meters": 0.02 },
+      "requires_optimization_gate": true,
+      "optimization_steps": [
+        { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize raw.glb out.glb --texture-compress ktx2 --texture-size 2048" },
+        { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i out.glb -o out.final.glb -cc -tc -si 0.5" }
+      ],
+      "file_size_hint": "Scanned models are commonly 20-300 MB raw; expect 5-30 MB after the gate.",
+      "notes": "Best source for realistic hero vehicles and architectural detail. Scanned meshes are frequently 1-5M triangles and are unusable without decimation."
+    },
+    {
+      "id": "fab-quixel-megascans",
+      "name": "Fab / Quixel Megascans",
+      "category": "3d_model_source",
+      "access_method": "browser_session_or_user_prompt",
+      "url": "https://www.fab.com/",
+      "api_docs_url": "https://www.fab.com/help",
+      "homepage": "https://quixel.com/megascans",
+      "formats": ["glb", "fbx", "obj", "jpg", "exr"],
+      "license": {
+        "spdx": "PROPRIETARY-FREE-TIER",
+        "name": "Fab Standard / Personal licence (free tier assets)",
+        "url": "https://www.fab.com/eula",
+        "attribution_required": false,
+        "notes": "Free-tier Megascans are usable in commercial projects under the Fab EULA but remain platform-licensed, not CC0. Do not redistribute the raw asset files as a standalone asset pack."
+      },
+      "tags": ["photoreal", "megascans", "modular", "doors", "windows", "rubble", "foliage", "browser_session"],
+      "agent_instructions": "Fab has no public download API. Choose one of two paths and say which one you took. PATH A (automation): if an authenticated browser tool (Playwright / Browser MCP) is available and the user is already signed in, open the search_url_template, apply filters (free, 3D asset, format glb/fbx), open the asset page, and use the library's download action. Never type credentials. PATH B (human): otherwise pause and give the user the exact search URL, the filters, the target folder /raw_assets/fab-quixel-megascans/, and the required extensions. Resume only when the files exist. In both paths, inspect the downloaded archive for a licence file before shipping.",
+      "search_url_template": "https://www.fab.com/search?q={query}&is_free=1",
+      "endpoints": [
+        "https://www.fab.com/search",
+        "https://www.fab.com/help",
+        "https://quixel.com/megascans"
+      ],
+      "free_tier": true,
+      "requires_account": true,
+      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
+      "pivot": "bottom_center",
+      "lod": { "levels": 3, "max_error_meters": 0.02 },
+      "requires_optimization_gate": true,
+      "optimization_steps": [
+        { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize megascan.fbx.glb out.glb --texture-compress ktx2 --texture-size 2048" },
+        { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i out.glb -o out.final.glb -cc -tc -si 0.5" }
+      ],
+      "file_size_hint": "Megascans surfaces ship 4K-8K; a single modular door kit can exceed 1 GB raw.",
+      "notes": "Best free source of photoreal modular architecture, debris, and foliage. Always downscale textures for anything that is not a hero close-up."
+    },
+    {
+      "id": "quaternius",
+      "name": "Quaternius CC0 Modular Kits",
+      "category": "3d_character_kit",
+      "access_method": "direct_download",
+      "url": "https://quaternius.com/",
+      "api_docs_url": "https://quaternius.com/packs.html",
+      "homepage": "https://quaternius.com/",
+      "formats": ["glb", "fbx", "obj", "blend", "zip"],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "CC0 1.0 Universal (public domain dedication)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution_required": false,
+        "notes": "All Quaternius packs are CC0. No attribution required, but recording provenance is still good practice."
+      },
+      "tags": ["cc0", "stylized", "lowpoly", "rigged", "characters", "modular", "nature", "vehicles"],
+      "agent_instructions": "Use when the project explicitly asks for a uniform stylized look or for low-poly consistency. Resolve the pack page from https://quaternius.com/packs.html, then fetch the archive link (Google Drive or a direct .zip). Extract into /raw_assets/quaternius/. Kits are authored at 1 unit = 1 m but mirror-handed and often +Z forward: rotate 180 degrees about Y and flip to right-handed in the build step, never at runtime. Verify rig bone names before retargeting; Quaternius rigs are not Mixamo-compatible by default.",
+      "endpoints": [
+        "https://quaternius.com/",
+        "https://quaternius.com/packs.html"
+      ],
+      "example_request": "curl -fsSL 'https://quaternius.com/packs.html' | grep -oE 'https://[^\"]+\\.zip' | head",
+      "free_tier": true,
+      "requires_account": false,
+      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
+      "pivot": "bottom_center",
+      "lod": { "levels": 3, "max_error_meters": 0.02 },
+      "requires_optimization_gate": true,
+      "optimization_steps": [
+        { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize kit.glb kit.opt.glb --texture-compress webp" },
+        { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i kit.opt.glb -o kit.final.glb -cc -si 0.5" }
+      ],
+      "file_size_hint": "A full kit is 20-150 MB zipped; individual models are under 2 MB.",
+      "notes": "The correct answer when the art direction is stylized and consistent rather than photoreal. Do not mix Quaternius low-poly with scanned Megascans geometry in one scene."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "manifest_id": "03_2d_ui_only",
+  "title": "2D UI / HUD Sources (Strictly Bounded)",
+  "version": "1.0.0",
+  "description": "Flat 2D art for interface layers only. Every entry in this manifest is restricted to HUD, icons, crosshairs, minimap markers, input prompts and panels. Nothing here may be used as world geometry.",
+  "defaults": {
+    "pivot": "center"
+  },
+  "entries": [
+    {
+      "id": "kenney-assets",
+      "name": "Kenney Game Assets",
+      "category": "2d_ui",
+      "access_method": "strict_2d_only",
+      "restriction": "2D_UI_HUD_ONLY",
+      "url": "https://kenney.nl/assets",
+      "api_docs_url": "https://kenney.nl/assets/series%3AUI",
+      "homepage": "https://kenney.nl/",
+      "formats": ["png", "svg", "atlas", "webp", "zip"],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "CC0 1.0 Universal (public domain dedication)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution_required": false,
+        "notes": "Every Kenney pack is CC0. Attribution is optional and appreciated."
+      },
+      "tags": ["cc0", "ui", "hud", "icons", "crosshair", "minimap", "input_prompts", "sprites", "2d"],
+      "agent_instructions": "HARD BOUNDARY: Kenney assets may be used ONLY for 2D interface art — crosshairs, input-prompt glyphs (keyboard/mouse/gamepad), minimap markers, HUD frames, health/stamina bars, inventory and menu icons, cursors, and UI panels. They are FORBIDDEN for 3D world geometry, buildings, terrain, roads, characters, vehicles, trees, or any billboard standing in for a 3D object. If a task requires world content, route to 01_gis_3d_cities.json or 02_3d_models_kits.json instead. Download the pack zip from kenney.nl/assets, unpack into /raw_assets/kenney/<pack>/, then build a single texture atlas per UI layer and a JSON sprite map. Keep the source resolution; do not upscale UI art.",
+      "endpoints": [
+        "https://kenney.nl/assets",
+        "https://kenney.nl/assets/series%3AUI",
+        "https://kenney.nl/assets/category%3A2D"
+      ],
+      "example_request": "curl -fsSL 'https://kenney.nl/assets/series%3AUI' | grep -oE 'href=\"/assets/[a-z0-9-]+\"' | sort -u | head -20",
+      "free_tier": true,
+      "requires_account": false,
+      "requires_optimization_gate": false,
+      "file_size_hint": "Most UI packs are 5-60 MB zipped.",
+      "notes": "Recorded with restriction 2D_UI_HUD_ONLY so no downstream agent can mistake it for a world-content source. There is deliberately no LOD, scale, or pivot contract here: these are screen-space pixels, not meters."
+    }
+  ]
+}

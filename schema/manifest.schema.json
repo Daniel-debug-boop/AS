@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Daniel-debug-boop/AS/open-world-manifest/schema/manifest.schema.json",
+  "title": "Open World Manifest",
+  "description": "Schema for a categorized manifest of free/CC0 asset, dataset, physics and optimization sources that AI game-building agents are allowed to route to.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_id", "title", "version", "description", "entries"],
+  "properties": {
+    "manifest_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Stable identifier of this manifest file, e.g. 01_gis_3d_cities."
+    },
+    "title": { "type": "string", "minLength": 3 },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of this manifest's contents."
+    },
+    "description": { "type": "string", "minLength": 10 },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Values inherited by every entry unless the entry overrides them.",
+      "properties": {
+        "requires_optimization_gate": { "type": "boolean" },
+        "scale": { "$ref": "#/$defs/scale" },
+        "pivot": { "type": "string", "enum": ["bottom_center", "center", "origin", "top_center"] }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "httpsUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "All endpoints must be https."
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spdx", "name", "url", "attribution_required"],
+      "properties": {
+        "spdx": {
+          "type": "string",
+          "enum": [
+            "CC0-1.0",
+            "CC-BY-4.0",
+            "CC-BY-3.0",
+            "PUBLIC-DOMAIN",
+            "ODBL-1.0",
+            "ODC-BY-1.0",
+            "CDLA-PERMISSIVE-2.0",
+            "MIT",
+            "Apache-2.0",
+            "BSD-3-Clause",
+            "Zlib",
+            "MIXED-CHECK-PER-ASSET",
+            "PROPRIETARY-FREE-TIER"
+          ],
+          "description": "SPDX identifier, or a documented sentinel when the source mixes licenses."
+        },
+        "name": { "type": "string", "minLength": 2 },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "attribution_required": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["units_per_meter", "up_axis", "forward_axis"],
+      "properties": {
+        "units_per_meter": { "type": "number", "exclusiveMinimum": 0 },
+        "up_axis": { "type": "string", "enum": ["Y", "Z"] },
+        "forward_axis": { "type": "string", "enum": ["-Z", "+Z", "-Y", "+Y", "-X", "+X"] },
+        "handedness": { "type": "string", "enum": ["right", "left"] }
+      }
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "glb",
+        "gltf",
+        "fbx",
+        "obj",
+        "usd",
+        "usdz",
+        "cityjson",
+        "citygml",
+        "gml",
+        "blend",
+        "geojson",
+        "geoparquet",
+        "gpkg",
+        "las",
+        "laz",
+        "png",
+        "jpg",
+        "webp",
+        "ktx2",
+        "tga",
+        "exr",
+        "hdr",
+        "svg",
+        "atlas",
+        "json",
+        "csv",
+        "zip"
+      ]
+    },
+    "optimizationStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "entry"],
+      "properties": {
+        "tool": { "type": "string", "minLength": 2 },
+        "entry": { "type": "string", "description": "id of the tool entry in 06_optimization_pipeline.json." },
+        "command": { "type": "string", "description": "Runnable, documented command form." }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "category",
+        "access_method",
+        "url",
+        "api_docs_url",
+        "formats",
+        "license",
+        "tags",
+        "agent_instructions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+          "description": "Globally unique kebab-case id. Referenced by other entries and by asset sidecars."
+        },
+        "name": { "type": "string", "minLength": 2 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "gis_city_data",
+            "terrain",
+            "road_network",
+            "3d_model_source",
+            "3d_character_kit",
+            "2d_ui",
+            "pbr_texture_source",
+            "hdri_source",
+            "physics_engine",
+            "vehicle_physics",
+            "terrain_system",
+            "optimization_tool",
+            "conversion_tool"
+          ]
+        },
+        "access_method": {
+          "type": "string",
+          "enum": [
+            "direct_api",
+            "user_api_token",
+            "browser_session_or_user_prompt",
+            "direct_download",
+            "strict_2d_only",
+            "mandatory_optimization_gate"
+          ],
+          "description": "How an agent must obtain this resource. Governs tooling and failure handling."
+        },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "api_docs_url": { "$ref": "#/$defs/httpsUrl" },
+        "homepage": { "$ref": "#/$defs/httpsUrl" },
+        "formats": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/format" }
+        },
+        "license": { "$ref": "#/$defs/license" },
+        "tags": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_+-]*$" }
+        },
+        "agent_instructions": {
+          "type": "string",
+          "minLength": 40,
+          "description": "Imperative, operational guidance the agent must follow for this source."
+        },
+        "restriction": {
+          "type": "string",
+          "enum": ["2D_UI_HUD_ONLY", "NONE"],
+          "description": "A hard usage boundary. 2D_UI_HUD_ONLY forbids all 3D world use."
+        },
+        "auth_env_var": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]+$",
+          "description": "Environment variable holding the user's API token, for access_method user_api_token."
+        },
+        "search_url_template": {
+          "type": "string",
+          "description": "URL template with {query} / {page} placeholders, used by browser_session_or_user_prompt."
+        },
+        "endpoints": {
+          "type": "array",
+          "description": "Concrete, working endpoint URLs.",
+          "items": { "type": "string" }
+        },
+        "example_request": {
+          "type": "string",
+          "description": "A runnable example (curl or CLI) verified against the endpoint shape."
+        },
+        "free_tier": { "type": "boolean" },
+        "requires_account": { "type": "boolean" },
+        "scale": { "$ref": "#/$defs/scale" },
+        "pivot": { "type": "string", "enum": ["bottom_center", "center", "origin", "top_center"] },
+        "lod": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["levels"],
+          "properties": {
+            "levels": { "type": "integer", "minimum": 1, "maximum": 10 },
+            "max_error_meters": { "type": "number", "minimum": 0 }
+          }
+        },
+        "requires_optimization_gate": {
+          "type": "boolean",
+          "description": "True means the artifact MUST pass the cjio -> gltf-transform -> gltfpack gate before engine import."
+        },
+        "optimization_steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/optimizationStep" }
+        },
+        "file_size_hint": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

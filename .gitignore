@@ -1,0 +1,10 @@
+# Raw downloads, caches, and optimized build output — never commit assets.
+raw_assets/
+assets/
+cache/
+exports/
+
+# Local validation environment
+.venv/
+__pycache__/
+*.pyc
