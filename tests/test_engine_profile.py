@@ -12,7 +12,8 @@ class EngineProfileTests(unittest.TestCase):
                 "engine": "Godot", "engine_version": {"major": 4, "minor": 4},
                 "os": "Windows", "cpu": "Intel Core i5",
                 "gpu_adapter_label": "Intel Iris Xe", "system_ram_gb": 8,
-                "target_hardware_label": "ThinkPad test device"
+                "target_hardware_label": "ThinkPad test device",
+                "renderer": "mobile", "display_resolution": "1280x720", "quality_preset": "low"
             },
             "metrics": {
                 "sample_count": 2000, "frame_time_p95_ms": 28.0,
