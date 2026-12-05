@@ -170,6 +170,8 @@ def measure(path: Path) -> dict:
         "vertices": 0,
         "draw_calls": 0,
         "untextured_primitives": 0,
+        "missing_texcoord_primitives": 0,
+        "external_images": sum(1 for image in images if isinstance(image, dict) and isinstance(image.get("uri"), str)),
         "materials_used": set(),
         "root_scale_max_deviation": 0.0,
         "lights": 0,
@@ -219,9 +221,15 @@ def measure(path: Path) -> dict:
                 stats["materials_used"].add(material_index)
                 material = materials[material_index] if material_index < len(materials) else {}
                 pbr = material.get("pbrMetallicRoughness", {})
-                has_texture = "baseColorTexture" in pbr or "baseColorFactor" in pbr
-                if not has_texture:
+                base_texture = pbr.get("baseColorTexture")
+                has_texture_or_factor = isinstance(base_texture, dict) or "baseColorFactor" in pbr
+                if not has_texture_or_factor:
                     stats["untextured_primitives"] += 1
+                if isinstance(base_texture, dict):
+                    texcoord_index = base_texture.get("texCoord", 0)
+                    texcoord_name = f"TEXCOORD_{texcoord_index}"
+                    if texcoord_name not in (primitive.get("attributes") or {}):
+                        stats["missing_texcoord_primitives"] += 1
             add_bbox(primitive, world)
 
     def walk(index: int, parent: tuple, seen: set[int]) -> None:
@@ -356,6 +364,11 @@ def evaluate(stats: dict, budget: dict) -> list[dict]:
         "no_untextured_primitives",
         stats["untextured_primitives"] == 0,
         f"{stats['untextured_primitives']} primitive(s) without a base colour texture or factor",
+    )
+    check(
+        "textured_primitives_have_uvs",
+        stats["missing_texcoord_primitives"] == 0,
+        f"{stats['missing_texcoord_primitives']} textured primitive(s) missing the UV set required by baseColorTexture",
     )
     lights_max = budget.get("lights_max", 8)
     check(
