@@ -4,6 +4,7 @@
 #   ./check.sh                 # interactive menu
 #   ./check.sh all             # every check, in order
 #   ./check.sh manifests       # schema + invariants + budgets
+#   ./check.sh brief           # validate docs/project-brief.json at G0
 #   ./check.sh tests           # unit tests
 #   ./check.sh links           # every URL resolves (add --strict for bot-wall failures)
 #   ./check.sh attributions    # ATTRIBUTIONS.md from sidecars, fail on a missing credit
@@ -34,6 +35,13 @@ run_manifests() {
   ensure_python
   echo "── manifests ────────────────────────────────────────"
   "$PY" scripts/validate_manifests.py
+}
+
+run_brief() {
+  ensure_python
+  local brief="${PROJECT_BRIEF:-docs/project-brief.json}"
+  [ -f "$brief" ] || { echo "ERROR: missing $brief (copy templates/project-brief.example.json first)"; return 2; }
+  "$PY" scripts/validate_project_brief.py "$brief"
 }
 
 run_tests() {
@@ -76,6 +84,7 @@ run_cluster() {
 run_all() {
   run_manifests
   run_tests
+  if [ -f "${PROJECT_BRIEF:-docs/project-brief.json}" ]; then run_brief; else echo "── G0 brief skipped: docs/project-brief.json not created yet ──"; fi
   run_links
   run_attributions
   echo
@@ -88,10 +97,11 @@ menu() {
   echo "  1) all"
   echo "  2) manifests (schema, ids, budgets)"
   echo "  3) unit tests"
-  echo "  4) links (every URL)"
-  echo "  5) attributions → ATTRIBUTIONS.md"
-  echo "  6) room audit      (per-room budget)"
-  echo "  7) cluster audit   (street + visible rooms)"
+  echo "  4) G0 project brief"
+  echo "  5) links (every URL)"
+  echo "  6) attributions → ATTRIBUTIONS.md"
+  echo "  7) room audit      (per-room budget)"
+  echo "  8) cluster audit   (street + visible rooms)"
   echo "  q) quit"
   printf "  choice: "
   read -r choice
@@ -99,10 +109,11 @@ menu() {
     1) run_all ;;
     2) run_manifests ;;
     3) run_tests ;;
-    4) run_links ;;
-    5) run_attributions ;;
-    6) printf "  room .glb path: "; read -r glb; run_room "$glb" ;;
-    7) printf "  .glb paths (street first, space separated): "; read -r -a files; run_cluster "${files[@]}" ;;
+    4) run_brief ;;
+    5) run_links ;;
+    6) run_attributions ;;
+    7) printf "  room .glb path: "; read -r glb; run_room "$glb" ;;
+    8) printf "  .glb paths (street first, space separated): "; read -r -a files; run_cluster "${files[@]}" ;;
     q|Q) exit 0 ;;
     *) echo "  unknown choice: $choice"; exit 2 ;;
   esac
@@ -112,6 +123,7 @@ case "${1:-}" in
   all)          run_all ;;
   manifests|validate) run_manifests ;;
   tests|test) run_tests ;;
+  brief) run_brief ;;
   links)        shift; run_links "$@" ;;
   attributions|credits) run_attributions ;;
   room)         shift; run_room "$@" ;;
