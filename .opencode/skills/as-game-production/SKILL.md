@@ -25,7 +25,7 @@ Use this skill whenever the user asks to build, extend, optimize, or review a ga
 
 ## Verify
 - Run the narrowest relevant check after each change, then the full check suite before calling work complete.
-- For AS itself: `./check.sh all`; run `python3 -m unittest discover -s tests -v` when available.
+- For AS itself on Windows PowerShell: `./check.ps1 all`. On macOS/Linux/Git Bash: `./check.sh all`. Both run manifest validation, unit tests, link checks, and attribution generation. Use `tests` for only unit tests.
 - For GLB assets, run `python3 scripts/audit_glb.py FILE.glb --budget-from MANIFEST.json --json`.
 - For interiors, also run the per-room audit and aggregate cluster audit.
 - For web builds, use Playwright to capture a screenshot and read browser-console output.
