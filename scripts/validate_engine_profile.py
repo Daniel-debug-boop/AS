@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Validate runtime evidence captured by the AS Godot profiler or an adapted engine exporter."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any
+
+
+def load_json(path: Path) -> dict[str, Any]:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"{path} must contain a JSON object")
+    return value
+
+
+def percentile_value(metrics: dict, key: str) -> float | None:
+    value = metrics.get(key)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    return value if math.isfinite(value) and value >= 0 else None
+
+
+def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
+    metrics = profile.get("metrics") if isinstance(profile.get("metrics"), dict) else {}
+    metadata = profile.get("metadata") if isinstance(profile.get("metadata"), dict) else {}
+    evidence = profile.get("evidence") if isinstance(profile.get("evidence"), dict) else {}
+    checks: list[dict] = []
+
+    def add(name: str, value: Any, cap: Any, passed: bool | None, detail: str) -> None:
+        checks.append({"check": name, "value": value, "cap": cap, "passed": passed, "detail": detail})
+
+    required_meta = ("scenario_id", "build_id", "engine", "engine_version", "os", "cpu", "target_hardware_label")
+    missing_meta = [key for key in required_meta if not metadata.get(key)]
+    add("capture_identity", missing_meta or "complete", "all required metadata", not missing_meta,
+        "missing: " + ", ".join(missing_meta) if missing_meta else "capture identity present")
+
+    sample_count = metrics.get("sample_count")
+    min_samples = int(budget.get("min_samples", 1))
+    valid_samples = isinstance(sample_count, int) and not isinstance(sample_count, bool) and sample_count >= min_samples
+    add("sample_count", sample_count, min_samples, valid_samples,
+        f"{sample_count if isinstance(sample_count, int) else 'missing'} / at least {min_samples} samples")
+
+    for key, budget_key in (
+        ("frame_time_p95_ms", "frame_time_p95_ms_max"),
+        ("physics_time_p95_ms", "physics_time_p95_ms_max"),
+    ):
+        value = percentile_value(metrics, key)
+        cap = budget.get(budget_key)
+        valid_cap = isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap > 0
+        passed = value is not None and valid_cap and value <= cap
+        add(key, value, cap, passed,
+            f"{value} ms / {cap} ms" if value is not None and valid_cap else "missing or invalid metric/budget")
+
+    for key, budget_key, divisor, suffix in (
+        ("video_memory_peak_bytes", "video_memory_peak_mb_max", 1024 * 1024, " MB"),
+        ("draw_calls_max", "draw_calls_max", 1, ""),
+        ("primitives_max", "primitives_max", 1, ""),
+        ("streaming_hitch_max_ms", "streaming_hitch_ms_max", 1, " ms"),
+    ):
+        raw = metrics.get(key)
+        valid_raw = isinstance(raw, (int, float)) and not isinstance(raw, bool) and math.isfinite(float(raw)) and raw >= 0
+        cap = budget.get(budget_key)
+        valid_cap = isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap >= 0
+        value = float(raw) / divisor if valid_raw else None
+        passed = value is not None and valid_cap and value <= cap
+        add(key, value, cap, passed,
+            f"{value} / {cap}{suffix}" if value is not None and valid_cap else "missing or unavailable; cannot pass")
+
+    gpu_required = bool(budget.get("require_gpu_trace", False))
+    gpu_ms = percentile_value(metrics, "gpu_frame_time_p95_ms")
+    gpu_trace = evidence.get("gpu_trace_path", "")
+    trace_path = Path(gpu_trace) if isinstance(gpu_trace, str) and gpu_trace else None
+    if trace_path is not None and not trace_path.is_absolute():
+        trace_path = report_path.parent / trace_path
+    trace_exists = trace_path is not None and trace_path.exists()
+    if gpu_required:
+        gpu_passed = gpu_ms is not None and trace_exists
+        add("gpu_profile", gpu_ms, "p95 GPU ms + trace file", gpu_passed,
+            "GPU timing and trace verified" if gpu_passed else "GPU timing or referenced trace file missing")
+    else:
+        add("gpu_profile", gpu_ms, "optional unless budget requires it", True,
+            "not required by this budget; CPU frame time is not a GPU measurement")
+
+    label = metadata.get("target_hardware_label", "")
+    if not label or str(label).startswith("replace-"):
+        add("target_hardware_confirmation", label, "confirmed hardware", False,
+            "replace the example hardware label with the exact tested device")
+
+    return checks
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("profile", type=Path)
+    parser.add_argument("--budget", required=True, type=Path)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    try:
+        profile = load_json(args.profile)
+        budget = load_json(args.budget)
+        checks = validate(profile, budget, args.profile)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    failed = [item for item in checks if item["passed"] is not True]
+    result = {"profile": str(args.profile), "budget": budget, "checks": checks,
+              "passed": not failed, "failed_or_unverified": len(failed)}
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        for item in checks:
+            status = "PASS" if item["passed"] is True else "FAIL/UNVERIFIED"
+            print(f"{status:16} {item['check']:<34} {item['detail']}")
+        print(f"\n{'PASS' if not failed else 'NOT PASSED'}: {len(failed)} failed or unverified check(s)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
