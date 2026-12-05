@@ -109,7 +109,7 @@ an unopened door.
 - [ ] Gate run on every asset; `gltf-validator` 0 errors. **[M]**
 - [ ] `audit_glb.py` exits 0 for every LOD. **[M]**
 - [ ] p95 CPU/engine frame time within target on the exact reference hardware. **[X]** runtime profile JSON attached
-- [ ] GPU frame time captured separately when required by the platform/renderer. **[X]** GPU profiler trace attached; never infer GPU time from CPU time
+- [ ] GPU frame time measured through the engine where supported; external GPU trace attached for deeper diagnosis or unsupported APIs. **[X]** GPU profiler trace attached; never infer GPU time from CPU time
 - [ ] Peak reported video/texture memory and streaming hitch timings captured. **[X]** engine profile JSON + load-event log
 - [ ] No allocation in the streaming/physics loop. **[X]** trace attached
 - [ ] Draw calls, triangles, VRAM all under the manifest budget in a full-scene capture. **[X]**
