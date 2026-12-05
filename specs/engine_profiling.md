@@ -20,7 +20,7 @@ Every capture records project commit/build ID, scene/slice ID, engine and exact 
 | Missing chunks/assets | Runtime logs | Must be zero |
 | Shader warm-up | Warm-up capture and hitch log | Report compilation stutters separately |
 
-Godot's `Performance.TIME_PROCESS` measures engine frame-process time, not guaranteed GPU time. `RenderingServer.get_rendering_info()` exposes draw calls, primitives, texture memory and video memory counters, but availability varies by renderer/build. A zero value may mean unsupported or unavailable. See the official [Godot Performance](https://docs.godotengine.org/en/4.4/classes/class_performance.html) and [RenderingServer](https://docs.godotengine.org/en/4.4/classes/class_renderingserver.html) references.
+Godot's `Performance.TIME_PROCESS` measures engine frame-process time, not GPU time. In Godot 4.4, `RenderingServer.viewport_set_measure_render_time()` enables per-viewport CPU/GPU render-time measurements; `viewport_get_measured_render_time_gpu()` then reports GPU render time in milliseconds. The recorder enables this and samples it directly. RenderingServer also exposes draw calls, primitives, texture memory and video memory counters. Availability and interpretation vary by renderer/build; a zero value may mean unsupported or unavailable. Use an external GPU trace when the API is unavailable or deeper shader/driver diagnostics are required. See the official [Godot Performance](https://docs.godotengine.org/en/4.4/classes/class_performance.html) and [RenderingServer](https://docs.godotengine.org/en/4.4/classes/class_renderingserver.html) references.
 
 ## Godot 4 capture
 
