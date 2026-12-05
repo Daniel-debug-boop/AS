@@ -31,7 +31,7 @@ def main() -> int:
 
     blockers: list[str] = []
     def require_known(path: tuple[str, ...], value: object) -> None:
-        if not isinstance(value, str) or not value.strip() or value.strip().lower() in {"unknown", "replace-me", "verify"} or "replace-with" in value.lower():
+        if not isinstance(value, str) or not value.strip() or value.strip().lower() in {"unknown", "verify"} or value.strip().lower().startswith("replace-me") or "replace-with" in value.lower():
             blockers.append(".".join(path) + " must be replaced with a confirmed value")
 
     project = brief.get("project") if isinstance(brief.get("project"), dict) else {}
