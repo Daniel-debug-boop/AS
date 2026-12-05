@@ -1,7 +1,7 @@
 {
   "manifest_id": "11_mcp_servers",
   "title": "MCP Servers for Game Production",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Model Context Protocol servers that give an agent real tools instead of guesses: drive the engine, drive the DCC, inspect the running build. Every entry is open source and runs locally.",
   "defaults": {
     "requires_optimization_gate": false
@@ -365,6 +365,48 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "Scripted shells for districts where hundreds of rooms share a handful of plans. Verified 2026-12-05: MIT, pushed 2026-09-10."
+    },
+    {
+      "id": "mcp-3dassets",
+      "name": "3DAssets.dev MCP (CC0 GLB asset search)",
+      "category": "mcp_server",
+      "access_method": "direct_download",
+      "url": "https://github.com/3dassets-dev/3dassets",
+      "api_docs_url": "https://3dassets.dev/docs/mcp",
+      "formats": [
+        "glb",
+        "gltf",
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "Creative Commons Zero 1.0 Universal",
+        "url": "https://github.com/3dassets-dev/3dassets/blob/main/LICENSE",
+        "attribution_required": false,
+        "notes": "Repository and hosted catalogue assets are stated as CC0. Re-check each asset's metadata and current terms at retrieval time; hosted MCP includes optional account/upload tools."
+      },
+      "tags": [
+        "mcp",
+        "3d_assets",
+        "cc0",
+        "glb",
+        "gltf",
+        "asset_search",
+        "godot",
+        "blender",
+        "threejs"
+      ],
+      "agent_instructions": "Connect using the hosted Streamable HTTP MCP endpoint `https://3dassets.dev/mcp` or install the stdio bridge from the repository. For discovery, use search_assets/search_packs, then get_asset and get_asset_usage before downloading or importing. The catalogue states its assets are CC0; still preserve source IDs and retrieval metadata in the AS sidecar. Search and retrieval are the priority; do not create an account or upload assets unless the user explicitly asks. Run AS's GLB optimization and attribution gates before engine import.",
+      "endpoints": [
+        "https://3dassets.dev/mcp",
+        "https://3dassets.dev/docs/mcp",
+        "https://3dassets.dev/.well-known/mcp/server-card.json"
+      ],
+      "example_request": "Add MCP server URL https://3dassets.dev/mcp (Streamable HTTP), or `npx skills add 3dassets-dev/3dassets` for its companion skill.",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "One of the most directly useful additions for AS: CC0 asset discovery plus a companion agent skill and MCP registry card. Hosted account tools are optional."
     }
   ]
 }
