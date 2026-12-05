@@ -53,6 +53,8 @@ AS/
 ├── addons/as_profiler/as_profiler.gd # Godot 4 runtime capture helper
 ├── templates/project-brief.example.json
 ├── schemas/project-brief.schema.json
+├── schemas/asset-provenance.schema.json
+├── templates/asset-provenance.example.json
 ├── schema/manifest.schema.json      # JSON Schema (draft 2020-12), incl. production + per-room budgets
 ├── manifests/
 │   ├── 01_gis_3d_cities.json        # PLATEAU, German CityGML, 3D BAG, Overture, OSM Overpass
@@ -83,6 +85,7 @@ AS/
     ├── audit_glb.py                 # asset budget, and --room for a single interior cell
     ├── audit_cluster.py             # aggregate frame: street + visible rooms, incl. lights
     ├── validate_project_brief.py    # G0 scope/hardware/dataset readiness
+    ├── validate_asset_sidecar.py    # provenance + manifest-route validation
     ├── validate_engine_profile.py   # runtime evidence vs target budget
     └── attributions.py              # ATTRIBUTIONS.md from sidecars; --check fails a missing credit
 ```
