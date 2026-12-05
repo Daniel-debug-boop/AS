@@ -71,7 +71,7 @@ class AuditGlbTests(unittest.TestCase):
         stats = {
             "triangles": 0, "draw_calls": 0, "materials_used": 0,
             "size_m": [1.0, 1.0, 1.0], "bbox_min": [0.0, 0.0, 0.0],
-            "root_scale_max_deviation": 0.0, "untextured_primitives": 0,
+            "root_scale_max_deviation": 0.0, "untextured_primitives": 0, "missing_texcoord_primitives": 0,
             "lights": 0, "texture_mb": 9000.0,
         }
         budget = {
