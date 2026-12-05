@@ -40,6 +40,9 @@ Each gate lists what must exist and how it is checked. Checks are tagged as in t
 constitution: **[M]** machine, **[S]** scene query, **[R]** render review, **[X]** evidence.
 
 ### G0 — Scope
+- [ ] Scope class declared, exactly one: **single space** · **city district** · **district with enterable buildings** (≤ 24 rooms across ≤ 6 buildings).
+  The third class is supported, not a cut: `playbooks/district-with-interiors.md` is its playbook and
+  `specs/interior_streaming.md` §4.1 is its cap. Declaring it is never a reason to delete interiors.
 - [ ] One-sentence pitch: genre, camera, core verb, target platform, target session length.
 - [ ] Engine chosen from `07_engines_runtimes.json`, written into the project config.
 - [ ] Vertical slice defined: one playable space, one complete loop, ≤ 20 minutes of content.
@@ -74,7 +77,8 @@ constitution: **[M]** machine, **[S]** scene query, **[R]** render review, **[X]
 
 ### G3b — Interiors (only when the slice includes enterable buildings)
 
-Governed by `open-world-manifest/specs/interior_streaming.md`; scope by `playbooks/dense-interiors.md`.
+Governed by `open-world-manifest/specs/interior_streaming.md`; scope by `playbooks/dense-interiors.md`
+(one building) or `playbooks/district-with-interiors.md` (district + interiors, ≤ 24 rooms).
 
 - [ ] Every room is its own cell with a recorded `room_id` and `bounds_m`. **[S]** room table dump
 - [ ] Shells routed from `12_interiors_furniture.json`; no hand-modelled walls (P15). **[X]** room record `shell_source`
@@ -110,7 +114,7 @@ an unopened door.
 ### G6 — Ship
 - [ ] Release build produced by the documented command, from a clean checkout. **[X]** build log
 - [ ] Playtest evidence: at least one session recording plus five concrete complaints logged. **[X]**
-- [ ] Credits list every attribution-required source with licence URLs.
+- [ ] Credits list every attribution-required source with licence URLs. **[M]** `attributions.py --check` exits 0 and its `ATTRIBUTIONS.md` is shipped.
 - [ ] Known-issues list written; nothing is described as fixed that is not.
 - [ ] `docs/DECISIONS.md` records the engine, budget and any override of a constitution rule.
 
@@ -157,6 +161,8 @@ Read the budget from the manifest that matches the work and write it into `docs/
 - materials → `04_pbr_textures_hdri.json` defaults.budget
 - interiors → `12_interiors_furniture.json` defaults.interior_budget (per room, not per district)
 - aggregate frame → `12_interiors_furniture.json` defaults.scene_budget (street + visible rooms)
+- enterable-room cap → `playbooks/district-with-interiors.md` (24 rooms, ≤ 6 buildings), recorded as
+  `enterable_rooms_max` in `docs/budget.json` and counted from `docs/rooms.md`
 
 Never raise a budget to make a check pass. Raise it only with a written decision that names the
 target hardware and the reason.

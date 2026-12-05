@@ -24,6 +24,7 @@ game-studio-foreman/
 │   └── performance-surgeon/
 └── playbooks/                 # Genre production plans with acceptance tests
     ├── open-world-city.md
+    ├── district-with-interiors.md   # city + enterable buildings, ≤ 24 rooms (composite scope)
     ├── dense-interiors.md
     ├── multiplayer-shooter.md
     ├── arcade-racing.md
@@ -34,6 +35,10 @@ game-studio-foreman/
 ---
 
 ## What this actually changes
+
+Scope is declared at G0 as one of three classes — a single space, a city district, or a district with
+enterable buildings (≤ 24 rooms across ≤ 6 buildings). The third one used to deadlock the cut list;
+it now has `playbooks/district-with-interiors.md` and a number in `specs/interior_streaming.md` §4.1.
 
 An agent with a good model and no process produces the same failure every time: a grey blockout,
 a hand-rolled character controller, borrowed art with no licence, no audio, and a claim that "it
@@ -76,7 +81,7 @@ G0 SCOPE      one sentence, one engine, one vertical slice, three reference imag
 G1 ROUTE      manifest ids chosen; every asset, sound and system has a source
 G2 BLOCKOUT   real data, real scale, untextured but correct — no inventing geometry
 G3 SYSTEMS    physics, movement, interaction, save/load from libraries, not hand-rolled
-G3b INTERIORS rooms as cells, doors as portals, per-room budget — only if buildings are enterable
+G3b INTERIORS rooms as cells, doors as portals, per-room and aggregate budget — ≤ 24 rooms per slice
 G4 DRESS      materials, LODs, decals, signage, props, audio, UI
 G5 OPTIMIZE   gate + budgets + profiler evidence
 G6 SHIP       build, playtest evidence, credits, licences, known-issues list
