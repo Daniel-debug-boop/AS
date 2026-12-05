@@ -39,7 +39,7 @@ Use this skill whenever the user asks to build, extend, optimize, or review a ga
 - For AS itself on Windows PowerShell: `.\check.ps1 all`. On macOS/Linux/Git Bash: `./check.sh all`. Both run manifest validation, unit tests, link checks, and attribution generation. Use `tests` for only unit tests.
 - For GLB assets, run `python3 scripts/audit_glb.py FILE.glb --budget-from MANIFEST.json --json`.
 - For interiors, also run the per-room audit and aggregate cluster audit.
-- Static audits are not engine profiling. Follow `specs/engine_profiling.md`, capture on the exact target hardware with `addons/as_profiler/as_profiler.gd` for Godot 4, and validate with `python scripts/validate_engine_profile.py PROFILE.json --budget docs/project-brief.json`. CPU frame time is not GPU frame time; missing metrics remain unverified.
+- Static audits are not engine profiling. Follow `specs/engine_profiling.md`, capture on the exact target hardware with `addons/as_profiler/as_profiler.gd` for Godot 4.4+, and validate with `python scripts/validate_engine_profile.py PROFILE.json --budget docs/project-brief.json`. CPU frame time is not GPU frame time; missing metrics remain unverified.
 - For web builds, use Playwright to capture a screenshot and read browser-console output.
 - Report exact commands, exit codes, and missing tools. Never invent test results, frame rates, screenshots, or profiler evidence.
 
