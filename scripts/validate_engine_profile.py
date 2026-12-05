@@ -69,7 +69,7 @@ def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
         value = percentile_value(metrics, key)
         cap = budget.get(budget_key)
         valid_cap = isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap > 0
-        passed = value is not None and valid_cap and value <= cap
+        passed = value is not None and value > 0 and valid_cap and value <= cap
         add(key, value, cap, passed,
             f"{value} ms / {cap} ms" if value is not None and valid_cap else "missing or invalid metric/budget")
 
@@ -80,7 +80,8 @@ def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
         ("streaming_hitch_max_ms", "streaming_hitch_ms_max", 1, " ms"),
     ):
         raw = metrics.get(key)
-        valid_raw = isinstance(raw, (int, float)) and not isinstance(raw, bool) and math.isfinite(float(raw)) and raw >= 0
+        minimum = 0 if key == "streaming_hitch_max_ms" else 1
+        valid_raw = isinstance(raw, (int, float)) and not isinstance(raw, bool) and math.isfinite(float(raw)) and raw >= minimum
         cap = budget.get(budget_key)
         valid_cap = isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap >= 0
         value = float(raw) / divisor if valid_raw else None
@@ -92,7 +93,7 @@ def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
     gpu_cap = budget.get("gpu_frame_time_p95_ms_max")
     gpu_timing_required = bool(budget.get("require_gpu_timing", True))
     gpu_cap_valid = isinstance(gpu_cap, (int, float)) and not isinstance(gpu_cap, bool) and gpu_cap > 0
-    gpu_timing_passed = (gpu_ms is not None and gpu_cap_valid and gpu_ms <= gpu_cap) if gpu_timing_required else True
+    gpu_timing_passed = (gpu_ms is not None and gpu_ms > 0 and gpu_cap_valid and gpu_ms <= gpu_cap) if gpu_timing_required else True
     add("gpu_frame_time_p95_ms", gpu_ms, gpu_cap,
         gpu_timing_passed,
         f"{gpu_ms} ms / {gpu_cap} ms" if gpu_ms is not None and gpu_cap_valid else
