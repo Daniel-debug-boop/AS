@@ -25,7 +25,10 @@ def main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
-    errors = sorted(Draft202012Validator(schema).iter_errors(sidecar), key=lambda error: list(error.path))
+    if not isinstance(sidecar, dict):
+        print("SIDECAR FAIL <root>: sidecar must be a JSON object")
+        return 1
+    errors = sorted(Draft202012Validator(schema).iter_errors(sidecar), key=lambda error: tuple(str(part) for part in error.path))
     for error in errors:
         location = ".".join(str(part) for part in error.path) or "<root>"
         print(f"SIDECAR FAIL {location}: {error.message}")
