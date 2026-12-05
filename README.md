@@ -15,12 +15,12 @@ read that first.
 AS includes a native OpenCode skill, an `/as-audit` command, and a project MCP configuration.
 Open this repository as your OpenCode workspace; the skill and command are discovered from
 `.opencode/`. The included config enables the optional 3DAssets.dev remote MCP. Disable it in
-`.opencode/opencode.json` if you do not need asset search.
+`opencode.json` if you do not need asset search.
 
 For an existing game project, copy `.opencode/skills/as-game-production/` and
 `.opencode/commands/as-audit.md` into that project's `.opencode/` directory, then add the
 AS repository's root `AGENTS.md` to your project instructions. Merge the `mcp` object from
-`.opencode/opencode.json` into your existing OpenCode config rather than replacing your config.
+`opencode.json` into your existing OpenCode config rather than replacing your config.
 
 ```bash
 git clone https://github.com/Daniel-debug-boop/AS.git
