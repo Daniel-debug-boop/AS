@@ -19,7 +19,10 @@ class EngineProfileTests(unittest.TestCase):
                 "sample_count": 2000, "frame_time_p95_ms": 28.0,
                 "physics_time_p95_ms": 3.0, "video_memory_peak_bytes": 512 * 1024 * 1024,
                 "draw_calls_max": 500, "primitives_max": 800000,
-                "streaming_hitch_max_ms": 50.0, "gpu_frame_time_p95_ms": 12.5, "gpu_sample_count": 2000
+                "streaming_hitch_max_ms": 50.0, "gpu_frame_time_p95_ms": 12.5, "gpu_sample_count": 2000,
+                "pipeline_compilations_draw_during_capture": 0,
+                "pipeline_compilations_mesh_during_capture": 0,
+                "pipeline_compilations_surface_during_capture": 0
             },
             "evidence": {"gpu_trace_path": ""}
         }
@@ -28,6 +31,8 @@ class EngineProfileTests(unittest.TestCase):
             "gpu_frame_time_p95_ms_max": 33.3, "require_gpu_timing": True,
             "physics_time_p95_ms_max": 8.0, "video_memory_peak_mb_max": 768,
             "draw_calls_max": 900, "primitives_max": 1500000,
+            "pipeline_compilations_draw_max": 0, "pipeline_compilations_mesh_max": 0,
+            "pipeline_compilations_surface_max": 0,
             "streaming_hitch_ms_max": 100, "require_gpu_trace": False
         }
 
@@ -58,6 +63,12 @@ class EngineProfileTests(unittest.TestCase):
         checks = validate(self.profile, self.budget, Path("profile.json"))
         gpu = next(item for item in checks if item["check"] == "gpu_trace")
         self.assertFalse(gpu["passed"])
+
+    def test_draw_time_shader_compilation_over_budget_fails(self):
+        self.profile["metrics"]["pipeline_compilations_draw_during_capture"] = 1
+        checks = validate(self.profile, self.budget, Path("profile.json"))
+        pipeline = next(item for item in checks if item["check"] == "pipeline_compilations_draw_during_capture")
+        self.assertFalse(pipeline["passed"])
 
     def test_missing_gpu_timing_fails_when_required(self):
         self.profile["metrics"]["gpu_frame_time_p95_ms"] = None
