@@ -89,6 +89,23 @@ def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
         add(key, value, cap, passed,
             f"{value} / {cap}{suffix}" if value is not None and valid_cap else "missing or unavailable; cannot pass")
 
+    for metric_key, budget_key in (
+        ("pipeline_compilations_draw_during_capture", "pipeline_compilations_draw_max"),
+        ("pipeline_compilations_mesh_during_capture", "pipeline_compilations_mesh_max"),
+        ("pipeline_compilations_surface_during_capture", "pipeline_compilations_surface_max"),
+    ):
+        if budget_key in budget:
+            raw_count = metrics.get(metric_key)
+            cap_count = budget.get(budget_key)
+            count_valid = isinstance(raw_count, int) and not isinstance(raw_count, bool) and raw_count >= 0
+            cap_valid = isinstance(cap_count, int) and not isinstance(cap_count, bool) and cap_count >= 0
+            passed = count_valid and cap_valid and raw_count <= cap_count
+            add(metric_key, raw_count, cap_count, passed,
+                f"{raw_count} / {cap_count}" if count_valid and cap_valid else "missing/invalid pipeline compilation metric or budget")
+        else:
+            add(metric_key, metrics.get(metric_key), "reported; no budget configured", True,
+                "reported for diagnostics; this project has not set a hard cap")
+
     gpu_ms = percentile_value(metrics, "gpu_frame_time_p95_ms")
     gpu_cap = budget.get("gpu_frame_time_p95_ms_max")
     gpu_timing_required = bool(budget.get("require_gpu_timing", True))
