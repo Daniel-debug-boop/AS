@@ -46,6 +46,7 @@ class ProjectBriefTests(unittest.TestCase):
         brief["geography"].update({
             "place": "Example City, Example District",
             "dataset_id": "overture-maps",
+            "dataset_release_or_date": "2026-10-01",
             "source_crs": "EPSG:4326",
             "target_crs": "EPSG:32643",
             "aoi_bounds": "74.20,31.50,74.21,31.51"
