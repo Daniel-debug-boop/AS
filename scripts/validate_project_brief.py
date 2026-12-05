@@ -34,21 +34,23 @@ def main() -> int:
         if not isinstance(value, str) or not value.strip() or value.strip().lower() in {"unknown", "replace-me", "verify"} or "replace-with" in value.lower():
             blockers.append(".".join(path) + " must be replaced with a confirmed value")
 
-    require_known(("engine", "version"), (brief.get("engine") or {}).get("version"))
-    require_known(("geography", "place"), (brief.get("geography") or {}).get("place"))
-    require_known(("geography", "dataset_id"), (brief.get("geography") or {}).get("dataset_id"))
-    require_known(("geography", "source_crs"), (brief.get("geography") or {}).get("source_crs"))
-    require_known(("geography", "target_crs"), (brief.get("geography") or {}).get("target_crs"))
-    require_known(("geography", "aoi_bounds"), (brief.get("geography") or {}).get("aoi_bounds"))
+    engine = brief.get("engine") if isinstance(brief.get("engine"), dict) else {}
+    geography = brief.get("geography") if isinstance(brief.get("geography"), dict) else {}
+    require_known(("engine", "version"), engine.get("version"))
+    for key in ("place", "dataset_id", "source_crs", "target_crs", "aoi_bounds"):
+        require_known(("geography", key), geography.get(key))
 
-    hardware = brief.get("target_hardware") or {}
+    hardware = brief.get("target_hardware") if isinstance(brief.get("target_hardware"), dict) else {}
     if hardware.get("status") != "confirmed":
         blockers.append("target_hardware.status must be 'confirmed' before implementation")
     for key in ("os", "cpu", "gpu", "quality_preset"):
         require_known(("target_hardware", key), hardware.get(key))
 
-    references = brief.get("references") or []
+    references = brief.get("references") if isinstance(brief.get("references"), list) else []
     for index, reference in enumerate(references):
+        if not isinstance(reference, dict):
+            blockers.append(f"references.{index} must be an object")
+            continue
         require_known(("references", str(index), "url"), reference.get("url"))
         require_known(("references", str(index), "rights"), reference.get("rights"))
 
