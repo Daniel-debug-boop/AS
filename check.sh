@@ -4,6 +4,7 @@
 #   ./check.sh                 # interactive menu
 #   ./check.sh all             # every check, in order
 #   ./check.sh manifests       # schema + invariants + budgets
+#   ./check.sh tests           # unit tests
 #   ./check.sh links           # every URL resolves (add --strict for bot-wall failures)
 #   ./check.sh attributions    # ATTRIBUTIONS.md from sidecars, fail on a missing credit
 #   ./check.sh room FILE.glb   # one interior room against the per-room budget
@@ -33,6 +34,12 @@ run_manifests() {
   ensure_python
   echo "── manifests ────────────────────────────────────────"
   "$PY" scripts/validate_manifests.py
+}
+
+run_tests() {
+  ensure_python
+  echo "── unit tests ────────────────────────────────────────"
+  "$PY" -m unittest discover -s tests -v
 }
 
 run_links() {
@@ -68,6 +75,7 @@ run_cluster() {
 
 run_all() {
   run_manifests
+  run_tests
   run_links
   run_attributions
   echo
@@ -101,6 +109,7 @@ menu() {
 case "${1:-}" in
   all)          run_all ;;
   manifests|validate) run_manifests ;;
+  tests|test) run_tests ;;
   links)        shift; run_links "$@" ;;
   attributions|credits) run_attributions ;;
   room)         shift; run_room "$@" ;;
