@@ -143,6 +143,7 @@ def main() -> int:
             ],
             "checks": checks,
             "passed": not failed,
+            "requires_engine_validation": ["texture_vram_mb_max", "p95_frame_time"],
         }, indent=2))
         return 1 if failed else 0
 
