@@ -1,0 +1,21 @@
+{
+  "asset_id": "replace-me",
+  "source_manifest_id": "01_gis_3d_cities",
+  "source_entry_id": "replace-with-real-manifest-entry-id",
+  "source_url": "https://replace-with-real-source-url.example",
+  "dataset_name": "replace-me",
+  "dataset_version_or_date": "replace-me",
+  "download_query_or_bbox": "replace-with-exact-query-or-AOI-bounds",
+  "source_crs": "replace-with-source-EPSG-or-CRS",
+  "target_crs": "replace-with-local-projected-CRS-in-metres",
+  "vertical_datum": "unknown; elevations approximate until verified",
+  "units_before": "replace-with-source-units",
+  "units_after": "metres",
+  "axis_mapping": "document exact source-to-glTF axis conversion",
+  "origin_rebase": [0.0, 0.0, 0.0],
+  "transform_pipeline": ["tool version and exact conversion command"],
+  "license_spdx": "replace-with-exact-SPDX-from-manifest",
+  "attribution": "exact required attribution or none",
+  "repairs": [],
+  "validation": []
+}
