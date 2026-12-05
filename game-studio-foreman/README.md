@@ -38,7 +38,7 @@ game-studio-foreman/
 
 Scope is declared at G0 as one of three classes — a single space, a city district, or a district with
 enterable buildings (≤ 24 rooms across ≤ 6 buildings). The third one used to deadlock the cut list;
-it now has `playbooks/district-with-interiors.md` and a number in `specs/interior_streaming.md` §4.1.
+it now has `playbooks/district-with-interiors.md` and a number in `../specs/interior_streaming.md` §4.1.
 
 An agent with a good model and no process produces the same failure every time: a grey blockout,
 a hand-rolled character controller, borrowed art with no licence, no audio, and a claim that "it
