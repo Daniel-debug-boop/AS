@@ -24,6 +24,9 @@ var _primitives: Array[int] = []
 var _video_memory_bytes: Array[int] = []
 var _texture_memory_bytes: Array[int] = []
 var _streaming_hitches_ms: Array[float] = []
+var _pipeline_draw: Array[int] = []
+var _pipeline_mesh: Array[int] = []
+var _pipeline_surface: Array[int] = []
 
 
 func _ready() -> void:
@@ -56,6 +59,9 @@ func _process(_delta: float) -> void:
     _primitives.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)))
     _video_memory_bytes.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)))
     _texture_memory_bytes.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)))
+    _pipeline_draw.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)))
+    _pipeline_mesh.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH)))
+    _pipeline_surface.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE)))
 
     var elapsed := float(Time.get_ticks_usec() - _start_usec) / 1_000_000.0
     if elapsed >= capture_seconds:
@@ -111,6 +117,9 @@ func _finish_capture() -> void:
             "video_memory_peak_bytes": _positive_max(_video_memory_bytes),
             "texture_memory_peak_bytes": _positive_max(_texture_memory_bytes),
             "streaming_hitch_max_ms": _maximum_float(_streaming_hitches_ms),
+            "pipeline_compilations_draw_during_capture": _counter_delta(_pipeline_draw),
+            "pipeline_compilations_mesh_during_capture": _counter_delta(_pipeline_mesh),
+            "pipeline_compilations_surface_during_capture": _counter_delta(_pipeline_surface),
             "gpu_sample_count": _gpu_ms.size(),
             "gpu_frame_time_p95_ms": _percentile(_gpu_ms, 0.95)
         },
@@ -169,3 +178,9 @@ func _positive_max(values: Array[int]) -> Variant:
         if value > 0:
             positive.append(value)
     return _maximum_int(positive)
+
+
+func _counter_delta(values: Array[int]) -> Variant:
+    if values.size() < 2:
+        return null
+    return maxi(0, values[values.size() - 1] - values[0])
