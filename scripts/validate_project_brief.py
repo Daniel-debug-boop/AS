@@ -24,7 +24,10 @@ def main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
-    errors = sorted(Draft202012Validator(schema).iter_errors(brief), key=lambda error: list(error.path))
+    if not isinstance(brief, dict):
+        print("SCHEMA FAIL <root>: project brief must be a JSON object")
+        return 1
+    errors = sorted(Draft202012Validator(schema).iter_errors(brief), key=lambda error: tuple(str(part) for part in error.path))
     for error in errors:
         location = ".".join(str(part) for part in error.path) or "<root>"
         print(f"SCHEMA FAIL {location}: {error.message}")
