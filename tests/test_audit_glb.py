@@ -82,5 +82,34 @@ class AuditGlbTests(unittest.TestCase):
         checks = evaluate(stats, budget)
         self.assertNotIn("texture_vram_mb_max", [item["check"] for item in checks])
 
+    def test_textured_primitive_without_uv_is_rejected(self):
+        document = {
+            "scene": 0,
+            "scenes": [{"nodes": [0]}],
+            "nodes": [{"mesh": 0}],
+            "meshes": [{"primitives": [{
+                "attributes": {"POSITION": 0},
+                "material": 0
+            }]}],
+            "accessors": [{"count": 3, "min": [0, 0, 0], "max": [1, 1, 0]}],
+            "materials": [{"pbrMetallicRoughness": {
+                "baseColorTexture": {"index": 0}
+            }}],
+            "textures": [{"source": 0}],
+            "images": [{"uri": "albedo.png"}]
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "missing-uv.glb"
+            write_glb(path, document)
+            stats = measure(path)
+        self.assertEqual(stats["missing_texcoord_primitives"], 1)
+        self.assertEqual(stats["external_images"], 1)
+        checks = evaluate(stats, {
+            "triangles_visible_max": 1000, "draw_calls_max": 10,
+            "materials_max_per_asset": 4, "lights_max": 2
+        })
+        uv_check = next(item for item in checks if item["check"] == "textured_primitives_have_uvs")
+        self.assertFalse(uv_check["passed"])
+
 if __name__ == "__main__":
     unittest.main()
