@@ -93,7 +93,13 @@ def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
     gpu_cap = budget.get("gpu_frame_time_p95_ms_max")
     gpu_timing_required = bool(budget.get("require_gpu_timing", True))
     gpu_cap_valid = isinstance(gpu_cap, (int, float)) and not isinstance(gpu_cap, bool) and gpu_cap > 0
-    gpu_timing_passed = (gpu_ms is not None and gpu_ms > 0 and gpu_cap_valid and gpu_ms <= gpu_cap) if gpu_timing_required else True
+    gpu_sample_count = metrics.get("gpu_sample_count")
+    min_gpu_samples = max(1, int(budget.get("min_samples", 1) * 0.8))
+    gpu_samples_valid = isinstance(gpu_sample_count, int) and not isinstance(gpu_sample_count, bool) and gpu_sample_count >= min_gpu_samples
+    add("gpu_sample_count", gpu_sample_count, min_gpu_samples,
+        gpu_samples_valid if gpu_timing_required else True,
+        f"{gpu_sample_count if isinstance(gpu_sample_count, int) else 'missing'} / at least {min_gpu_samples} GPU samples")
+    gpu_timing_passed = (gpu_ms is not None and gpu_ms > 0 and gpu_cap_valid and gpu_ms <= gpu_cap and gpu_samples_valid) if gpu_timing_required else True
     add("gpu_frame_time_p95_ms", gpu_ms, gpu_cap,
         gpu_timing_passed,
         f"{gpu_ms} ms / {gpu_cap} ms" if gpu_ms is not None and gpu_cap_valid else
