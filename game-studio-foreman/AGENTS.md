@@ -45,7 +45,8 @@ constitution: **[M]** machine, **[S]** scene query, **[R]** render review, **[X]
   `../specs/interior_streaming.md` §4.1 is its cap. Declaring it is never a reason to delete interiors.
 - [ ] One-sentence pitch: genre, camera, core verb, target platform, target session length.
 - [ ] Engine chosen from `07_engines_runtimes.json`, written into the project config.
-- [ ] Vertical slice defined: one playable space, one complete loop, ≤ 20 minutes of content.
+- [ ] Vertical slice defined before implementation: default one 100 × 100 m real city block, one core 3–5 minute loop, one enterable building with 2–4 rooms, portal culling and street-to-room navmesh links. Larger scope requires a written reason and an explicit project brief.
+- [ ] `docs/project-brief.json` records exact engine/version, dataset and AOI, source/target CRS, target hardware, renderer, resolution, frame-time/memory budgets, gameplay loop and non-goals. `python ../scripts/validate_project_brief.py docs/project-brief.json` exits 0. [M]
 - [ ] Three reference images with URLs, saved to `docs/references/`. **[X]**
 - [ ] Explicit non-goals list (what this build will not include).
 
@@ -107,7 +108,9 @@ an unopened door.
 ### G5 — Optimize
 - [ ] Gate run on every asset; `gltf-validator` 0 errors. **[M]**
 - [ ] `audit_glb.py` exits 0 for every LOD. **[M]**
-- [ ] p95 frame time within the target on the reference hardware. **[X]** trace attached
+- [ ] p95 CPU/engine frame time within target on the exact reference hardware. **[X]** runtime profile JSON attached
+- [ ] GPU frame time captured separately when required by the platform/renderer. **[X]** GPU profiler trace attached; never infer GPU time from CPU time
+- [ ] Peak reported video/texture memory and streaming hitch timings captured. **[X]** engine profile JSON + load-event log
 - [ ] No allocation in the streaming/physics loop. **[X]** trace attached
 - [ ] Draw calls, triangles, VRAM all under the manifest budget in a full-scene capture. **[X]**
 
@@ -121,6 +124,8 @@ an unopened door.
 ---
 
 ## 3. Review protocol
+
+If the request is underspecified (engine, location/dataset, hardware, gameplay loop or first milestone missing), do not start building. Ask concise clarification questions and fill `docs/project-brief.json` from `templates/project-brief.example.json`. Use the GIS ingestion and engine profiling specs before advancing those gates.
 
 Before declaring any gate passed, switch to the **Critic** and answer five questions in writing:
 
