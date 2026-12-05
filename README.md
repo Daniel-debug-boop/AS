@@ -28,6 +28,8 @@ cd AS
 opencode
 ```
 
+On Windows PowerShell, run validation with `./check.ps1 all`; on macOS/Linux/Git Bash, use `./check.sh all` or `./check.ps1 all`. Both runners use the pinned `requirements-dev.txt` inside a project-local virtual environment.
+
 Inside OpenCode, run `/as-audit` to execute the repository validation workflow. Check MCP status
 with `opencode mcp list`. Only enable editor MCPs for the engine actually used; see
 `game-studio-foreman/mcp/servers.json` for the catalogue and loopback/security notes.
