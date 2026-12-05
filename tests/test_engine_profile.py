@@ -19,12 +19,13 @@ class EngineProfileTests(unittest.TestCase):
                 "sample_count": 2000, "frame_time_p95_ms": 28.0,
                 "physics_time_p95_ms": 3.0, "video_memory_peak_bytes": 512 * 1024 * 1024,
                 "draw_calls_max": 500, "primitives_max": 800000,
-                "streaming_hitch_max_ms": 50.0, "gpu_frame_time_p95_ms": None
+                "streaming_hitch_max_ms": 50.0, "gpu_frame_time_p95_ms": 12.5
             },
             "evidence": {"gpu_trace_path": ""}
         }
         self.budget = {
             "min_samples": 1800, "frame_time_p95_ms_max": 33.3,
+            "gpu_frame_time_p95_ms_max": 33.3, "require_gpu_timing": True,
             "physics_time_p95_ms_max": 8.0, "video_memory_peak_mb_max": 768,
             "draw_calls_max": 900, "primitives_max": 1500000,
             "streaming_hitch_ms_max": 100, "require_gpu_trace": False
@@ -43,7 +44,13 @@ class EngineProfileTests(unittest.TestCase):
     def test_gpu_required_without_gpu_trace_does_not_pass(self):
         self.budget["require_gpu_trace"] = True
         checks = validate(self.profile, self.budget, Path("profile.json"))
-        gpu = next(item for item in checks if item["check"] == "gpu_profile")
+        gpu = next(item for item in checks if item["check"] == "gpu_trace")
+        self.assertFalse(gpu["passed"])
+
+    def test_missing_gpu_timing_fails_when_required(self):
+        self.profile["metrics"]["gpu_frame_time_p95_ms"] = None
+        checks = validate(self.profile, self.budget, Path("profile.json"))
+        gpu = next(item for item in checks if item["check"] == "gpu_frame_time_p95_ms")
         self.assertFalse(gpu["passed"])
 
     def test_example_hardware_label_is_not_accepted(self):
