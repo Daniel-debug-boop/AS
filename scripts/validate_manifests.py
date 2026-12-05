@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Validate every manifest in ../manifests against ../schema/manifest.schema.json.
+"""Validate every manifest against the schema and the cross-manifest invariants.
 
 Checks performed
 ----------------
 1. JSON syntax of the schema and every manifest.
-2. Structural validation against the JSON Schema (draft 2020-12).
-3. Cross-manifest invariants that a schema cannot express:
+2. Structural validation against JSON Schema draft 2020-12.
+3. Cross-manifest invariants a schema cannot express:
    - entry ids are globally unique
-   - tool ids referenced by `optimization_steps[].entry` exist in 06_optimization_pipeline.json
-   - `user_api_token` entries declare `auth_env_var`
-   - `browser_session_or_user_prompt` entries declare `search_url_template`
-   - `direct_download` / `strict_2d_only` Kenney boundary: 2D entries must carry the restriction
-   - every 3D-bearing manifest entry sets `requires_optimization_gate` explicitly
-   - no `http://` endpoints
+   - `optimization_steps[].entry` resolves to a tool id in 06_optimization_pipeline.json
+   - `user_api_token` declares `auth_env_var`
+   - `browser_session_or_user_prompt` declares `search_url_template`
+   - `strict_2d_only` carries `restriction: 2D_UI_HUD_ONLY`
+   - every 3D manifest entry declares `requires_optimization_gate`
+   - every 3D manifest publishes a production `budget` in `defaults`
+   - `endpoints[]` does not repeat `url`
 4. Prints a per-file summary and exits 1 on any error.
 
 Usage
@@ -45,11 +46,19 @@ DEFAULT_SCHEMA = REPO_ROOT / "schema" / "manifest.schema.json"
 DEFAULT_MANIFEST_DIR = REPO_ROOT / "manifests"
 
 PIPELINE_FILE = "06_optimization_pipeline.json"
+# Manifests whose entries may carry 3D geometry, so the gate and budget apply.
 GATE_MANIFESTS = {
     "01_gis_3d_cities.json",
     "02_3d_models_kits.json",
     "04_pbr_textures_hdri.json",
 }
+REQUIRED_BUDGET_KEYS = (
+    "draw_calls_max",
+    "triangles_visible_max",
+    "texture_vram_mb_max",
+    "materials_max_per_asset",
+    "lod_min_levels",
+)
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -71,9 +80,17 @@ def load_json(path: Path) -> Any:
         return None
 
 
-def check_url(where: str, field: str, value: str) -> None:
-    if isinstance(value, str) and value.startswith("http://"):
-        errors.append(f"{where}: {field} must use https, got {value}")
+def check_budget(name: str, doc: dict) -> None:
+    budget = (doc.get("defaults") or {}).get("budget")
+    if not isinstance(budget, dict):
+        errors.append(f"{name}: 3D manifest must publish defaults.budget")
+        return
+    for key in REQUIRED_BUDGET_KEYS:
+        if key not in budget:
+            errors.append(f"{name}: defaults.budget is missing '{key}'")
+    lod = budget.get("lod_min_levels")
+    if isinstance(lod, int) and lod < 3:
+        warnings.append(f"{name}: defaults.budget lod_min_levels={lod} is below the 3-LOD contract")
 
 
 def main() -> int:
@@ -94,23 +111,20 @@ def main() -> int:
 
     schema = load_json(schema_path)
     if schema is None:
-        report()
-        return 1
+        return report()
 
     try:
         Draft202012Validator.check_schema(schema)
-    except Exception as exc:  # noqa: BLE001 - surfaced to the user verbatim
+    except Exception as exc:  # noqa: BLE001 - surfaced verbatim
         errors.append(f"{rel(schema_path)}: invalid JSON Schema: {exc}")
-        report()
-        return 1
+        return report()
 
     validator = Draft202012Validator(schema)
 
     files = sorted(manifest_dir.glob("*.json"))
     if not files:
         errors.append(f"{rel(manifest_dir)}: no manifest files found")
-        report()
-        return 1
+        return report()
 
     documents: dict[str, dict] = {}
     seen_ids: dict[str, str] = {}
@@ -126,31 +140,19 @@ def main() -> int:
             location = "/".join(str(p) for p in match.absolute_path) or "<root>"
             errors.append(f"{rel(path)}: {location}: {match.message}")
 
-        entries = doc.get("entries") or []
-        if not isinstance(entries, list):
-            continue
+        if path.name in GATE_MANIFESTS:
+            check_budget(path.name, doc)
 
-        for entry in entries:
-            if not isinstance(entry, dict):
+        for entry in doc.get("entries") or []:
+            if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
                 continue
-            eid = entry.get("id")
-            if not isinstance(eid, str):
-                continue
+            eid = entry["id"]
+            where = f"{path.name}:{eid}"
 
             if eid in seen_ids:
-                errors.append(f"{rel(path)}: duplicate entry id '{eid}' (also in {seen_ids[eid]})")
+                errors.append(f"{where}: duplicate entry id (also in {seen_ids[eid]})")
             else:
                 seen_ids[eid] = path.name
-
-            where = f"{rel(path)}:{eid}"
-
-            if "https://" not in str(entry.get("url", "")):
-                errors.append(f"{where}: url must be https")
-            check_url(where, "url", entry.get("url", ""))
-            check_url(where, "api_docs_url", entry.get("api_docs_url", ""))
-            check_url(where, "homepage", entry.get("homepage", ""))
-            for ep in entry.get("endpoints") or []:
-                check_url(where, "endpoints[]", ep)
 
             method = entry.get("access_method")
             if method == "user_api_token" and not entry.get("auth_env_var"):
@@ -159,55 +161,42 @@ def main() -> int:
                 errors.append(f"{where}: access_method browser_session_or_user_prompt requires search_url_template")
             if method == "strict_2d_only" and entry.get("restriction") != "2D_UI_HUD_ONLY":
                 errors.append(f"{where}: access_method strict_2d_only requires restriction 2D_UI_HUD_ONLY")
-            if entry.get("restriction") == "2D_UI_HUD_ONLY" and method != "strict_2d_only":
-                warnings.append(f"{where}: 2D restriction present but access_method is '{method}'")
+
+            if entry.get("url") in (entry.get("endpoints") or []):
+                warnings.append(f"{where}: endpoints repeats url; keep endpoints distinct")
 
             if path.name in GATE_MANIFESTS:
-                if "requires_optimization_gate" not in entry and method != "strict_2d_only":
+                if "requires_optimization_gate" not in entry:
                     errors.append(f"{where}: must declare requires_optimization_gate explicitly")
-                if entry.get("requires_optimization_gate") is True:
+                elif entry["requires_optimization_gate"] is True:
                     steps = entry.get("optimization_steps") or []
                     if len(steps) < 2:
                         warnings.append(f"{where}: gated entry lists {len(steps)} optimization step(s)")
 
-    # Cross-file: optimization tool references must resolve.
     pipeline_doc = documents.get(PIPELINE_FILE, {})
+    if not pipeline_doc:
+        errors.append(f"missing manifest: {PIPELINE_FILE}")
     tool_ids = {
         e.get("id")
         for e in pipeline_doc.get("entries", [])
         if isinstance(e, dict) and isinstance(e.get("id"), str)
     }
-    if not pipeline_doc:
-        errors.append(f"missing manifest: {PIPELINE_FILE}")
 
     for name, doc in documents.items():
         for entry in doc.get("entries") or []:
             if not isinstance(entry, dict):
                 continue
             for step in entry.get("optimization_steps") or []:
-                if not isinstance(step, dict):
-                    continue
-                ref = step.get("entry")
+                ref = isinstance(step, dict) and step.get("entry")
                 if ref and ref not in tool_ids:
                     errors.append(
-                        f"{rel(manifest_dir / name)}:{entry.get('id')}: "
-                        f"optimization step references unknown tool entry '{ref}'"
-                    )
-
-    if schema.get("$defs", {}).get("entry", {}).get("properties", {}).get("access_method", {}).get("enum"):
-        allowed = set(schema["$defs"]["entry"]["properties"]["access_method"]["enum"])
-        for name, doc in documents.items():
-            for entry in doc.get("entries") or []:
-                if isinstance(entry, dict) and entry.get("access_method") not in allowed:
-                    errors.append(
-                        f"{rel(manifest_dir / name)}:{entry.get('id')}: "
-                        f"unknown access_method '{entry.get('access_method')}'"
+                        f"{name}:{entry.get('id')}: optimization step references unknown tool '{ref}'"
                     )
 
     for path in files:
-        if path.name not in documents:
+        doc = documents.get(path.name)
+        if doc is None:
             continue
-        doc = documents[path.name]
         entries = doc.get("entries") or []
         print(
             f"  {path.name:<32} entries={len(entries):>2}  "

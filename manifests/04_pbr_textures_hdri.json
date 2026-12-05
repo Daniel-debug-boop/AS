@@ -1,11 +1,21 @@
 {
   "manifest_id": "04_pbr_textures_hdri",
   "title": "PBR Texture & HDRI Sources",
-  "version": "1.0.0",
-  "description": "CC0 surface materials, sky environments, and lighting probes. Every texture must be compressed to KTX2/WebP and bound into an optimized mesh before it reaches the engine.",
+  "version": "1.1.0",
+  "description": "CC0 surface materials, sky environments and lighting probes. Every texture must be compressed to KTX2/WebP and bound into an optimized asset before it reaches the engine.",
   "defaults": {
     "requires_optimization_gate": true,
-    "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" }
+    "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
+    "budget": {
+      "fps_target": 60,
+      "draw_calls_max": 500,
+      "triangles_visible_max": 750000,
+      "texture_vram_mb_max": 2048,
+      "materials_max_per_asset": 8,
+      "lod_min_levels": 3,
+      "streaming_chunk_m": 500,
+      "texel_density_px_per_m": [512, 1024]
+    }
   },
   "entries": [
     {
@@ -14,7 +24,7 @@
       "category": "pbr_texture_source",
       "access_method": "direct_api",
       "url": "https://api.polyhaven.com/assets",
-      "api_docs_url": "https://polyhaven.com/api",
+      "api_docs_url": "https://polyhaven.com/our-api",
       "homepage": "https://polyhaven.com/",
       "formats": ["png", "jpg", "exr", "hdr", "gltf", "blend"],
       "license": {
@@ -25,10 +35,10 @@
         "notes": "Everything on Poly Haven is CC0, including HDRIs. No attribution required."
       },
       "tags": ["cc0", "pbr", "textures", "hdri", "albedo", "normal", "roughness", "displacement", "environment"],
-      "agent_instructions": "Query GET https://api.polyhaven.com/assets?t=textures (or t=hdris) to list assets, then GET https://api.polyhaven.com/files/{asset_id} for the download map. Pick exactly one resolution tier: 1k for background surfaces, 2k for mid-ground, 4k only for hero close-ups, 8k never in a web target. Prefer the 'gltf' or 'blend' bundle when it exists because the maps are already named and matched. Download albedo, normal, roughness (or arm/orm), and displacement separately; do not assume a combined ORM pack exists. Build the UV-tiling material once, then instance it. Do not send more than a few requests per second and cache responses locally.",
+      "agent_instructions": "Query GET https://api.polyhaven.com/assets?t=textures (or t=hdris) to list assets, then GET https://api.polyhaven.com/files/{asset_id} for the download map. Pick exactly one resolution tier: 1k for background surfaces, 2k mid-ground, 4k only for hero close-ups, 8k never in a web target. Prefer the 'gltf' or 'blend' bundle when it exists because the maps are already named and matched. Download albedo, normal, roughness (or arm/orm) and displacement separately; do not assume a combined ORM pack exists. Build the tiling material once, then instance it. Keep requests under a few per second and cache locally.",
       "endpoints": [
-        "https://api.polyhaven.com/assets",
-        "https://api.polyhaven.com/info/{asset_id}",
+        "https://api.polyhaven.com/assets?t=textures",
+        "https://api.polyhaven.com/assets?t=hdris",
         "https://api.polyhaven.com/files/{asset_id}",
         "https://api.polyhaven.com/categories/textures",
         "https://api.polyhaven.com/categories/hdris"
@@ -36,22 +46,21 @@
       "example_request": "curl -s 'https://api.polyhaven.com/assets?t=textures' | head -c 400 ; curl -s 'https://api.polyhaven.com/files/asphalt_02' | head -c 400",
       "free_tier": true,
       "requires_account": false,
-      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
       "requires_optimization_gate": true,
       "optimization_steps": [
         { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize mat.glb mat.opt.glb --texture-compress ktx2 --texture-size 2048" },
         { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i mat.opt.glb -o mat.final.glb -tc" }
       ],
       "file_size_hint": "A 4k texture set is 60-200 MB as PNG; 2k KTX2 is 2-8 MB.",
-      "notes": "HDRIs must be converted to an engine-friendly probe format (RGBE/KTX2 cubemap, or a compressed equirect) and never shipped as 8k EXR. Use one HDRI per lighting scenario, not per object."
+      "notes": "HDRIs must become an engine-friendly probe (RGBE or KTX2 cubemap, or a compressed equirect) and never ship as 8k EXR. Use one HDRI per lighting scenario, not per object."
     },
     {
       "id": "ambientcg-api",
       "name": "ambientCG API v3 (Materials)",
       "category": "pbr_texture_source",
       "access_method": "direct_api",
-      "url": "https://ambientcg.com/api/v3/fullDownloads",
-      "api_docs_url": "https://docs.ambientcg.com/api/v3/",
+      "url": "https://ambientcg.com/api/v3/assets",
+      "api_docs_url": "https://docs.ambientcg.com/api/v3/assets",
       "homepage": "https://ambientcg.com/",
       "formats": ["png", "jpg", "webp", "zip", "exr"],
       "license": {
@@ -62,17 +71,15 @@
         "notes": "All ambientCG assets are CC0, including the material scans."
       },
       "tags": ["cc0", "pbr", "materials", "asphalt", "concrete", "brick", "glass", "metal", "architectural"],
-      "agent_instructions": "Query https://ambientcg.com/api/v3/fullDownloads?type=Material&limit=100 and filter client-side by tags and category; the API returns the available download links per asset and per resolution. Use https://ambientcg.com/api/v3/fullDownloads?id={assetId} for one asset. Download the ZIP for the target resolution (1K/2K/4K/8K) instead of individual maps when the pack includes a matching normal and AO. Architectural surfaces are the priority set: asphalt, concrete, brick, plaster, glass, metal, tiles, wood. Keep texture density consistent across a district — mismatched texel density is the most common visual defect in open-world builds.",
+      "agent_instructions": "Query https://ambientcg.com/api/v3/assets?type=material&include=downloads and filter client-side by tags and collection; the response carries the download links per attribute set and per resolution. The v3 endpoint only returns links when 'include=downloads' is present, so a bare request looks empty. Download the ZIP for the target resolution rather than individual maps when the pack includes a matched normal and AO. Architectural surfaces are the priority set: asphalt, concrete, brick, plaster, glass, metal, tiles, wood. Keep texel density consistent across a district; mismatched density is the most visible defect in an open-world build.",
       "endpoints": [
-        "https://ambientcg.com/api/v3/fullDownloads",
-        "https://ambientcg.com/api/v3/fullDownloads?id={assetId}",
-        "https://docs.ambientcg.com/api/v3/",
-        "https://ambientcg.com/list?type=Material&sort=Popular"
+        "https://ambientcg.com/api/v3/assets?type=material&include=downloads",
+        "https://docs.ambientcg.com/api/v3/assets",
+        "https://ambientcg.com/list?type=material&sort=popular"
       ],
-      "example_request": "curl -s 'https://ambientcg.com/api/v3/fullDownloads?type=Material&limit=5' | head -c 500",
+      "example_request": "curl -s 'https://ambientcg.com/api/v3/assets?type=material&limit=5&include=downloads' | head -c 600",
       "free_tier": true,
       "requires_account": false,
-      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
       "requires_optimization_gate": true,
       "optimization_steps": [
         { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize mat.glb mat.opt.glb --texture-compress ktx2 --texture-size 2048" },

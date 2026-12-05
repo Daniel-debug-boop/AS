@@ -1,7 +1,7 @@
 {
   "manifest_id": "06_optimization_pipeline",
   "title": "Mandatory Optimization Pipeline",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The gate every 3D artifact passes through before engine import: geo slicing, texture and material compression, geometry simplification, LOD generation and vertex cache optimization.",
   "defaults": {
     "requires_optimization_gate": false,
@@ -25,9 +25,8 @@
         "notes": "MIT notice must be preserved in distributed binaries."
       },
       "tags": ["optimization", "gltfpack", "simplification", "lod", "vertex_cache", "quantization", "meshlets", "compression"],
-      "agent_instructions": "Final geometry stage of the mandatory gate. Always run gltfpack on the already-texture-compressed glb. Required flags: -cc (meshopt compression), -tc (compress texture references for KTX2), -si <ratio> for simplification (1.0 = no reduction; use 0.5-0.7 for L1, 0.15-0.25 for L2), -vp <bits> to quantize positions (14 bits for buildings, 16 for hero props), -kn to keep named nodes, -km to keep materials. Never use -noq with -vp together. For very large city meshes, generate a meshlet-friendly LOD chain and let the engine do GPU-driven culling; do not pre-bake thousands of draw calls. Verify the output triangle count and that the bounding box matches the input before accepting the result.",
+      "agent_instructions": "Final geometry stage of the mandatory gate. Always run gltfpack on the already-texture-compressed glb. Required flags: -cc (meshopt compression), -tc (compress texture references for KTX2), -si <ratio> for simplification (1.0 = no reduction; 0.5-0.7 for L1, 0.15-0.25 for L2), -vp <bits> to quantize positions (14 bits for buildings, 16 for hero props), -kn to keep named nodes, -km to keep materials. Never combine -noq with -vp. For very large city meshes generate a meshlet-friendly LOD chain and let the engine do GPU-driven culling; do not pre-bake thousands of draw calls. Verify the output triangle count and that the bounding box matches the input before accepting the result.",
       "endpoints": [
-        "https://github.com/zeux/meshoptimizer",
         "https://meshoptimizer.org/",
         "https://meshoptimizer.org/gltf/",
         "https://github.com/zeux/meshoptimizer/releases"
@@ -35,7 +34,6 @@
       "example_request": "npx gltfpack -i in.glb -o out.glb -cc -tc -si 0.5 -vp 14 -kn && npx gltfpack -i in.glb -o out_l2.glb -cc -tc -si 0.2 -vp 12",
       "free_tier": true,
       "requires_account": false,
-      "requires_optimization_gate": false,
       "file_size_hint": "Typical result: 60-90% smaller than the source glb, with 2-5x faster decode.",
       "notes": "The single highest-impact step in the gate. Skipping it is the most common cause of unplayable open worlds."
     },
@@ -51,24 +49,22 @@
       "license": {
         "spdx": "MIT",
         "name": "MIT License",
-        "url": "https://github.com/donmccurdy/glTF-Transform/blob/main/LICENSE",
+        "url": "https://github.com/donmccurdy/glTF-Transform/blob/main/LICENSE.md",
         "attribution_required": true,
         "notes": "MIT notice must be preserved."
       },
       "tags": ["optimization", "textures", "ktx2", "basis", "webp", "dedup", "prune", "weld", "resample", "cli"],
-      "agent_instructions": "Texture and material stage of the mandatory gate, run BEFORE gltfpack. Use the CLI: gltf-transform optimize <in> <out> --texture-compress ktx2 --texture-size 2048 (use webp when the target cannot sample KTX2). Follow with explicit passes when control matters: dedup, prune, weld, resample, then textureCompress. Always deduplicate materials and merge identical textures before compression — duplicated 4k maps are the main cause of VRAM blowups in city scenes. Recalculate the pivot after transforms with a scene node translation so the root sits at bottom_center. Emit a sidecar .json recording triangles, draw calls, texture count, and bounding box.",
+      "agent_instructions": "Texture and material stage of the mandatory gate, run BEFORE gltfpack. Use the CLI: gltf-transform optimize <in> <out> --texture-compress ktx2 --texture-size 2048 (use webp when the target cannot sample KTX2). Follow with explicit passes when control matters: dedup, prune, weld, resample, then textureCompress. Deduplicate materials and merge identical textures before compression: duplicated 4k maps are the main cause of VRAM blowups in city scenes. Recalculate the pivot with a scene-node translation so the root sits at bottom_center. Emit a sidecar .json recording triangles, draw calls, texture count and bounding box.",
       "endpoints": [
-        "https://github.com/donmccurdy/glTF-Transform",
         "https://gltf-transform.dev/cli",
-        "https://gltf-transform.dev/modules/functions",
-        "https://www.npmjs.com/package/@gltf-transform/cli"
+        "https://github.com/donmccurdy/glTF-Transform/tree/main/packages/functions",
+        "https://github.com/donmccurdy/glTF-Transform/tree/main/packages/cli"
       ],
-      "example_request": "npx @gltf-transform/cli optimize in.glb out.glb --texture-compress ktx2 --texture-size 2048 --simplify false",
+      "example_request": "npx @gltf-transform/cli optimize in.glb out.glb --texture-compress ktx2 --texture-size 2048",
       "free_tier": true,
       "requires_account": false,
-      "requires_optimization_gate": false,
       "file_size_hint": "KTX2 with UASTC cuts a 4k PNG set by roughly 70%; ETC1S cuts more with some quality loss.",
-      "notes": "The only supported way to produce KTX2/WebP glTF assets in this pipeline. Do not ship PNG/JPG textures with a production glb."
+      "notes": "The supported way to produce KTX2/WebP glTF assets in this pipeline. Do not ship PNG/JPG textures with a production glb."
     },
     {
       "id": "cjio",
@@ -87,19 +83,17 @@
         "notes": "MIT notice must be preserved."
       },
       "tags": ["cityjson", "citygml", "gis", "slicing", "clip", "lod_filter", "conversion", "python", "geo"],
-      "agent_instructions": "First stage of the gate for all city and building data. Install with 'pip install cjio'. Workflow: (1) upgrade/validate the file, (2) clip to the AOI bbox, (3) filter to a single LoD, (4) drop generic attributes that bloat the file, (5) export glb/obj for the mesh pipeline. Slice before converting — never convert a national dataset and then clip. Keep the building id attribute through the clip so gameplay can map geometry back to address records. Translate the model so its AOI centroid sits at the origin; CityJSON files commonly arrive with a projected origin tens of kilometres away, which destroys float precision in the engine.",
+      "agent_instructions": "First stage of the gate for all city and building data. Install with 'pip install \"cjio[export]\"' (the export, triangulate, reproject and validate commands need the optional dependencies). Chain operators left to right, in this order: subset --bbox to the AOI, lod_filter to a single LoD, attribute_remove for attributes that only bloat the file, then export --format glb <out.glb>. Slice before converting; never convert a national dataset and then clip. Keep the building id attribute through the clip so gameplay can map geometry back to address records. Translate the model so its AOI centroid sits at the origin: CityJSON commonly arrives with a projected origin tens of kilometres away, which destroys float precision in the engine.",
       "endpoints": [
-        "https://github.com/cityjson/cjio",
         "https://cjio.readthedocs.io/",
         "https://www.cityjson.org/",
         "https://pypi.org/project/cjio/"
       ],
-      "example_request": "pip install cjio && cjio city.json subset --bbox 4.88 52.36 4.90 52.38 export --format glb > aoi.glb",
+      "example_request": "pip install 'cjio[export]' && cjio city.json subset --bbox 4.88 52.36 4.90 52.38 lod_filter 1.3 export --format glb aoi.glb",
       "free_tier": true,
       "requires_account": false,
-      "requires_optimization_gate": false,
       "file_size_hint": "Clipping a 2 GB CityGML to a 2 km AOI typically yields 20-60 MB.",
-      "notes": "The only supported slicing path for PLATEAU, 3D BAG and German CityGML. Converting whole datasets causes out-of-memory failures and precision loss."
+      "notes": "The supported slicing path for PLATEAU, 3D BAG and German CityGML. Converting whole datasets causes out-of-memory failures and precision loss."
     }
   ]
 }

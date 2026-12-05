@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Daniel-debug-boop/AS/open-world-manifest/schema/manifest.schema.json",
+  "$id": "https://raw.githubusercontent.com/Daniel-debug-boop/AS/main/schema/manifest.schema.json",
   "title": "Open World Manifest",
   "description": "Schema for a categorized manifest of free/CC0 asset, dataset, physics and optimization sources that AI game-building agents are allowed to route to.",
   "type": "object",
@@ -26,7 +26,8 @@
       "properties": {
         "requires_optimization_gate": { "type": "boolean" },
         "scale": { "$ref": "#/$defs/scale" },
-        "pivot": { "type": "string", "enum": ["bottom_center", "center", "origin", "top_center"] }
+        "pivot": { "$ref": "#/$defs/pivot" },
+        "budget": { "$ref": "#/$defs/budget" }
       }
     },
     "entries": {
@@ -41,6 +42,10 @@
       "format": "uri",
       "pattern": "^https://",
       "description": "All endpoints must be https."
+    },
+    "pivot": {
+      "type": "string",
+      "enum": ["bottom_center", "center", "origin", "top_center"]
     },
     "license": {
       "type": "object",
@@ -81,6 +86,27 @@
         "up_axis": { "type": "string", "enum": ["Y", "Z"] },
         "forward_axis": { "type": "string", "enum": ["-Z", "+Z", "-Y", "+Y", "-X", "+X"] },
         "handedness": { "type": "string", "enum": ["right", "left"] }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Machine-readable production budget. scripts/audit_glb.py enforces it on every optimized artifact.",
+      "properties": {
+        "fps_target": { "type": "integer", "minimum": 30, "maximum": 240 },
+        "draw_calls_max": { "type": "integer", "minimum": 1 },
+        "triangles_visible_max": { "type": "integer", "minimum": 1000 },
+        "texture_vram_mb_max": { "type": "number", "exclusiveMinimum": 0 },
+        "materials_max_per_asset": { "type": "integer", "minimum": 1 },
+        "lod_min_levels": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "streaming_chunk_m": { "type": "number", "exclusiveMinimum": 0 },
+        "texel_density_px_per_m": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "description": "[minimum, target] texels per linear meter. Consistency matters more than the number."
+        }
       }
     },
     "format": {
@@ -200,7 +226,7 @@
         },
         "restriction": {
           "type": "string",
-          "enum": ["2D_UI_HUD_ONLY", "NONE"],
+          "enum": ["2D_UI_HUD_ONLY"],
           "description": "A hard usage boundary. 2D_UI_HUD_ONLY forbids all 3D world use."
         },
         "auth_env_var": {
@@ -214,7 +240,7 @@
         },
         "endpoints": {
           "type": "array",
-          "description": "Concrete, working endpoint URLs.",
+          "description": "Concrete, working endpoint URLs. Do not repeat `url` here.",
           "items": { "type": "string" }
         },
         "example_request": {
@@ -224,7 +250,7 @@
         "free_tier": { "type": "boolean" },
         "requires_account": { "type": "boolean" },
         "scale": { "$ref": "#/$defs/scale" },
-        "pivot": { "type": "string", "enum": ["bottom_center", "center", "origin", "top_center"] },
+        "pivot": { "$ref": "#/$defs/pivot" },
         "lod": {
           "type": "object",
           "additionalProperties": false,

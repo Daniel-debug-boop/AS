@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""Audit a .glb against the production budget before it may enter an engine.
+
+Parses the binary glTF container directly (no dependencies) and measures what an
+engine would actually pay for: triangles, draw calls, material count, texture
+bytes, world-space bounding box, root scale, and whether any primitive has no
+texture at all.
+
+The budget comes from a manifest's `defaults.budget` block:
+
+    python3 scripts/audit_glb.py build/aoi.glb --budget-from manifests/01_gis_3d_cities.json
+    python3 scripts/audit_glb.py build/hero.glb --budget-from manifests/02_3d_models_kits.json --json
+
+Exit status: 0 = every check passed, 1 = budget violated, 2 = the file could not be
+read. A failing audit means the asset does not go into the game, full stop.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import struct
+import sys
+from pathlib import Path
+
+MAGIC = 0x46546C67
+CHUNK_JSON = 0x4E4F534A
+CHUNK_BIN = 0x004E4942
+
+IDENTITY = (1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+
+DEFAULT_BUDGET = {
+    "fps_target": 60,
+    "draw_calls_max": 1500,
+    "triangles_visible_max": 3_000_000,
+    "texture_vram_mb_max": 1024,
+    "materials_max_per_asset": 8,
+    "lod_min_levels": 3,
+    "streaming_chunk_m": 500,
+    "texel_density_px_per_m": [256, 512],
+}
+
+
+def read_glb(path: Path) -> tuple[dict, int]:
+    data = path.read_bytes()
+    if len(data) < 12:
+        raise ValueError("file is shorter than a GLB header")
+    magic, version, total = struct.unpack_from("<III", data, 0)
+    if magic != MAGIC:
+        raise ValueError("not a GLB: bad magic (expected glTF)")
+    if version != 2:
+        raise ValueError(f"unsupported glTF version {version}")
+    total = min(total, len(data))
+    offset, doc, bin_length = 12, None, 0
+    while offset + 8 <= total:
+        length, kind = struct.unpack_from("<II", data, offset)
+        offset += 8
+        chunk = data[offset : offset + length]
+        offset += length
+        if kind == CHUNK_JSON and doc is None:
+            doc = json.loads(chunk.decode("utf-8").rstrip("\x00 "))
+        elif kind == CHUNK_BIN:
+            bin_length = length
+    if doc is None:
+        raise ValueError("GLB has no JSON chunk")
+    return doc, bin_length
+
+
+def mat_mul(a: tuple, b: tuple) -> tuple:
+    out = [0.0] * 16
+    for col in range(4):
+        for row in range(4):
+            out[col * 4 + row] = sum(a[k * 4 + row] * b[col * 4 + k] for k in range(4))
+    return tuple(out)
+
+
+def local_matrix(node: dict) -> tuple:
+    if "matrix" in node and len(node["matrix"]) == 16:
+        return tuple(float(v) for v in node["matrix"])
+
+    tx, ty, tz = node.get("translation", (0.0, 0.0, 0.0))
+    sx, sy, sz = node.get("scale", (1.0, 1.0, 1.0))
+    qx, qy, qz, qw = node.get("rotation", (0.0, 0.0, 0.0, 1.0))
+    norm = math.sqrt(qx * qx + qy * qy + qz * qz + qw * qw) or 1.0
+    qx, qy, qz, qw = qx / norm, qy / norm, qz / norm, qw / norm
+
+    m = [
+        1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qz * qw), 2 * (qx * qz - qy * qw), 0.0,
+        2 * (qx * qy - qz * qw), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz + qx * qw), 0.0,
+        2 * (qx * qz + qy * qw), 2 * (qy * qz - qx * qw), 1 - 2 * (qx * qx + qy * qy), 0.0,
+        0.0, 0.0, 0.0, 1.0,
+    ]
+    for i in (0, 1, 2):
+        m[i] *= sx
+        m[4 + i] *= sy
+        m[8 + i] *= sz
+    m[12], m[13], m[14] = float(tx), float(ty), float(tz)
+    return tuple(m)
+
+
+def transform_point(m: tuple, point: tuple) -> tuple:
+    x, y, z = point
+    return (
+        m[0] * x + m[4] * y + m[8] * z + m[12],
+        m[1] * x + m[5] * y + m[9] * z + m[13],
+        m[2] * x + m[6] * y + m[10] * z + m[14],
+    )
+
+
+def primitive_triangles(doc: dict, primitive: dict) -> int:
+    mode = primitive.get("mode", 4)
+    if "indices" in primitive:
+        count = doc["accessors"][primitive["indices"]]["count"]
+    else:
+        attributes = primitive.get("attributes", {})
+        if "POSITION" not in attributes:
+            return 0
+        count = doc["accessors"][attributes["POSITION"]]["count"]
+    if mode == 4:
+        return count // 3
+    if mode in (5, 6):
+        return max(0, count - 2)
+    return 0
+
+
+def measure(path: Path) -> dict:
+    doc, bin_length = read_glb(path)
+    accessors = doc.get("accessors", [])
+    materials = doc.get("materials", [])
+    textures = doc.get("textures", [])
+    images = doc.get("images", [])
+    buffer_views = doc.get("bufferViews", [])
+    nodes = doc.get("nodes", [])
+
+    stats = {
+        "file_bytes": path.stat().st_size,
+        "bin_bytes": bin_length,
+        "nodes": len(nodes),
+        "meshes": len(doc.get("meshes", [])),
+        "materials": len(materials),
+        "textures": len(textures),
+        "images": len(images),
+        "animations": len(doc.get("animations", [])),
+        "triangles": 0,
+        "vertices": 0,
+        "draw_calls": 0,
+        "untextured_primitives": 0,
+        "materials_used": set(),
+        "root_scale_max_deviation": 1.0,
+    }
+
+    lo = [math.inf] * 3
+    hi = [-math.inf] * 3
+
+    def add_bbox(primitive: dict, world: tuple) -> None:
+        position = (primitive.get("attributes") or {}).get("POSITION")
+        if position is None:
+            return
+        accessor = accessors[position]
+        amin, amax = accessor.get("min"), accessor.get("max")
+        if not amin or not amax or len(amin) < 3:
+            return
+        for xi in (amin[0], amax[0]):
+            for yi in (amin[1], amax[1]):
+                for zi in (amin[2], amax[2]):
+                    point = transform_point(world, (xi, yi, zi))
+                    for axis in range(3):
+                        lo[axis] = min(lo[axis], point[axis])
+                        hi[axis] = max(hi[axis], point[axis])
+
+    def add_mesh(node: dict, world: tuple) -> None:
+        for primitive in doc["meshes"][node["mesh"]].get("primitives", []):
+            stats["draw_calls"] += 1
+            stats["triangles"] += primitive_triangles(doc, primitive)
+            position = (primitive.get("attributes") or {}).get("POSITION")
+            if position is not None:
+                stats["vertices"] += accessors[position]["count"]
+            material_index = primitive.get("material")
+            if material_index is None:
+                stats["untextured_primitives"] += 1
+            else:
+                stats["materials_used"].add(material_index)
+                material = materials[material_index] if material_index < len(materials) else {}
+                pbr = material.get("pbrMetallicRoughness", {})
+                has_texture = "baseColorTexture" in pbr or "baseColorFactor" in pbr
+                if not has_texture:
+                    stats["untextured_primitives"] += 1
+            add_bbox(primitive, world)
+
+    def walk(index: int, parent: tuple, seen: set[int]) -> None:
+        if index in seen or index >= len(nodes):
+            return
+        seen.add(index)
+        node = nodes[index]
+        world = mat_mul(parent, local_matrix(node))
+        if "mesh" in node and node["mesh"] < len(doc.get("meshes", [])):
+            add_mesh(node, world)
+        for child in node.get("children", []):
+            walk(child, world, seen)
+
+    scenes = doc.get("scenes") or []
+    scene_index = doc.get("scene", 0)
+    roots: list[int] = []
+    if scenes and scene_index < len(scenes):
+        roots = list(scenes[scene_index].get("nodes", []))
+    if not roots:
+        referenced = {c for n in nodes for c in n.get("children", [])}
+        roots = [i for i in range(len(nodes)) if i not in referenced]
+
+    seen: set[int] = set()
+    for root in roots:
+        walk(root, IDENTITY, seen)
+        if root < len(nodes):
+            scale = nodes[root].get("scale", (1.0, 1.0, 1.0))
+            deviation = max(abs(float(s) - 1.0) for s in scale)
+            stats["root_scale_max_deviation"] = min(stats["root_scale_max_deviation"], deviation)
+
+    if lo[0] is not math.inf:
+        stats["bbox_min"] = [round(v, 4) for v in lo]
+        stats["bbox_max"] = [round(v, 4) for v in hi]
+        stats["size_m"] = [round(hi[i] - lo[i], 4) for i in range(3)]
+    else:
+        stats["bbox_min"] = stats["bbox_max"] = [0.0, 0.0, 0.0]
+        stats["size_m"] = [0.0, 0.0, 0.0]
+
+    texture_bytes = 0
+    for image in images:
+        view_index = image.get("bufferView")
+        if isinstance(view_index, int) and view_index < len(buffer_views):
+            texture_bytes += int(buffer_views[view_index].get("byteLength", 0))
+    stats["texture_bytes"] = texture_bytes
+    stats["texture_mb"] = round(texture_bytes / (1024 * 1024), 2)
+    stats["materials_used"] = len(stats["materials_used"])
+    return stats
+
+
+def load_budget(path: Path | None, overrides: list[str]) -> dict:
+    budget = dict(DEFAULT_BUDGET)
+    if path is not None:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        declared = (doc.get("defaults") or {}).get("budget")
+        if not declared:
+            raise ValueError(f"{path} has no defaults.budget block")
+        budget.update(declared)
+    for item in overrides:
+        key, _, raw = item.partition("=")
+        if key not in budget:
+            raise ValueError(f"unknown budget key: {key}")
+        budget[key] = json.loads(raw)
+    return budget
+
+
+def evaluate(stats: dict, budget: dict) -> list[dict]:
+    checks = []
+
+    def check(name: str, passed: bool, detail: str) -> None:
+        checks.append({"check": name, "passed": bool(passed), "detail": detail})
+
+    check(
+        "triangles_visible_max",
+        stats["triangles"] <= budget["triangles_visible_max"],
+        f"{stats['triangles']:,} / {budget['triangles_visible_max']:,}",
+    )
+    check(
+        "draw_calls_max",
+        stats["draw_calls"] <= budget["draw_calls_max"],
+        f"{stats['draw_calls']:,} / {budget['draw_calls_max']:,}",
+    )
+    check(
+        "texture_vram_mb_max",
+        stats["texture_mb"] <= budget["texture_vram_mb_max"],
+        f"{stats['texture_mb']} MB / {budget['texture_vram_mb_max']} MB",
+    )
+    check(
+        "materials_max_per_asset",
+        stats["materials_used"] <= budget["materials_max_per_asset"],
+        f"{stats['materials_used']} / {budget['materials_max_per_asset']}",
+    )
+
+    height = stats["size_m"][1]
+    tolerance = max(0.02 * height, 0.01)
+    check(
+        "pivot_bottom_center",
+        abs(stats["bbox_min"][1]) <= tolerance,
+        f"bbox.min.y = {stats['bbox_min'][1]} m (tolerance {round(tolerance, 3)} m)",
+    )
+    check(
+        "units_meters_plausible",
+        0.02 <= max(stats["size_m"]) <= 200_000,
+        f"largest dimension {max(stats['size_m'])} m",
+    )
+    check(
+        "root_scale_uniform",
+        stats["root_scale_max_deviation"] <= 1e-3,
+        f"max deviation from 1.0 = {stats['root_scale_max_deviation']}",
+    )
+    check(
+        "no_untextured_primitives",
+        stats["untextured_primitives"] == 0,
+        f"{stats['untextured_primitives']} primitive(s) without a base colour texture or factor",
+    )
+    return checks
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Audit a .glb against the production budget.")
+    parser.add_argument("glb", help="path to the optimized .glb")
+    parser.add_argument("--budget-from", help="manifest whose defaults.budget applies")
+    parser.add_argument("--set", dest="overrides", action="append", default=[],
+                        metavar="KEY=VALUE", help="override one budget value")
+    parser.add_argument("--json", action="store_true", help="machine-readable report")
+    args = parser.parse_args()
+
+    path = Path(args.glb)
+    try:
+        stats = measure(path)
+    except (OSError, ValueError, struct.error, json.JSONDecodeError) as exc:
+        sys.stderr.write(f"ERROR: cannot read {path}: {exc}\n")
+        return 2
+
+    try:
+        budget = load_budget(Path(args.budget_from) if args.budget_from else None, args.overrides)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        sys.stderr.write(f"ERROR: cannot load budget: {exc}\n")
+        return 2
+
+    checks = evaluate(stats, budget)
+    failed = [c for c in checks if not c["passed"]]
+
+    if args.json:
+        print(json.dumps({"asset": str(path), "budget": budget, "stats": stats,
+                          "checks": checks, "passed": not failed}, indent=2))
+    else:
+        print(f"\n  {path}  ({stats['file_bytes'] / 1024 / 1024:.2f} MB)\n")
+        print(f"  triangles        {stats['triangles']:>12,}")
+        print(f"  vertices         {stats['vertices']:>12,}")
+        print(f"  draw calls       {stats['draw_calls']:>12,}")
+        print(f"  materials used   {stats['materials_used']:>12,}")
+        print(f"  textures         {stats['textures']:>12,}   ({stats['texture_mb']} MB)")
+        print(f"  size (x, y, z)   {stats['size_m'][0]:>12} {stats['size_m'][1]:>8} {stats['size_m'][2]:>8}  m")
+        print(f"  bbox min         {stats['bbox_min']}")
+        print()
+        for item in checks:
+            print(f"  {'PASS' if item['passed'] else 'FAIL'}  {item['check']:<28} {item['detail']}")
+
+    if failed:
+        print(f"\nFAILED: {len(failed)} budget violation(s). Do not import this asset.\n")
+        return 1
+    print("\nOK: asset passes the production budget.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

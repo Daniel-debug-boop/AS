@@ -1,7 +1,7 @@
 {
   "manifest_id": "05_physics_gameplay",
   "title": "Physics, Vehicle & Gameplay Systems",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Open-source physics engines, vehicle dynamics, character controllers and open-world terrain systems. Agents integrate these libraries; they never write a physics solver from scratch.",
   "defaults": {
     "requires_optimization_gate": false,
@@ -27,7 +27,6 @@
       "tags": ["physics", "rigid_body", "ragdoll", "character_controller", "vehicle", "multithreaded", "deterministic"],
       "agent_instructions": "Use Jolt as the simulation core whenever a native or C++ engine target needs physics. Clone or vendor the source at a pinned tag; do not reimplement collision, constraints, or the character controller. Enable the Layers/CollisionGroups system for broadphase filtering instead of filtering contacts per tick. For characters use CharacterVirtual (not a dynamic body with locked rotation) because it gives clean slope/stair stepping. Vehicles: use VehicleConstraint with WheeledVehicleController and four raycast wheels; do not script vehicle motion manually. Ragdolls: build a Skeleton from the exact joint hierarchy the rig ships with. Set gravity to 9.81 m/s^2 along -Y to match the 1 unit = 1 m contract.",
       "endpoints": [
-        "https://github.com/jrouwe/JoltPhysics",
         "https://jrouwe.github.io/JoltPhysics/",
         "https://github.com/jrouwe/JoltPhysics/releases"
       ],
@@ -48,14 +47,13 @@
       "license": {
         "spdx": "MIT",
         "name": "MIT License",
-        "url": "https://github.com/godot-jolt/godot-jolt/blob/master/LICENSE.md",
+        "url": "https://github.com/godot-jolt/godot-jolt/blob/master/LICENSE.txt",
         "attribution_required": true,
         "notes": "Preserve the MIT notice in the shipped build and the addon folder."
       },
       "tags": ["godot", "physics", "jolt", "rigid_body", "vehicle", "addon"],
       "agent_instructions": "If the project is Godot 4, install Godot Jolt as the physics backend rather than writing custom movement code or hand-tuning the default solver. Add the release ZIP into addons/, enable the plugin, then set Project Settings > Physics > 3D > Physics Engine to 'Jolt Physics'. Load the extension from the .gdextension file and verify the engine name in the debugger before relying on it. VehicleBody3D and CharacterBody3D then run on Jolt. Do not mix Jolt and Godot Physics in one project.",
       "endpoints": [
-        "https://github.com/godot-jolt/godot-jolt",
         "https://github.com/godot-jolt/godot-jolt/releases",
         "https://godotengine.org/asset-library/asset/1911"
       ],
@@ -83,7 +81,6 @@
       "tags": ["web", "wasm", "physics", "threejs", "rigid_body", "vehicle", "javascript"],
       "agent_instructions": "Use for browser targets with Three.js / Babylon.js / PlayCanvas instead of writing a JS collision loop. Install the npm package 'jolt-physics' and initialise the WASM module with an explicit locateFile pointing at the local .wasm copy — the default CDN path breaks offline builds. Create one PhysicsSystem, one body-interface, and one broadphase; reuse them. Transforms must be copied to the render graph each frame, never the other way around. Keep physics units in meters and physics timestep fixed at 1/60 with an accumulator.",
       "endpoints": [
-        "https://github.com/jrouwe/JoltPhysics.js",
         "https://www.npmjs.com/package/jolt-physics",
         "https://github.com/jrouwe/JoltPhysics.js/tree/main/Examples"
       ],
@@ -99,7 +96,6 @@
       "access_method": "direct_api",
       "url": "https://github.com/TokisanGames/Terrain3D",
       "api_docs_url": "https://terrain3d.readthedocs.io/",
-      "homepage": "https://terrain3d.dev/",
       "formats": ["zip", "json", "exr"],
       "license": {
         "spdx": "MIT",
@@ -111,9 +107,7 @@
       "tags": ["godot", "terrain", "clipmap", "lod", "open_world", "heightmap", "texture_splatting"],
       "agent_instructions": "Use Terrain3D for any Godot 4 open-world terrain of meaningful size. It is a clipmap heightfield with 10 LOD levels and supports regions up to 65.5 km x 65.5 km with 256 regions per axis. Import a heightmap (EXR/R16) instead of generating hills from noise in game code, and import a control map for texture splatting. Set the terrain's world scale to 1 unit = 1 m and keep the clipmap centre on the camera. Never place colliders per triangle: use the built-in collision shape generation with a reduced collision LOD. Store regions outside the project as .res files when the world exceeds a few hundred MB.",
       "endpoints": [
-        "https://github.com/TokisanGames/Terrain3D",
         "https://terrain3d.readthedocs.io/",
-        "https://terrain3d.dev/",
         "https://github.com/TokisanGames/Terrain3D/releases"
       ],
       "example_request": "git clone --depth 1 https://github.com/TokisanGames/Terrain3D.git && ls Terrain3D/addons",

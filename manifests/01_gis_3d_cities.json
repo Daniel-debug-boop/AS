@@ -1,12 +1,22 @@
 {
   "manifest_id": "01_gis_3d_cities",
   "title": "Government & Open 3D City Datasets",
-  "version": "1.0.0",
-  "description": "Cadastre-accurate city, building, and road network sources for reconstructing real places. Every artifact here is geo-referenced in meters and MUST pass the optimization gate before engine import.",
+  "version": "1.1.0",
+  "description": "Cadastre-accurate city, building and road data for reconstructing real places. Everything here is geo-referenced in meters and must pass the optimization gate before engine import.",
   "defaults": {
     "requires_optimization_gate": true,
     "pivot": "bottom_center",
-    "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" }
+    "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
+    "budget": {
+      "fps_target": 60,
+      "draw_calls_max": 2000,
+      "triangles_visible_max": 3500000,
+      "texture_vram_mb_max": 1536,
+      "materials_max_per_asset": 8,
+      "lod_min_levels": 3,
+      "streaming_chunk_m": 500,
+      "texel_density_px_per_m": [256, 512]
+    }
   },
   "entries": [
     {
@@ -26,27 +36,24 @@
         "notes": "Each municipality dataset page states its own terms; PLATEAU core data is released under CC BY 4.0 compatible terms. Attribute 'Project PLATEAU, MLIT Japan'."
       },
       "tags": ["japan", "plateau", "lod1", "lod2", "lod3", "buildings", "roads", "citygml", "open_data"],
-      "agent_instructions": "Pick the municipality by its 5-digit administrative code (e.g. 13101 = Chiyoda, Tokyo). Download the CityGML or CityJSON package from the G-Spatial Information Center catalog, then slice the AOI with cjio BEFORE any conversion. Use LoD2 for massing and LoD3 only for hero close-up blocks. Convert with cjio to a glTF-compatible scene, then run gltf-transform and gltfpack. Buildings arrive in meters with +Y up and a global projected origin: re-base the origin to the AOI centroid and never keep a 40 km offset baked into vertex positions.",
+      "agent_instructions": "Pick the municipality by its 5-digit administrative code (13101 = Chiyoda, Tokyo). Resolve the package through the G-Spatial Information Center CKAN catalog, then slice the AOI with cjio BEFORE any conversion. Use LoD2 for massing and LoD3 only for hero close-up blocks. Buildings arrive in meters with a projected origin tens of kilometres away: re-base the origin to the AOI centroid after slicing, never before, and never keep the offset baked into vertex positions. Then run gltf-transform and gltfpack.",
       "endpoints": [
         "https://www.geospatial.jp/ckan/dataset/plateau",
-        "https://www.mlit.go.jp/plateau/",
-        "https://github.com/Project-PLATEAU",
-        "https://www.geospatial.jp/ckan/dataset/plateau-tokyo23ku"
+        "https://www.geospatial.jp/ckan/dataset/plateau-tokyo23ku",
+        "https://www.geospatial.jp/ckan/api/3/action/package_search?q=plateau&rows=5"
       ],
-      "example_request": "curl -fsSL 'https://www.geospatial.jp/ckan/api/3/action/package_search?q=plateau%20chiyoda&rows=5'",
+      "example_request": "curl -fsSL 'https://www.geospatial.jp/ckan/api/3/action/package_search?q=plateau%20chiyoda&rows=5' | head -c 600",
       "free_tier": true,
       "requires_account": false,
-      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
-      "pivot": "bottom_center",
       "lod": { "levels": 3, "max_error_meters": 0.02 },
       "requires_optimization_gate": true,
       "optimization_steps": [
-        { "tool": "cjio", "entry": "cjio", "command": "cjio city.json export --format glb --sloppy > aoi.glb" },
+        { "tool": "cjio", "entry": "cjio", "command": "cjio source.city.json subset --bbox 139.74 35.67 139.78 35.70 lod_filter 2.0 export --format glb aoi.glb" },
         { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize aoi.glb aoi.opt.glb --texture-compress ktx2 --texture-size 2048" },
         { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i aoi.opt.glb -o aoi.final.glb -cc -tc -si 0.5" }
       ],
-      "file_size_hint": "A single ward CityGML package is typically 200 MB to 2 GB; a sliced AOI glb is 5-60 MB.",
-      "notes": "LoD1 = block massing, LoD2 = roof shapes and façade units, LoD3 = windows/doors/balconies. Road networks and urban planning data ship in the same packages as GeoJSON."
+      "file_size_hint": "A single ward package is 200 MB to 2 GB; a sliced AOI glb is 5-60 MB.",
+      "notes": "LoD1 = block massing, LoD2 = roof shapes and facade units, LoD3 = windows/doors/balconies. Road networks and urban planning data ship in the same packages as GeoJSON."
     },
     {
       "id": "de-citygml-lod2-lod3",
@@ -54,38 +61,33 @@
       "category": "gis_city_data",
       "access_method": "direct_api",
       "url": "https://www.businesslocationcenter.de/berlin3d-downloadportal/",
-      "api_docs_url": "https://www.citygmlwiki.org/index.php/CityGML",
-      "homepage": "https://www.citygmlwiki.org/index.php/Main_Page",
+      "api_docs_url": "https://www.ogc.org/standards/citygml/",
       "formats": ["citygml", "gml", "obj", "cityjson", "geojson"],
       "license": {
         "spdx": "MIXED-CHECK-PER-ASSET",
-        "name": "Per-state open data licences (Berlin: Datenlizenz Deutschland – Namensnennung 2.0; several states CC BY 4.0)",
+        "name": "Per-state open data licences (Berlin: Datenlizenz Deutschland - Namensnennung 2.0; several states CC BY 4.0)",
         "url": "https://www.govdata.de/dl-de/by-2-0",
         "attribution_required": true,
         "notes": "LoD2 city models are published per federal state. Always read the licence field on the specific state's download page; Berlin uses dl-de/by-2-0."
       },
       "tags": ["germany", "berlin", "citygml", "lod2", "lod3", "cadastre", "roofs", "buildings", "open_data"],
-      "agent_instructions": "Download the state-level LoD2 CityGML (or the Berlin 3D block model) for the target city. The geometry is cadastre-accurate with real roof shapes and is already in meters, +Y up. Strip the huge generic attributes with cjio (they dominate file size), clip to the AOI, then convert to glb. LoD3 interior detail is only present where a city publishes it; do not assume LoD3 exists for every building. Preserve the building id attribute so gameplay can map back to address data.",
+      "agent_instructions": "Download the state-level LoD2 CityGML (or the Berlin 3D block model) for the target city. Geometry is cadastre-accurate with real roof shapes, already in meters, +Y up. Strip the generic attributes with cjio (they dominate file size), clip to the AOI, then convert to glb. LoD3 interior detail exists only where a city publishes it; do not assume it. Preserve the building id attribute so gameplay can map back to address data.",
       "endpoints": [
-        "https://www.businesslocationcenter.de/berlin3d-downloadportal/",
-        "https://www.citygmlwiki.org/index.php/CityGML",
-        "https://www.citygmlwiki.org/index.php/CityGML_3.0",
-        "https://www.govdata.de/"
+        "https://www.ogc.org/standards/citygml/",
+        "https://geojson.org/"
       ],
-      "example_request": "curl -fsSL -o berlin_lod2.zip 'https://www.businesslocationcenter.de/berlin3d-downloadportal/'",
+      "example_request": "curl -fsSI 'https://www.businesslocationcenter.de/berlin3d-downloadportal/'",
       "free_tier": true,
       "requires_account": false,
-      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
-      "pivot": "bottom_center",
       "lod": { "levels": 2, "max_error_meters": 0.02 },
       "requires_optimization_gate": true,
       "optimization_steps": [
-        { "tool": "cjio", "entry": "cjio", "command": "cjio berlin.gml export --format glb > berlin.glb" },
+        { "tool": "cjio", "entry": "cjio", "command": "cjio berlin.gml subset --bbox 13.38 52.50 13.42 52.53 export --format glb berlin.glb" },
         { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize berlin.glb berlin.opt.glb --texture-compress ktx2" },
         { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i berlin.opt.glb -o berlin.final.glb -cc -si 0.6" }
       ],
       "file_size_hint": "Berlin LoD2 CityGML is ~1.5 GB zipped; per-district slices are 10-80 MB.",
-      "notes": "Germany is the canonical source for accurate LoD2 roof geometry; it is the best free reference when a city's roofs must read correctly from street level and from the air."
+      "notes": "Germany is the canonical source for accurate LoD2 roof geometry: the free reference when roofs must read correctly from street level and from the air."
     },
     {
       "id": "nl-3dbag",
@@ -104,31 +106,27 @@
         "notes": "Attribute '3D BAG, 3D Geoinformation Group, TU Delft'."
       },
       "tags": ["netherlands", "3dbag", "cityjson", "lod12", "lod13", "lod22", "buildings", "open_data"],
-      "agent_instructions": "Download a CityJSON tile or the whole-country extract from the 3D BAG download portal. Tiles are named by the Dutch grid; request only the tiles overlapping the AOI. LoD1.2 is a flat-roof extrusion, LoD1.3 adds roof shape, LoD2.2 adds semantically separated roof/wall surfaces. Use cjio to select one LoD with 'cjio ... lod_filter', clip, and export glb. Do not mix LoDs in one mesh: they duplicate geometry and will double triangle counts.",
+      "agent_instructions": "Download only the CityJSON tiles that overlap the AOI; tiles are named by the Dutch grid. LoD1.2 is a flat-roof extrusion, LoD1.3 adds roof shape, LoD2.2 separates roof/wall surfaces semantically. Select one LoD with cjio lod_filter, clip, then export glb. Never mix LoDs in one mesh: they duplicate geometry and double the triangle count.",
       "endpoints": [
-        "https://3dbag.nl/en/download",
         "https://docs.3dbag.nl/en/",
-        "https://data.3dbag.nl/",
         "https://3dbag.nl/en/viewer"
       ],
-      "example_request": "curl -fsSL 'https://docs.3dbag.nl/en/' | head -40",
+      "example_request": "curl -fsSL 'https://docs.3dbag.nl/en/' | grep -oE 'tile[^\"<]{0,40}' | head",
       "free_tier": true,
       "requires_account": false,
-      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
-      "pivot": "bottom_center",
       "lod": { "levels": 3, "max_error_meters": 0.02 },
       "requires_optimization_gate": true,
       "optimization_steps": [
-        { "tool": "cjio", "entry": "cjio", "command": "cjio tile.city.json lod_filter 1.3 export --format glb > tile.glb" },
+        { "tool": "cjio", "entry": "cjio", "command": "cjio tile.city.json lod_filter 1.3 export --format glb tile.glb" },
         { "tool": "gltf-transform", "entry": "gltf-transform", "command": "gltf-transform optimize tile.glb tile.opt.glb --texture-compress ktx2" },
         { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i tile.opt.glb -o tile.final.glb -cc -si 0.5" }
       ],
       "file_size_hint": "One CityJSON tile is 5-40 MB; the national extract is multiple GB.",
-      "notes": "The most consistent open national building set in Europe; ideal when the target city is Dutch or when a uniform, well-typed CityJSON pipeline must be demonstrated."
+      "notes": "The most consistent open national building set in Europe, and the cleanest CityJSON pipeline to copy."
     },
     {
       "id": "overture-maps",
-      "name": "Overture Maps Foundation — Buildings & Transportation",
+      "name": "Overture Maps Foundation - Buildings & Transportation",
       "category": "gis_city_data",
       "access_method": "direct_api",
       "url": "https://overturemaps.org/download/",
@@ -137,24 +135,21 @@
       "formats": ["geoparquet", "geojson", "gpkg", "json"],
       "license": {
         "spdx": "CDLA-PERMISSIVE-2.0",
-        "name": "Community Data License Agreement – Permissive 2.0",
+        "name": "Community Data License Agreement - Permissive 2.0",
         "url": "https://cdla.dev/permissive-2-0/",
         "attribution_required": false,
-        "notes": "Overture data is permissively licensed; underlying OSM-derived layers also carry ODbL obligations for the OSM subset."
+        "notes": "Overture data is permissively licensed; OSM-derived layers still carry ODbL obligations for the OSM subset."
       },
       "tags": ["global", "overture", "geoparquet", "buildings", "heights", "roads", "splines", "open_data"],
-      "agent_instructions": "Query the GeoParquet release on S3 (s3://overturemaps-us-west-2/release/) or use the official Python CLI. Filter by bounding box with a spatial predicate — never download a whole release. The buildings theme carries a 'height' property where known and a footprint polygon; the transportation theme carries road centreline splines with class, surface and speed data. Extrude footprints to the recorded height, or to a median of 9 m when height is null, and tag those as inferred in the asset sidecar. Road splines must be resampled before they become spline meshes.",
+      "agent_instructions": "Query the GeoParquet release on S3 (s3://overturemaps-us-west-2/release/) or use the official Python CLI. Filter by bounding box with a spatial predicate; never download a whole release. The buildings theme carries a footprint polygon plus a 'height' where known; transportation carries road centreline splines with class, surface and speed. Extrude footprints to the recorded height, or to a 9 m median when height is null, and tag those as inferred in the sidecar. Resample road splines before they become meshes.",
       "endpoints": [
         "https://docs.overturemaps.org/getting-data/",
-        "https://overturemaps.org/download/",
-        "https://docs.overturemaps.org/release/",
+        "https://docs.overturemaps.org/schema/",
         "https://explore.overturemaps.org/"
       ],
       "example_request": "pip install overturemaps && overturemaps download --bbox=13.38,52.50,13.42,52.53 -f geoparquet --type=building -o berlin_buildings.parquet",
       "free_tier": true,
       "requires_account": false,
-      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
-      "pivot": "bottom_center",
       "lod": { "levels": 3, "max_error_meters": 0.05 },
       "requires_optimization_gate": true,
       "optimization_steps": [
@@ -162,14 +157,14 @@
         { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i city.opt.glb -o city.final.glb -cc -si 0.5" }
       ],
       "file_size_hint": "A 5 km x 5 km city core excerpt is 3-20 MB of GeoParquet.",
-      "notes": "Best global fallback when no national 3D dataset exists. Buildings are 2D footprints plus heights, so façades and roof detail must come from textures, not geometry."
+      "notes": "The global fallback when no national 3D dataset exists. Buildings are footprints plus heights, so facades and roof detail must come from materials and textures, not geometry."
     },
     {
       "id": "osm-overpass",
       "name": "OpenStreetMap Overpass API",
       "category": "road_network",
       "access_method": "direct_api",
-      "url": "https://overpass-api.de/api/interpreter",
+      "url": "https://overpass-api.de/",
       "api_docs_url": "https://wiki.openstreetmap.org/wiki/Overpass_API",
       "homepage": "https://www.openstreetmap.org/",
       "formats": ["json", "geojson", "citygml"],
@@ -178,10 +173,10 @@
         "name": "Open Database License 1.0 (ODbL)",
         "url": "https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution_required": true,
-        "notes": "Attribute '© OpenStreetMap contributors'. Derived databases must be share-alike under ODbL; shipping extracted geometry inside a game is generally fine, redistributing an enriched OSM-derived database is not."
+        "notes": "Attribute '(c) OpenStreetMap contributors'. Derived databases must be share-alike under ODbL; shipping extracted geometry inside a game is generally fine, redistributing an enriched OSM-derived database is not."
       },
       "tags": ["global", "osm", "overpass", "roads", "doors", "windows", "street_props", "tagging", "open_data"],
-      "agent_instructions": "Use Overpass QL for live tagging that no static dataset carries: doors, windows, shopfronts, benches, bollards, bins, streetlights, traffic signals, and the routable highway graph. Always bound the query by bbox or area and a timeout; never query a whole country. Keep to at most two concurrent queries and back off on HTTP 429. Request 'out geom' for ways so geometry is included, and 'out center' for POIs. Cache every response for 24 hours. Roads: extract highway=* with lanes, surface, maxspeed, and build the graph from node ids, not from merged geometry.",
+      "agent_instructions": "Use Overpass QL for live tagging no static dataset carries: doors, windows, shopfronts, benches, bollards, bins, streetlights, traffic signals, and the routable highway graph. Always bound the query by bbox or area and a timeout; never query a country. Keep to at most two concurrent queries and back off on HTTP 429. Request 'out geom' for ways and 'out center' for POIs. Cache every response for 24 hours. Build the road graph from node ids, never from merged geometry. A bare GET to the interpreter returns 406 by design: always send a 'data=' query.",
       "endpoints": [
         "https://overpass-api.de/api/interpreter",
         "https://overpass-api.de/api/status",
@@ -191,8 +186,6 @@
       "example_request": "curl -sG https://overpass-api.de/api/interpreter --data-urlencode 'data=[out:json][timeout:60];node[\"amenity\"=\"bench\"](52.5200,13.3900,52.5250,13.4000);out center;'",
       "free_tier": true,
       "requires_account": false,
-      "scale": { "units_per_meter": 1, "up_axis": "Y", "forward_axis": "-Z", "handedness": "right" },
-      "pivot": "bottom_center",
       "lod": { "levels": 2, "max_error_meters": 0.1 },
       "requires_optimization_gate": true,
       "optimization_steps": [
@@ -200,7 +193,7 @@
         { "tool": "gltfpack", "entry": "meshoptimizer-gltfpack", "command": "gltfpack -i props.opt.glb -o props.final.glb -cc" }
       ],
       "file_size_hint": "A 1 km2 street-prop query returns 100 KB to 3 MB of JSON.",
-      "notes": "Overpass is the only live source for real door/window/prop tagging. Use it to place detail onto geometry from 01's building datasets."
+      "notes": "The only live source for real door/window/prop tagging. Use it to place detail onto the geometry from the building datasets in this manifest."
     }
   ]
 }
