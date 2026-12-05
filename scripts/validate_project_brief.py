@@ -38,6 +38,7 @@ def main() -> int:
     engine = brief.get("engine") if isinstance(brief.get("engine"), dict) else {}
     geography = brief.get("geography") if isinstance(brief.get("geography"), dict) else {}
     require_known(("project", "name"), project.get("name"))
+    require_known(("project", "pitch"), project.get("pitch"))
     require_known(("project", "core_verb"), project.get("core_verb"))
     require_known(("engine", "id"), engine.get("id"))
     require_known(("engine", "version"), engine.get("version"))
