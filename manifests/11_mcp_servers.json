@@ -2,7 +2,7 @@
   "manifest_id": "11_mcp_servers",
   "title": "MCP Servers for Game Production",
   "version": "1.2.0",
-  "description": "Model Context Protocol servers that give an agent real tools instead of guesses: drive the engine, drive the DCC, inspect the running build. Every entry is open source and runs locally.",
+  "description": "Open-source Model Context Protocol integrations for AI agents. Entries may run locally or use a hosted endpoint; transport, permissions, authentication and license are documented per server.",
   "defaults": {
     "requires_optimization_gate": false
   },
@@ -370,7 +370,7 @@
       "id": "mcp-3dassets",
       "name": "3DAssets.dev MCP (CC0 GLB asset search)",
       "category": "mcp_server",
-      "access_method": "direct_download",
+      "access_method": "hosted_mcp",
       "url": "https://github.com/3dassets-dev/3dassets",
       "api_docs_url": "https://3dassets.dev/docs/mcp",
       "formats": [
