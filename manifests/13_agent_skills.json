@@ -1,0 +1,315 @@
+{
+  "manifest_id": "13_agent_skills",
+  "title": "Reusable Agent Skills for Game Production",
+  "version": "1.0.0",
+  "description": "Existing, reusable Agent Skills that teach coding agents focused game-production workflows. Prefer installing only the smallest relevant skill set; inspect compatibility, license and referenced tools before activation.",
+  "defaults": {
+    "requires_optimization_gate": false
+  },
+  "entries": [
+    {
+      "id": "awesome-gamedev-agent-skills",
+      "name": "Awesome GameDev Agent Skills (79 skills, 12 engines)",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "api_docs_url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "Apache-2.0 applies to the repository's skill files; verify third-party references and any bundled examples independently."
+      },
+      "tags": [
+        "agent_skill",
+        "godot",
+        "unity",
+        "unreal",
+        "bevy",
+        "threejs",
+        "router",
+        "qa",
+        "art_direction"
+      ],
+      "agent_instructions": "Use the router skill first to identify the active engine and task, then load only the 2-3 relevant specialist skills. Check the skill's stated engine version against the project before applying code. Treat the skill as guidance, not authority: verify generated code in the actual engine and keep AS's optimization, attribution and room-budget gates in force. Install with `npx skills add gamedev-skills/awesome-gamedev-agent-skills`.",
+      "endpoints": [
+        "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills",
+        "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/router/SKILL.md"
+      ],
+      "example_request": "npx skills add gamedev-skills/awesome-gamedev-agent-skills",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Best broad starting point when the agent needs to detect engine and route to a focused skill. Verify its current engine-version pins at install time."
+    },
+    {
+      "id": "setcodes-gamedev-skills",
+      "name": "Setcode Game Design, Godot and Blender Skills",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/setcodes/gamedev-skills",
+      "api_docs_url": "https://github.com/setcodes/gamedev-skills#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/setcodes/gamedev-skills/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT. Blender asset skill requires Blender 5.1+ and the Blender Lab MCP add-on; game-designer and godot-gamedev do not require MCP."
+      },
+      "tags": [
+        "agent_skill",
+        "game_design",
+        "godot",
+        "blender",
+        "asset_pipeline",
+        "codex",
+        "claude"
+      ],
+      "agent_instructions": "Select `game-designer` for GDD/mechanics, `godot-gamedev` for Godot implementation and debugging, or `blender-game-assets` for low-poly/retopology/baking/GLB work. Install only the needed skill folders; for Blender skill, first verify Blender Lab MCP connectivity and save a backup of the .blend file. Follow the repository's Codex installation guidance.",
+      "endpoints": [
+        "https://github.com/setcodes/gamedev-skills/tree/main/skills"
+      ],
+      "example_request": "npx skills add setcodes/gamedev-skills --list",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Small focused set; useful as a compact alternative to a huge all-engine skill pack."
+    },
+    {
+      "id": "el4cteo-blender-skills",
+      "name": "Blender Agent Skills (EL4CTEO)",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/EL4CTEO/blender-skills",
+      "api_docs_url": "https://github.com/EL4CTEO/blender-skills#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/EL4CTEO/blender-skills/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT skill repository. Blender itself remains separately licensed under GPL."
+      },
+      "tags": [
+        "agent_skill",
+        "blender",
+        "modeling",
+        "retopology",
+        "uv",
+        "lod",
+        "asset_qa",
+        "3d"
+      ],
+      "agent_instructions": "For Blender tasks, start with `blender-core/SKILL.md`, then follow its router to a specialized skill. Run the repository's asset-QA skill after geometry work and verify the result visually and with numeric checks. Supports local CLI/headless execution and live MCP workflows; do not assume a Blender MCP server is installed.",
+      "endpoints": [
+        "https://github.com/EL4CTEO/blender-skills/tree/main/skills",
+        "https://github.com/EL4CTEO/blender-skills/blob/main/AGENTS.md"
+      ],
+      "example_request": "npx skills add EL4CTEO/blender-skills",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Strong Blender-specific complement to AS's GLB audit and Blender MCP entries."
+    },
+    {
+      "id": "grndctrl-godot-skills",
+      "name": "Godot Skills (grndctrl)",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/grndctrl/godot-skills",
+      "api_docs_url": "https://github.com/grndctrl/godot-skills#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/grndctrl/godot-skills/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT. Check each skill's engine-version assumptions before use."
+      },
+      "tags": [
+        "agent_skill",
+        "godot",
+        "gdscript",
+        "scene_organization",
+        "qa",
+        "codex",
+        "claude"
+      ],
+      "agent_instructions": "Use the Skills CLI to list available skills, then install only the relevant Godot skill (or the whole set if the task spans several systems). Use `npx skills add grndctrl/godot-skills --list` before installation. Verify scripts and scenes with the project's actual Godot binary; never treat skill instructions as proof that a scene runs.",
+      "endpoints": [
+        "https://github.com/grndctrl/godot-skills"
+      ],
+      "example_request": "npx skills add grndctrl/godot-skills --list",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Godot-focused alternative when a broad multi-engine router is unnecessary."
+    },
+    {
+      "id": "flxnsee-gamedev-toolkit",
+      "name": "GameDev Toolkit (skills plus project checks)",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/flxnsee/gamedev-toolkit",
+      "api_docs_url": "https://github.com/flxnsee/gamedev-toolkit#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/flxnsee/gamedev-toolkit/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT. Includes checks that run against real project files; inspect supported engines and tool prerequisites."
+      },
+      "tags": [
+        "agent_skill",
+        "godot",
+        "blender",
+        "unity",
+        "unreal",
+        "validation",
+        "testing",
+        "optimization"
+      ],
+      "agent_instructions": "Use this toolkit when the task benefits from repeatable project checks as well as guidance. Read its supported-engine matrix and run its validators against a copy or working branch first. Keep AS's own asset, attribution and aggregate-scene checks as separate release gates; do not assume toolkit checks replace them.",
+      "endpoints": [
+        "https://github.com/flxnsee/gamedev-toolkit"
+      ],
+      "example_request": "git clone https://github.com/flxnsee/gamedev-toolkit.git",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Promising validation-oriented alternative; compare its checks with AS before duplicating scripts."
+    },
+    {
+      "id": "3dassets-dev-agent-skill",
+      "name": "3DAssets.dev Agent Skill (CC0 GLB discovery)",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/3dassets-dev/3dassets",
+      "api_docs_url": "https://3dassets.dev/skill.md",
+      "formats": [
+        "json",
+        "glb",
+        "gltf",
+        "zip"
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "Creative Commons Zero 1.0 Universal",
+        "url": "https://github.com/3dassets-dev/3dassets/blob/main/LICENSE",
+        "attribution_required": false,
+        "notes": "The skill repository and hosted asset library state CC0 1.0. Verify individual asset metadata at retrieval time."
+      },
+      "tags": [
+        "agent_skill",
+        "cc0",
+        "3d_assets",
+        "glb",
+        "gltf",
+        "godot",
+        "blender",
+        "threejs",
+        "unity"
+      ],
+      "agent_instructions": "Install with `npx skills add 3dassets-dev/3dassets` or read https://3dassets.dev/skill.md. Use the skill to discover CC0 GLB assets, but still inspect usage metadata and store provenance. When MCP is available, prefer search_assets/get_asset/get_asset_usage; otherwise use the documented REST API. Every imported model must pass AS's optimization and GLB audit gates.",
+      "endpoints": [
+        "https://3dassets.dev/skill.md",
+        "https://3dassets.dev/.well-known/agent-skills/index.json"
+      ],
+      "example_request": "npx skills add 3dassets-dev/3dassets",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Directly complements the 3DAssets.dev MCP and model-source records."
+    },
+    {
+      "id": "arjun-blender-skills",
+      "name": "Blender Skills (94 specialist workflows)",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/arjun988/blender-skills",
+      "api_docs_url": "https://github.com/arjun988/blender-skills#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/arjun988/blender-skills/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT applies to the skill repository. Blender and any referenced assets/plugins retain their own licenses."
+      },
+      "tags": [
+        "agent_skill",
+        "blender",
+        "modeling",
+        "retopology",
+        "uv",
+        "rigging",
+        "lod",
+        "asset_pipeline",
+        "codex"
+      ],
+      "agent_instructions": "Install only if the project needs broad Blender specialist coverage. Clone the repository and copy `.claude/skills/` into the target agent's supported skills directory as described in the README; verify the exact path for Codex/Cursor/Kiro. Use blender-director to route to a narrow workflow such as retopology, UV, materials, LOD or export. This pack includes MCP-oriented workflows; confirm the Blender MCP server is installed and reachable before using live editor actions. Back up the .blend file before destructive operations.",
+      "endpoints": [
+        "https://github.com/arjun988/blender-skills/tree/main/.claude/skills",
+        "https://github.com/arjun988/blender-skills/blob/main/SKILLS_GUIDE.md"
+      ],
+      "example_request": "git clone https://github.com/arjun988/blender-skills.git && cp -r blender-skills/.claude/skills /path/to/project/.claude/skills/",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "94 specialized Blender skills; an alternative to the smaller Blender skill packs already listed. Manual install, so agent should not assume `npx skills add` support."
+    },
+    {
+      "id": "epicgames-unreal-engine-skills",
+      "name": "Epic Games Unreal Engine Skills for Claude Code",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin",
+      "api_docs_url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT plugin/skill code. Unreal Engine and its editor plugins are governed by their separate licenses and terms."
+      },
+      "tags": [
+        "agent_skill",
+        "unreal",
+        "claude_code",
+        "mcp",
+        "blueprints",
+        "niagara",
+        "sequencer",
+        "testing"
+      ],
+      "agent_instructions": "Use only for an Unreal Engine project with Claude Code. Install from the official Claude Code marketplace using `/plugin install unreal-engine-skills-for-claude-code@claude-plugins-official`. The skill drives Unreal Editor through the ModelContextProtocol and AllToolsets plugins, which must be enabled in the editor. Start the editor MCP server, generate client configuration from the editor console, then verify with `/mcp` and a read-only actor-list request before making edits. On Windows, the optional session-start hook needs Git Bash or WSL; MCP tools can still work without that hook.",
+      "endpoints": [
+        "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/tree/main/skills",
+        "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/blob/main/skills/unreal-mcp/references/setup.md"
+      ],
+      "example_request": "/plugin install unreal-engine-skills-for-claude-code@claude-plugins-official",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Official Epic Games plugin and skill; specialized to Claude Code and Unreal Editor, not a general cross-agent skill."
+    }
+  ]
+}

@@ -31,7 +31,9 @@ open-world-manifest/
 │   ├── 08_audio_sfx_music.json      # Freesound (token), OpenGameArt, jsfxr, Audacity, LMMS, Ardour
 │   ├── 09_art_authoring_tools.json  # Blender, Material Maker, ArmorPaint, Krita, Pixelorama, glTF-Validator
 │   ├── 10_procedural_and_level_tools.json # GDAL, PDAL, OSRM, FastNoiseLite, BlenderGIS, Tiled, LDtk
-│   └── 11_mcp_servers.json          # Blender/Godot/Unity/Unreal/Aseprite/Playwright MCP servers
+│   ├── 11_mcp_servers.json          # Blender/Godot/Unity/Unreal/Playwright + asset search/license MCPs
+│   ├── 13_agent_skills.json         # reusable Godot/Blender/multi-engine agent skills
+│   └── 14_free_resource_catalogs.json # asset discovery + geospatial MCP directories
 ├── check.sh                         # one command / interactive menu for every check
 ├── Makefile                         # make check | manifests | links | attributions | room | cluster
 └── scripts/
@@ -55,7 +57,9 @@ open-world-manifest/
 | `08_audio_sfx_music` | SFX, ambience, music | Open + token (Freesound) |
 | `09_art_authoring_tools` | Repairing, baking, painting, atlasing, validating | Open source |
 | `10_procedural_and_level_tools` | Terrain math, geodata, routing, tile levels | Open source |
-| `11_mcp_servers` | Letting an agent drive the engine and DCC | Open source |
+| `11_mcp_servers` | Letting an agent drive the engine, DCC, asset search and license checks | Local open-source + optional hosted |
+| `13_agent_skills` | Reusable task skills for game design, Godot, Blender and CC0 asset discovery | Open source; inspect each skill license |
+| `14_free_resource_catalogs` | Discovering additional free assets and geospatial MCP servers | Mixed; check every linked source |
 
 ---
 
@@ -81,7 +85,7 @@ Expected:
 ```
   01_gis_3d_cities.json            entries= 5  manifest_id=01_gis_3d_cities  version=1.1.0
   ...
-  files checked: 12   unique entry ids: 66
+  files checked: 14   unique entry ids: 82
 
 OK: all manifests are valid, unique, and internally consistent.
 OK: no dead URLs.
@@ -107,7 +111,7 @@ curl -s 'https://ambientcg.com/api/v3/assets?type=material&limit=5&include=downl
 
 ---
 
-## The gate, and the audit that enforces it
+## Agent skills and MCP integrations\n\n`13_agent_skills.json` indexes reusable skills rather than forcing an agent to improvise every workflow.\nStart with the multi-engine router, then load only the focused Godot, Blender or game-design skill needed.\nFor 3D asset discovery, the 3DAssets.dev skill pairs with the CC0 source in manifest 02 and its MCP in manifest 11.\n\nInstall a skill with the documented Skills CLI, for example:\n\n```bash\nnpx skills add gamedev-skills/awesome-gamedev-agent-skills\nnpx skills add setcodes/gamedev-skills\nnpx skills add EL4CTEO/blender-skills\nnpx skills add 3dassets-dev/3dassets\n```\n\n`11_mcp_servers.json` contains editor bridges and the hosted 3DAssets.dev MCP endpoint (`https://3dassets.dev/mcp`).\nConnect only the server needed for the current task. Keep editor bridges bound to localhost where possible,\nreview permissions before enabling filesystem or scene-write tools, and save backups before destructive operations.\n\n`14_free_resource_catalogs.json` adds meta-catalogues for discovering sources that do not yet have a dedicated\nAS entry. A catalogue license applies to the index itself—not to every linked asset.\n\n---\n\n## The gate, and the audit that enforces it
 
 ```
 raw .glb / .fbx / CityGML

@@ -1,8 +1,8 @@
 {
   "manifest_id": "11_mcp_servers",
   "title": "MCP Servers for Game Production",
-  "version": "1.1.0",
-  "description": "Model Context Protocol servers that give an agent real tools instead of guesses: drive the engine, drive the DCC, inspect the running build. Every entry is open source and runs locally.",
+  "version": "1.2.0",
+  "description": "Open-source Model Context Protocol integrations for AI agents. Entries may run locally or use a hosted endpoint; transport, permissions, authentication and license are documented per server.",
   "defaults": {
     "requires_optimization_gate": false
   },
@@ -365,6 +365,123 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "Scripted shells for districts where hundreds of rooms share a handful of plans. Verified 2026-12-05: MIT, pushed 2026-09-10."
+    },
+    {
+      "id": "mcp-3dassets",
+      "name": "3DAssets.dev MCP (CC0 GLB asset search)",
+      "category": "mcp_server",
+      "access_method": "hosted_mcp",
+      "url": "https://github.com/3dassets-dev/3dassets",
+      "api_docs_url": "https://3dassets.dev/docs/mcp",
+      "formats": [
+        "glb",
+        "gltf",
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "Creative Commons Zero 1.0 Universal",
+        "url": "https://github.com/3dassets-dev/3dassets/blob/main/LICENSE",
+        "attribution_required": false,
+        "notes": "Repository and hosted catalogue assets are stated as CC0. Re-check each asset's metadata and current terms at retrieval time; hosted MCP includes optional account/upload tools."
+      },
+      "tags": [
+        "mcp",
+        "3d_assets",
+        "cc0",
+        "glb",
+        "gltf",
+        "asset_search",
+        "godot",
+        "blender",
+        "threejs"
+      ],
+      "agent_instructions": "Connect using the hosted Streamable HTTP MCP endpoint `https://3dassets.dev/mcp` or install the stdio bridge from the repository. For discovery, use search_assets/search_packs, then get_asset and get_asset_usage before downloading or importing. The catalogue states its assets are CC0; still preserve source IDs and retrieval metadata in the AS sidecar. Search and retrieval are the priority; do not create an account or upload assets unless the user explicitly asks. Run AS's GLB optimization and attribution gates before engine import.",
+      "endpoints": [
+        "https://3dassets.dev/mcp",
+        "https://3dassets.dev/docs/mcp",
+        "https://3dassets.dev/.well-known/mcp/server-card.json"
+      ],
+      "example_request": "Add MCP server URL https://3dassets.dev/mcp (Streamable HTTP), or `npx skills add 3dassets-dev/3dassets` for its companion skill.",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "One of the most directly useful additions for AS: CC0 asset discovery plus a companion agent skill and MCP registry card. Hosted account tools are optional."
+    },
+    {
+      "id": "mcp-free-game-dev-assets",
+      "name": "Free Game Dev Assets MCP (catalog search and license checks)",
+      "category": "mcp_server",
+      "access_method": "direct_download",
+      "url": "https://github.com/TMHSDigital/Free-Game-Dev-Assets",
+      "api_docs_url": "https://github.com/TMHSDigital/Free-Game-Dev-Assets#for-agents-and-scripts",
+      "formats": [
+        "json",
+        "csv"
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "Creative Commons Zero 1.0 Universal",
+        "url": "https://github.com/TMHSDigital/Free-Game-Dev-Assets/blob/main/LICENSE",
+        "attribution_required": false,
+        "notes": "CC0 applies to the catalogue repository/data. Linked third-party assets have their own independent licenses."
+      },
+      "tags": [
+        "mcp",
+        "asset_search",
+        "license_check",
+        "free_assets",
+        "game_dev",
+        "catalog"
+      ],
+      "agent_instructions": "Install the local MCP using `npx -y github:TMHSDigital/Free-Game-Dev-Assets mcp` in an MCP client. Use `search_assets` with license filters, `get_asset` for source details, `check_license` for current evidence and `list_stacks` for curated starter stacks. Treat its catalog license evidence as discovery support, not legal permission: re-check the publisher's license for each asset before shipping and record the exact source and credit in the sidecar. Pin a release for reproducibility.",
+      "endpoints": [
+        "https://tmhsdigital.github.io/Free-Game-Dev-Assets/data.json",
+        "https://tmhsdigital.github.io/Free-Game-Dev-Assets/catalog.csv",
+        "https://tmhsdigital.github.io/Free-Game-Dev-Assets/llms.txt"
+      ],
+      "example_request": "npx -y github:TMHSDigital/Free-Game-Dev-Assets mcp",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "A high-value addition: local MCP with asset search, license-check and curated-stack tools; no hosted account required."
+    },
+    {
+      "id": "mcp-unreal-official-epic",
+      "name": "Epic Games Unreal Engine MCP (official Claude Code plugin)",
+      "category": "mcp_server",
+      "access_method": "direct_download",
+      "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin",
+      "api_docs_url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT plugin code. Requires Unreal Editor's ModelContextProtocol and AllToolsets plugins; Unreal Engine licensing remains separate."
+      },
+      "tags": [
+        "mcp",
+        "unreal",
+        "epic_games",
+        "claude_code",
+        "blueprints",
+        "materials",
+        "niagara",
+        "sequencer",
+        "testing"
+      ],
+      "agent_instructions": "Use this official Epic integration when the project already targets Unreal and the agent is Claude Code. Install `/plugin install unreal-engine-skills-for-claude-code@claude-plugins-official`, enable ModelContextProtocol and AllToolsets in the editor, start the editor server using `ModelContextProtocol.StartServer`, and generate client config with `ModelContextProtocol.GenerateClientConfig ClaudeCode`. Verify `/mcp` and run a read-only `List all actors in the current level` request before editing. Default endpoint is localhost port 8000 path /mcp; do not expose it publicly. For other MCP clients, compare the community `mcp-unreal` entry instead.",
+      "endpoints": [
+        "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/blob/main/skills/unreal-mcp/references/setup.md"
+      ],
+      "example_request": "ModelContextProtocol.StartServer  # run in Unreal Editor console",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Official Epic alternative to the community Unreal MCP bridge; Claude Code-specific plugin with broad editor toolsets."
     }
   ]
 }
