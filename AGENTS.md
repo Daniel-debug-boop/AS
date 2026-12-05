@@ -26,6 +26,7 @@ Run them in order, one at a time. Do not blend them: the builder is optimistic, 
 | **Producer** | What is the smallest thing that is still a game? | — |
 | **Router** | Which verified source supplies this? | `asset-router` |
 | **World builder** | Where is everything, at what scale? | `world-builder` |
+| **Interior designer** | Can the player walk in, and does each room hold its budget? | `interior-designer` |
 | **Art director** | Does it look authored, or generated? | `art-director` |
 | **Gameplay integrator** | Does it move and feel right? | `gameplay-integrator` |
 | **Perf surgeon** | Does it hold frame time? | `performance-surgeon` |
@@ -70,6 +71,23 @@ constitution: **[M]** machine, **[S]** scene query, **[R]** render review, **[X]
 - [ ] Interaction, save/load and input mapping work and are listed in `docs/systems.md`.
 - [ ] Fixed timestep 1/60 confirmed in settings. **[S]**
 - [ ] A 60-second play capture or GIF of the core loop exists. **[X]**
+
+### G3b — Interiors (only when the slice includes enterable buildings)
+
+Governed by `open-world-manifest/specs/interior_streaming.md`; scope by `playbooks/dense-interiors.md`.
+
+- [ ] Every room is its own cell with a recorded `room_id` and `bounds_m`. **[S]** room table dump
+- [ ] Shells routed from `12_interiors_furniture.json`; no hand-modelled walls (P15). **[X]** room record `shell_source`
+- [ ] One furniture family per building, recorded per room. **[X]** room record `dressing_source`
+- [ ] Doors: 2.05–2.15 m clear, 90–110° swing, 200–400 ms, collider released past 60% open, `locked` state, state in save. **[S]** door table
+- [ ] Doors are portals: walk through, no teleport, no fade, no scene swap (P16). **[X]** capture per building
+- [ ] Every room passes `audit_glb.py --room` (120 draw calls, 250 k tris, 16 materials). **[M]** JSON per room
+- [ ] ≤ 4 rooms rendering at the worst crossroads. **[X]** profiler capture with the room list
+- [ ] No room load blocks the main thread more than one frame. **[X]** frame-time trace, every door twice
+- [ ] Navmesh path street → every room, with off-mesh links at doors. **[S]** path query per room
+
+**Fails if:** a room is a scaled exterior shell, or "interiors done" is claimed from a screenshot of
+an unopened door.
 
 ### G4 — Dress
 - [ ] Zero untextured primitives across shipped assets. **[M]** `audit_glb.py`
@@ -119,6 +137,7 @@ Non-negotiable uses:
 |---|---|
 | Editing a scene, node tree or UI in-engine | the engine's MCP server |
 | Repairing, re-pivoting, baking, exporting a mesh | Blender MCP |
+| Building or revising a room shell, wall layout, doorway | FreeCAD or OpenSCAD MCP (`mcp-freecad`, `mcp-openscad`) |
 | Any web build | Playwright MCP: screenshot + console read |
 | Sprite or pixel work | Aseprite MCP (only if licensed) or Pixelorama export |
 
@@ -133,6 +152,7 @@ Read the budget from the manifest that matches the work and write it into `docs/
 - world geometry → `01_gis_3d_cities.json` defaults.budget
 - hero assets → `02_3d_models_kits.json` defaults.budget
 - materials → `04_pbr_textures_hdri.json` defaults.budget
+- interiors → `12_interiors_furniture.json` defaults.interior_budget (per room, not per district)
 
 Never raise a budget to make a check pass. Raise it only with a written decision that names the
 target hardware and the reason.

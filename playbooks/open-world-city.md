@@ -62,4 +62,8 @@ while driving at speed through the densest chunk, with the streaming hitch ≤ 1
 ## Cut list (in this order, when time runs out)
 
 1. Second district. 2. Vehicle variety. 3. Dynamic time of day → 3 baked states. 4. NPC traffic →
-parked cars only. 5. Interior access. Never cut: LODs, audio, scale, licences.
+parked cars only. 5. Basement and sub-levels. Never cut: LODs, audio, scale, licences.
+
+**Interior access is no longer a cut item.** When a building must be enterable, switch to
+`dense-interiors.md` and `open-world-manifest/specs/interior_streaming.md`: rooms are routed from
+`12_interiors_furniture.json`, streamed as cells and held to a per-room draw-call budget.

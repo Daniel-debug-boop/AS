@@ -13,15 +13,18 @@ passes or fails.
 ```
 game-studio-foreman/
 ├── AGENTS.md                  # The studio operating system: phases, gates, review protocol
-├── mcp/servers.json           # Verified MCP bindings (engine, DCC, browser, art tools)
+├── external-toolkits.md       # Verified external MCP servers / skill packs worth merging
+├── mcp/servers.json           # Verified MCP bindings (engine, DCC, CAD, browser, art tools)
 ├── skills/                    # Loadable agent skills, one craft each
 │   ├── world-builder/
 │   ├── asset-router/
+│   ├── interior-designer/
 │   ├── art-director/
 │   ├── gameplay-integrator/
 │   └── performance-surgeon/
 └── playbooks/                 # Genre production plans with acceptance tests
     ├── open-world-city.md
+    ├── dense-interiors.md
     ├── multiplayer-shooter.md
     ├── arcade-racing.md
     ├── survival-horror.md
@@ -73,6 +76,7 @@ G0 SCOPE      one sentence, one engine, one vertical slice, three reference imag
 G1 ROUTE      manifest ids chosen; every asset, sound and system has a source
 G2 BLOCKOUT   real data, real scale, untextured but correct — no inventing geometry
 G3 SYSTEMS    physics, movement, interaction, save/load from libraries, not hand-rolled
+G3b INTERIORS rooms as cells, doors as portals, per-room budget — only if buildings are enterable
 G4 DRESS      materials, LODs, decals, signage, props, audio, UI
 G5 OPTIMIZE   gate + budgets + profiler evidence
 G6 SHIP       build, playtest evidence, credits, licences, known-issues list
@@ -89,6 +93,7 @@ G2 with hand-modelled buildings fails as surely as G5 with a 4M-triangle chunk.
 |---|---|
 | `world-builder` | Laying out terrain, districts, streets, streaming chunks |
 | `asset-router` | Choosing and fetching sources for any asset request |
+| `interior-designer` | Enterable buildings: room cells, working doors, portal culling, per-room budget |
 | `art-director` | Materials, palette, lighting, density, decals, UI consistency |
 | `gameplay-integrator` | Physics, vehicles, characters, interaction, save systems |
 | `performance-surgeon` | Draw calls, triangles, VRAM, streaming, stutter |
