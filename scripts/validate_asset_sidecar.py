@@ -60,6 +60,7 @@ def main() -> int:
     manifest_id = sidecar.get("source_manifest_id")
     entry_id = sidecar.get("source_entry_id")
     manifest_found = False
+    expected_license = None
     if isinstance(manifest_id, str) and isinstance(entry_id, str) and args.manifests_dir.is_dir():
         for manifest_path in args.manifests_dir.glob("*.json"):
             try:
@@ -69,14 +70,24 @@ def main() -> int:
             if not isinstance(document, dict):
                 continue
             if document.get("manifest_id") == manifest_id:
-                manifest_found = any(
-                    item.get("id") == entry_id
-                    for item in document.get("entries", [])
-                    if isinstance(item, dict)
+                manifest_entry = next(
+                    (item for item in document.get("entries", [])
+                     if isinstance(item, dict) and item.get("id") == entry_id),
+                    None,
                 )
+                manifest_found = manifest_entry is not None
+                if manifest_entry is not None:
+                    license_data = manifest_entry.get("license")
+                    if isinstance(license_data, dict):
+                        expected_license = license_data.get("spdx")
                 break
     if not manifest_found:
         blockers.append(f"source route {manifest_id}/{entry_id} does not resolve to an entry in {args.manifests_dir}")
+    elif expected_license and expected_license != "MIXED-CHECK-PER-ASSET":
+        if sidecar.get("license_spdx") != expected_license:
+            blockers.append(f"license_spdx must match manifest route license {expected_license}")
+    elif sidecar.get("license_spdx") == "MIXED-CHECK-PER-ASSET":
+        blockers.append("license_spdx must record the exact per-asset license, not the manifest's mixed-license marker")
 
     for blocker in blockers:
         print("SIDECAR BLOCKER " + blocker)
