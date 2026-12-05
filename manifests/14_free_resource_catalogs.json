@@ -1,0 +1,86 @@
+{
+  "manifest_id": "14_free_resource_catalogs",
+  "title": "Free & Open Game-Development Resource Catalogs",
+  "version": "1.0.0",
+  "description": "Meta-catalogs that help agents discover more assets and tools while preserving source-level license checks. These indexes are discovery aids, not blanket permissions for the files they link to.",
+  "defaults": {
+    "requires_optimization_gate": false
+  },
+  "entries": [
+    {
+      "id": "free-game-dev-assets-catalog",
+      "name": "Free Game Dev Assets Catalog (464 sources)",
+      "category": "resource_catalog",
+      "access_method": "catalog_lookup",
+      "url": "https://github.com/TMHSDigital/Free-Game-Dev-Assets",
+      "api_docs_url": "https://github.com/TMHSDigital/Free-Game-Dev-Assets#readme",
+      "formats": [
+        "json",
+        "csv",
+        "zip"
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "name": "Creative Commons Zero 1.0 Universal",
+        "url": "https://github.com/TMHSDigital/Free-Game-Dev-Assets/blob/main/LICENSE",
+        "attribution_required": false,
+        "notes": "CC0 applies to the catalog/database, not to third-party assets linked from it. Each asset retains its own source license and obligations."
+      },
+      "tags": [
+        "catalog",
+        "free_assets",
+        "license_evidence",
+        "3d",
+        "2d",
+        "audio",
+        "environment",
+        "tools"
+      ],
+      "agent_instructions": "Use the catalog to discover candidate sources and compare recorded license evidence. Read the linked source's current license before downloading or shipping any asset; do not inherit the catalog's CC0 license for third-party files. Prefer CC0 entries, record the source URL and retrieval date in sidecars, and run AS attribution checks for anything requiring credit. Pin a catalog release for reproducible builds.",
+      "endpoints": [
+        "https://github.com/TMHSDigital/Free-Game-Dev-Assets/tree/main/catalog",
+        "https://github.com/TMHSDigital/Free-Game-Dev-Assets/blob/main/docs/data.md"
+      ],
+      "example_request": "curl -L https://raw.githubusercontent.com/TMHSDigital/Free-Game-Dev-Assets/main/data.json -o free-game-dev-assets.json",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Useful discovery index with per-source license evidence and downloadable data. Catalog license is not a substitute for asset-level clearance."
+    },
+    {
+      "id": "awesome-game-assets-catalog",
+      "name": "Awesome Game Assets (curated index)",
+      "category": "resource_catalog",
+      "access_method": "catalog_lookup",
+      "url": "https://github.com/A19200332/awesome-game-assets",
+      "api_docs_url": "https://github.com/A19200332/awesome-game-assets#readme",
+      "formats": [
+        "json",
+        "csv",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Mixed third-party source licenses",
+        "url": "https://github.com/A19200332/awesome-game-assets",
+        "attribution_required": true,
+        "notes": "Treat this as a link directory; check the license on each linked asset and the repository's own license before copying catalog data."
+      },
+      "tags": [
+        "catalog",
+        "game_assets",
+        "2d",
+        "3d",
+        "ui",
+        "audio",
+        "textures"
+      ],
+      "agent_instructions": "Use only as a secondary discovery index when the primary AS manifests lack a suitable source. Follow the link to the actual publisher, confirm current license and file format, then add a properly sourced entry to the relevant AS manifest instead of relying on this directory's summary.",
+      "endpoints": [
+        "https://github.com/A19200332/awesome-game-assets"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Broad directory useful for finding candidates; weaker license evidence than the dedicated Free Game Dev Assets catalog."
+    }
+  ]
+}
