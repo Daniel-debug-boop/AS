@@ -15,6 +15,7 @@ Use this skill whenever the user asks to build, extend, optimize, or review a ga
 5. Check whether the selected tools actually exist locally. Do not claim an MCP is connected merely because it appears in a catalogue.
 
 ## Scope before implementation
+- When starting a new open-world project, invoke the `/as-plan-slice` command before implementation.
 - Treat “make a realistic open world” as an underspecified goal, not an implementation ticket. Ask for engine/version, real location/dataset, target hardware/GPU/RAM, renderer/resolution, gameplay loop and first milestone if absent.
 - Start with one 100 × 100 m city block (adjust only with a written reason), 3–8 exterior shells, one enterable building with 2–4 rooms, portal culling, a street-to-room navmesh route and one 3–5 minute loop.
 - Create `docs/project-brief.json` from `templates/project-brief.example.json`; run `python scripts/validate_project_brief.py docs/project-brief.json`. Do not invent the user's hardware or dataset.
