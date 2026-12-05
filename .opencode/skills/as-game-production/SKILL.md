@@ -32,7 +32,7 @@ Use this skill whenever the user asks to build, extend, optimize, or review a ga
 
 ## Data cleanup
 - Follow `specs/gis_asset_ingestion.md`: preserve raw data and provenance; reproject to local metric CRS; record datum, units and origin rebase; validate axes/scale; repair geometry/normals/UVs/materials in Blender; test chunk seams and navigation links.
-- A textured primitive without its referenced UV set is a failed asset. A successful export alone is not a cleanup pass.
+- A textured primitive without its referenced UV set is a failed asset. A successful export alone is not a cleanup pass. Attach a provenance sidecar from `templates/asset-provenance.example.json` and validate it with `python scripts/validate_asset_sidecar.py SIDECAR.json` so the source route resolves to a real AS manifest entry.
 
 ## Verify
 - Run the narrowest relevant check after each change, then the full check suite before calling work complete.
