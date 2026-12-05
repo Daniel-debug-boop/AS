@@ -233,6 +233,83 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "Directly complements the 3DAssets.dev MCP and model-source records."
+    },
+    {
+      "id": "arjun-blender-skills",
+      "name": "Blender Skills (94 specialist workflows)",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/arjun988/blender-skills",
+      "api_docs_url": "https://github.com/arjun988/blender-skills#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/arjun988/blender-skills/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT applies to the skill repository. Blender and any referenced assets/plugins retain their own licenses."
+      },
+      "tags": [
+        "agent_skill",
+        "blender",
+        "modeling",
+        "retopology",
+        "uv",
+        "rigging",
+        "lod",
+        "asset_pipeline",
+        "codex"
+      ],
+      "agent_instructions": "Install only if the project needs broad Blender specialist coverage. Clone the repository and copy `.claude/skills/` into the target agent's supported skills directory as described in the README; verify the exact path for Codex/Cursor/Kiro. Use blender-director to route to a narrow workflow such as retopology, UV, materials, LOD or export. This pack includes MCP-oriented workflows; confirm the Blender MCP server is installed and reachable before using live editor actions. Back up the .blend file before destructive operations.",
+      "endpoints": [
+        "https://github.com/arjun988/blender-skills/tree/main/.claude/skills",
+        "https://github.com/arjun988/blender-skills/blob/main/SKILLS_GUIDE.md"
+      ],
+      "example_request": "git clone https://github.com/arjun988/blender-skills.git && cp -r blender-skills/.claude/skills /path/to/project/.claude/skills/",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "94 specialized Blender skills; an alternative to the smaller Blender skill packs already listed. Manual install, so agent should not assume `npx skills add` support."
+    },
+    {
+      "id": "epicgames-unreal-engine-skills",
+      "name": "Epic Games Unreal Engine Skills for Claude Code",
+      "category": "agent_skill",
+      "access_method": "skill_install",
+      "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin",
+      "api_docs_url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin#readme",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/blob/main/LICENSE",
+        "attribution_required": true,
+        "notes": "MIT plugin/skill code. Unreal Engine and its editor plugins are governed by their separate licenses and terms."
+      },
+      "tags": [
+        "agent_skill",
+        "unreal",
+        "claude_code",
+        "mcp",
+        "blueprints",
+        "niagara",
+        "sequencer",
+        "testing"
+      ],
+      "agent_instructions": "Use only for an Unreal Engine project with Claude Code. Install from the official Claude Code marketplace using `/plugin install unreal-engine-skills-for-claude-code@claude-plugins-official`. The skill drives Unreal Editor through the ModelContextProtocol and AllToolsets plugins, which must be enabled in the editor. Start the editor MCP server, generate client configuration from the editor console, then verify with `/mcp` and a read-only actor-list request before making edits. On Windows, the optional session-start hook needs Git Bash or WSL; MCP tools can still work without that hook.",
+      "endpoints": [
+        "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/tree/main/skills",
+        "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin/blob/main/skills/unreal-mcp/references/setup.md"
+      ],
+      "example_request": "/plugin install unreal-engine-skills-for-claude-code@claude-plugins-official",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Official Epic Games plugin and skill; specialized to Claude Code and Unreal Editor, not a general cross-agent skill."
     }
   ]
 }
