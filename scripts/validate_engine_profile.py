@@ -77,20 +77,27 @@ def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
         add(key, value, cap, passed,
             f"{value} / {cap}{suffix}" if value is not None and valid_cap else "missing or unavailable; cannot pass")
 
-    gpu_required = bool(budget.get("require_gpu_trace", False))
     gpu_ms = percentile_value(metrics, "gpu_frame_time_p95_ms")
+    gpu_cap = budget.get("gpu_frame_time_p95_ms_max")
+    gpu_timing_required = bool(budget.get("require_gpu_timing", True))
+    gpu_cap_valid = isinstance(gpu_cap, (int, float)) and not isinstance(gpu_cap, bool) and gpu_cap > 0
+    gpu_timing_passed = (gpu_ms is not None and gpu_cap_valid and gpu_ms <= gpu_cap) if gpu_timing_required else True
+    add("gpu_frame_time_p95_ms", gpu_ms, gpu_cap,
+        gpu_timing_passed,
+        f"{gpu_ms} ms / {gpu_cap} ms" if gpu_ms is not None and gpu_cap_valid else
+        ("required GPU timing unavailable" if gpu_timing_required else "GPU timing not required; CPU frame time is not a substitute"))
+
     gpu_trace = evidence.get("gpu_trace_path", "")
     trace_path = Path(gpu_trace) if isinstance(gpu_trace, str) and gpu_trace else None
     if trace_path is not None and not trace_path.is_absolute():
         trace_path = report_path.parent / trace_path
     trace_exists = trace_path is not None and trace_path.exists()
-    if gpu_required:
-        gpu_passed = gpu_ms is not None and trace_exists
-        add("gpu_profile", gpu_ms, "p95 GPU ms + trace file", gpu_passed,
-            "GPU timing and trace verified" if gpu_passed else "GPU timing or referenced trace file missing")
-    else:
-        add("gpu_profile", gpu_ms, "optional unless budget requires it", True,
-            "not required by this budget; CPU frame time is not a GPU measurement")
+    trace_required = bool(budget.get("require_gpu_trace", False))
+    add("gpu_trace", str(trace_path) if trace_path else None,
+        "existing trace file" if trace_required else "optional external trace",
+        trace_exists if trace_required else True,
+        "GPU trace file found" if trace_exists else
+        ("required GPU trace file missing" if trace_required else "external trace not required by this budget"))
 
     label = metadata.get("target_hardware_label", "")
     if not label or str(label).startswith("replace-") or str(label).lower() == "unknown":
