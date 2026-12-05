@@ -26,7 +26,7 @@ ensure_python() {
   PY=.venv/bin/python
   if ! "$PY" -c 'import jsonschema' >/dev/null 2>&1; then
     echo "→ installing jsonschema into .venv…"
-    "$PY" -m pip install --quiet jsonschema
+    "$PY" -m pip install --quiet -r requirements-dev.txt
   fi
 }
 
