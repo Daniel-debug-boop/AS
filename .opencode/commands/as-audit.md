@@ -4,7 +4,7 @@ description: Run AS repository validation and report actionable failures
 
 Run the AS validation suite from the repository root:
 
-1. Run `./check.sh all`.
+1. On Windows PowerShell, run `./check.ps1 all`. On macOS/Linux/Git Bash, run `./check.sh all`.
 2. Run `python3 -m unittest discover -s tests -v` if the tests directory exists.
 3. Report each command's real exit code and summarize failures with file paths and line numbers.
 4. Do not modify files unless the user explicitly asks to fix failures.
