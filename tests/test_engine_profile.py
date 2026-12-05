@@ -19,7 +19,7 @@ class EngineProfileTests(unittest.TestCase):
                 "sample_count": 2000, "frame_time_p95_ms": 28.0,
                 "physics_time_p95_ms": 3.0, "video_memory_peak_bytes": 512 * 1024 * 1024,
                 "draw_calls_max": 500, "primitives_max": 800000,
-                "streaming_hitch_max_ms": 50.0, "gpu_frame_time_p95_ms": 12.5
+                "streaming_hitch_max_ms": 50.0, "gpu_frame_time_p95_ms": 12.5, "gpu_sample_count": 2000
             },
             "evidence": {"gpu_trace_path": ""}
         }
@@ -43,7 +43,7 @@ class EngineProfileTests(unittest.TestCase):
         self.assertEqual(normalized["min_samples"], 1800)
         self.assertTrue(normalized["require_gpu_timing"])
 
-    def test_valid_cpu_and_renderer_capture_passes_without_claiming_gpu_measurement(self):
+    def test_valid_runtime_capture_passes_with_measured_gpu_time(self):
         checks = validate(self.profile, self.budget, Path("profile.json"))
         self.assertTrue(all(item["passed"] is True for item in checks))
 
@@ -81,7 +81,7 @@ class EngineProfileTests(unittest.TestCase):
             self.profile["evidence"]["gpu_trace_path"] = "gpu.trace"
             self.budget["require_gpu_trace"] = True
             checks = validate(self.profile, self.budget, root / "profile.json")
-        gpu = next(item for item in checks if item["check"] == "gpu_profile")
+        gpu = next(item for item in checks if item["check"] == "gpu_trace")
         self.assertTrue(gpu["passed"])
 
 
