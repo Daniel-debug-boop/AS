@@ -64,7 +64,7 @@ Use `specs/gis_asset_ingestion.md` and validate each provenance sidecar with `sc
 
 Static GLB and cluster audits are pre-import checks only. They do not measure GPU frame time, decoded texture allocation, shader compilation, physics cost, streaming stalls or actual video memory.
 
-For Godot 4, add `addons/as_profiler/as_profiler.gd` to the project, capture the same worst-case route in a release-like build, and run `scripts/validate_engine_profile.py` against the project's budget. The recorder samples Godot frame/physics monitors and RenderingServer counters; GPU frame time must come from an external GPU profiler trace where the renderer/platform does not expose it. See `specs/engine_profiling.md`.
+For Godot 4.4+, add `addons/as_profiler/as_profiler.gd` to the project, capture the same worst-case route in a release-like build, and run `scripts/validate_engine_profile.py` against the project's budget. The recorder samples Godot frame/physics monitors and RenderingServer counters; GPU frame time must come from an external GPU profiler trace where the renderer/platform does not expose it. See `specs/engine_profiling.md`.
 
 Capture at least:
 - 60 seconds after a 10-second warm-up, on the declared target hardware.
