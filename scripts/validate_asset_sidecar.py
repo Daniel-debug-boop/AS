@@ -36,7 +36,7 @@ def main() -> int:
         if not isinstance(value, str) or not value.strip() or "replace-" in value.lower() or value.strip().lower() == "unknown":
             blockers.append(f"{key} must contain a confirmed value")
     source_url = sidecar.get("source_url", "")
-    if not isinstance(source_url, str) or not source_url.startswith("https://"):
+    if not isinstance(source_url, str) or not source_url.startswith("https://") or "replace-" in source_url.lower():
         blockers.append("source_url must use HTTPS")
     vertical_datum = str(sidecar.get("vertical_datum", "")).lower()
     if not vertical_datum or vertical_datum.strip() == "unknown":
