@@ -22,6 +22,7 @@
       "triangles_per_room_max": 250000,
       "texture_vram_mb_per_room_max": 256,
       "materials_max_per_room": 16,
+      "lights_max_per_room": 4,
       "rooms_visible_max": 4,
       "portals_per_room_max": 2,
       "furniture_items_min": 8,
@@ -29,6 +30,16 @@
       "door_open_ms_max": 400,
       "streaming_hitch_frames_max": 1,
       "room_height_m": [2.7, 5.0]
+    },
+    "scene_budget": {
+      "fps_target": 60,
+      "draw_calls_max": 2480,
+      "triangles_max": 4500000,
+      "texture_vram_mb_max": 1536,
+      "materials_max": 160,
+      "lights_max": 8,
+      "shadow_lights_max": 2,
+      "rooms_visible_max": 4
     }
   },
   "entries": [

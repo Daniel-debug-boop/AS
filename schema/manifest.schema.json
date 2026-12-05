@@ -28,7 +28,8 @@
         "scale": { "$ref": "#/$defs/scale" },
         "pivot": { "$ref": "#/$defs/pivot" },
         "budget": { "$ref": "#/$defs/budget" },
-        "interior_budget": { "$ref": "#/$defs/interiorBudget" }
+        "interior_budget": { "$ref": "#/$defs/interiorBudget" },
+        "scene_budget": { "$ref": "#/$defs/sceneBudget" }
       }
     },
     "entries": {
@@ -125,6 +126,7 @@
         "triangles_per_room_max",
         "texture_vram_mb_per_room_max",
         "materials_max_per_room",
+        "lights_max_per_room",
         "rooms_visible_max",
         "portals_per_room_max",
         "furniture_items_min",
@@ -136,6 +138,7 @@
         "triangles_per_room_max": { "type": "integer", "minimum": 1000 },
         "texture_vram_mb_per_room_max": { "type": "number", "exclusiveMinimum": 0 },
         "materials_max_per_room": { "type": "integer", "minimum": 1 },
+        "lights_max_per_room": { "type": "integer", "minimum": 0 },
         "rooms_visible_max": { "type": "integer", "minimum": 1, "maximum": 16 },
         "portals_per_room_max": { "type": "integer", "minimum": 1, "maximum": 8 },
         "furniture_items_min": { "type": "integer", "minimum": 1 },
@@ -148,6 +151,30 @@
           "maxItems": 2,
           "items": { "type": "number", "exclusiveMinimum": 0 }
         }
+      }
+    },
+    "sceneBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Aggregate budget for one rendered frame: the exterior chunk plus every room visible through open portals. scripts/audit_cluster.py enforces it; per-room passes do not imply this passes.",
+      "required": [
+        "draw_calls_max",
+        "triangles_max",
+        "texture_vram_mb_max",
+        "materials_max",
+        "lights_max",
+        "shadow_lights_max",
+        "rooms_visible_max"
+      ],
+      "properties": {
+        "draw_calls_max": { "type": "integer", "minimum": 1 },
+        "triangles_max": { "type": "integer", "minimum": 1000 },
+        "texture_vram_mb_max": { "type": "number", "exclusiveMinimum": 0 },
+        "materials_max": { "type": "integer", "minimum": 1 },
+        "lights_max": { "type": "integer", "minimum": 0 },
+        "shadow_lights_max": { "type": "integer", "minimum": 0 },
+        "rooms_visible_max": { "type": "integer", "minimum": 0, "maximum": 16 },
+        "fps_target": { "type": "integer", "minimum": 30, "maximum": 240 }
       }
     },
     "format": {

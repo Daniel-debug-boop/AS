@@ -41,6 +41,7 @@ DEFAULT_BUDGET = {
     "lod_min_levels": 3,
     "streaming_chunk_m": 500,
     "texel_density_px_per_m": [256, 512],
+    "lights_max": 8,
 }
 
 # specs/interior_streaming.md: a room is audited against its own caps, not the district's.
@@ -49,12 +50,14 @@ INTERIOR_KEY_MAP = {
     "triangles_per_room_max": "triangles_visible_max",
     "texture_vram_mb_per_room_max": "texture_vram_mb_max",
     "materials_max_per_room": "materials_max_per_asset",
+    "lights_max_per_room": "lights_max",
 }
 DEFAULT_INTERIOR_BUDGET = {
     "draw_calls_per_room_max": 120,
     "triangles_per_room_max": 250_000,
     "texture_vram_mb_per_room_max": 256,
     "materials_max_per_room": 16,
+    "lights_max_per_room": 4,
 }
 
 
@@ -164,7 +167,19 @@ def measure(path: Path) -> dict:
         "untextured_primitives": 0,
         "materials_used": set(),
         "root_scale_max_deviation": 1.0,
+        "lights": 0,
+        "lights_shadow_declared": 0,
     }
+
+    # glTF carries punctual lights but no shadow flag: shadow count is engine-side evidence.
+    punctual = (doc.get("extensions") or {}).get("KHR_lights_punctual") or {}
+    declared_lights = punctual.get("lights") or []
+    stats["lights"] = len(declared_lights)
+    stats["lights_shadow_declared"] = sum(
+        1
+        for light in declared_lights
+        if isinstance(light, dict) and (light.get("extras") or {}).get("cast_shadow")
+    )
 
     lo = [math.inf] * 3
     hi = [-math.inf] * 3
@@ -329,6 +344,12 @@ def evaluate(stats: dict, budget: dict) -> list[dict]:
         stats["untextured_primitives"] == 0,
         f"{stats['untextured_primitives']} primitive(s) without a base colour texture or factor",
     )
+    lights_max = budget.get("lights_max", 8)
+    check(
+        "lights_max",
+        stats["lights"] <= lights_max,
+        f"{stats['lights']} / {lights_max} punctual lights (glTF cannot express shadow casting — confirm in-engine)",
+    )
     return checks
 
 
@@ -370,6 +391,7 @@ def main() -> int:
         print(f"  vertices         {stats['vertices']:>12,}")
         print(f"  draw calls       {stats['draw_calls']:>12,}")
         print(f"  materials used   {stats['materials_used']:>12,}")
+        print(f"  punctual lights  {stats['lights']:>12,}   ({stats['lights_shadow_declared']} declare cast_shadow)")
         print(f"  textures         {stats['textures']:>12,}   ({stats['texture_mb']} MB)")
         print(f"  size (x, y, z)   {stats['size_m'][0]:>12} {stats['size_m'][1]:>8} {stats['size_m'][2]:>8}  m")
         print(f"  bbox min         {stats['bbox_min']}")

@@ -13,7 +13,7 @@ Checks performed
    - `strict_2d_only` carries `restriction: 2D_UI_HUD_ONLY`
    - every 3D manifest entry declares `requires_optimization_gate`
    - every 3D manifest publishes a production `budget` in `defaults`
-   - the interiors manifest publishes a per-room `interior_budget` in `defaults`
+   - the interiors manifest publishes `interior_budget` and `scene_budget` in `defaults`
    - `endpoints[]` does not repeat `url`
 4. Prints a per-file summary and exits 1 on any error.
 
@@ -66,11 +66,21 @@ REQUIRED_INTERIOR_KEYS = (
     "triangles_per_room_max",
     "texture_vram_mb_per_room_max",
     "materials_max_per_room",
+    "lights_max_per_room",
     "rooms_visible_max",
     "portals_per_room_max",
     "furniture_items_min",
     "distinct_furniture_min",
     "streaming_hitch_frames_max",
+)
+REQUIRED_SCENE_KEYS = (
+    "draw_calls_max",
+    "triangles_max",
+    "texture_vram_mb_max",
+    "materials_max",
+    "lights_max",
+    "shadow_lights_max",
+    "rooms_visible_max",
 )
 
 errors: list[str] = []
@@ -123,6 +133,20 @@ def check_interior_budget(name: str, doc: dict) -> None:
     hitch = budget.get("streaming_hitch_frames_max")
     if isinstance(hitch, int) and hitch > 1:
         warnings.append(f"{name}: streaming_hitch_frames_max={hitch} breaks the 1-frame room-load rule")
+
+    scene = (doc.get("defaults") or {}).get("scene_budget")
+    if not isinstance(scene, dict):
+        errors.append(f"{name}: interiors manifest must publish defaults.scene_budget")
+        return
+    for key in REQUIRED_SCENE_KEYS:
+        if key not in scene:
+            errors.append(f"{name}: defaults.scene_budget is missing '{key}'")
+    lights = scene.get("lights_max")
+    shadows = scene.get("shadow_lights_max")
+    if isinstance(lights, int) and isinstance(shadows, int) and shadows > lights:
+        errors.append(f"{name}: scene_budget shadow_lights_max={shadows} exceeds lights_max={lights}")
+    if isinstance(lights, int) and lights > 16:
+        warnings.append(f"{name}: scene_budget lights_max={lights} is above the 16-light forward-render target")
 
 
 def main() -> int:

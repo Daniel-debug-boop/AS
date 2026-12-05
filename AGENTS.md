@@ -162,9 +162,19 @@ Record the gate result as a sidecar next to each asset:
   "texel_density_px_per_m": { "facade_brick": 410, "roof_tile": 380 },
   "gltf_validator": "0 errors, 0 warnings",
   "audit": "pass",
-  "verified": true
+  "verified": true,
+  "attribution": {
+    "title": "Sofa 01",
+    "author": "Kirill Sannikov",
+    "source_url": "https://polyhaven.com/a/sofa_01",
+    "licence": { "spdx": "CC0-1.0", "name": "CC0 1.0", "url": "https://polyhaven.com/license" }
+  }
 }
 ```
+
+The `attribution` block is optional for CC0 and **mandatory** for anything CC BY / ODbL /
+share-alike. `scripts/attributions.py` reads it and fails the build when a required credit is
+missing, so a sidecar without it blocks the gate — which is the point.
 
 ---
 
@@ -288,7 +298,8 @@ Full contract and acceptance tests: `specs/interior_streaming.md`.
 | ≥ 8 furniture items, ≥ 5 distinct asset ids per room | **[S]** room record dump |
 | One furniture family per building, recorded | **[X]** room record `dressing_source` field |
 | Floor ≠ wall material; ≥ 1 wall prop; ceiling textured | **[M] + [S]** `no_untextured_primitives` + material table |
-| ≤ 4 lights per room, one family | **[S]** light count per room |
+| ≤ 4 lights per room, one family | **[M] + [S]** `audit_glb.py --room` → `lights_max` (KHR_lights_punctual count); family reviewed in the room dump |
+| Aggregate frame inside `scene_budget` | **[M]** `audit_cluster.py --street` on the street chunk plus every visible room |
 | Navmesh path street → every room, with door links | **[S]** path query per room |
 | Door open/close sound bound; locked doors rattle | **[S]** action-to-event map |
 | Door states and room position survive save/reload | **[X]** save diff |
@@ -303,6 +314,9 @@ Full contract and acceptance tests: `specs/interior_streaming.md`.
 - **CC BY-NC:** forbidden in any commercial build, including Freesound results. Filter it out at query time.
 - **GPL / share-alike assets:** never mixed into a proprietary build. GPL *tools* are fine; their output is not infected.
 - **Unknown or "free but unclear":** do not ship. Ask.
+- **Credits are generated, not remembered:** `scripts/attributions.py --sidecars assets --out ATTRIBUTIONS.md`
+  emits every row from the sidecars; `--check` exits 1 on a missing author, title or source URL, on an
+  unresolvable `source_entry`, or on any CC BY-NC asset. Run it before every build.
 - Never relicense an asset. Never strip a licence file from a download.
 
 ---
@@ -326,6 +340,8 @@ python3 scripts/check_links.py                                            # ever
 npx gltf-validator build/aoi_l0.glb                                       # legal glTF, 0 errors
 python3 scripts/audit_glb.py build/aoi_l0.glb --budget-from manifests/01_gis_3d_cities.json
 python3 scripts/audit_glb.py build/rooms/lobby_l0.glb --room --budget-from manifests/12_interiors_furniture.json
+python3 scripts/audit_cluster.py build/street_chunk.glb build/rooms/*.glb --street --budget-from manifests/12_interiors_furniture.json
+python3 scripts/attributions.py --sidecars assets --check
 ```
 
 | Command | Proves |
@@ -334,10 +350,24 @@ python3 scripts/audit_glb.py build/rooms/lobby_l0.glb --room --budget-from manif
 | `check_links.py` | No dead endpoint ships in the router |
 | `gltf-validator` | The file is legal glTF, not merely loadable by one engine |
 | `audit_glb.py` | Inside budget: triangles, draw calls, VRAM, materials, pivot, scale, no untextured primitives |
-| `audit_glb.py --room` | The same, against the per-room caps in `12_interiors_furniture.json` (120 draw calls, 250 k tris) |
+| `audit_glb.py --room` | The same, against the per-room caps in `12_interiors_furniture.json` (120 draw calls, 250 k tris, 4 lights) |
+| `audit_cluster.py` | One frame at once: street + visible rooms inside `scene_budget` (2 480 draw calls, 4.5 M tris, 1 536 MB, 8 lights, 4 rooms) |
+| `attributions.py --check` | Every sidecar resolves to a manifest entry, carries a complete credit, and is not CC BY-NC |
 
 Attach the `audit_glb.py --json` output and the validator report to the asset sidecar. A failing
 audit means the asset does not enter the build, whatever else looks good.
+
+### Aggregate frame budget
+
+A per-room pass does not imply a frame pass. Four rooms that each fit 120 draw calls still add to
+the street, and lights are invisible to a geometry audit. Enforce the aggregate before claiming
+the scene is finished:
+
+```bash
+python3 scripts/audit_cluster.py build/street_chunk.glb build/rooms/*.glb \
+  --street --budget-from manifests/12_interiors_furniture.json
+python3 scripts/attributions.py --sidecars assets --check     # credits complete, no CC BY-NC
+```
 
 ### Definition of done
 

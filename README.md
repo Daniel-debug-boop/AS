@@ -32,10 +32,14 @@ open-world-manifest/
 │   ├── 09_art_authoring_tools.json  # Blender, Material Maker, ArmorPaint, Krita, Pixelorama, glTF-Validator
 │   ├── 10_procedural_and_level_tools.json # GDAL, PDAL, OSRM, FastNoiseLite, BlenderGIS, Tiled, LDtk
 │   └── 11_mcp_servers.json          # Blender/Godot/Unity/Unreal/Aseprite/Playwright MCP servers
+├── check.sh                         # one command / interactive menu for every check
+├── Makefile                         # make check | manifests | links | attributions | room | cluster
 └── scripts/
     ├── validate_manifests.py        # schema + cross-manifest invariants + budget presence
     ├── check_links.py               # resolves every URL in the manifests
-    └── audit_glb.py                 # enforces the production budget on a real .glb
+    ├── audit_glb.py                 # asset budget, and --room for a single interior cell
+    ├── audit_cluster.py             # aggregate frame: street + visible rooms, incl. lights
+    └── attributions.py              # ATTRIBUTIONS.md from sidecars; --check fails a missing credit
 ```
 
 | Manifest | Use it when you need | Access |
@@ -58,9 +62,18 @@ open-world-manifest/
 ## Quickstart
 
 ```bash
-pip install jsonschema
+./check.sh            # interactive menu
+./check.sh all        # every check, in order
+make check            # same thing from a Makefile
+```
+
+`check.sh` creates `.venv` and installs `jsonschema` into it on first run; it never touches the
+system Python. Individually:
+
+```bash
 python3 scripts/validate_manifests.py
 python3 scripts/check_links.py
+python3 scripts/attributions.py --sidecars assets --check
 ```
 
 Expected:
@@ -137,7 +150,13 @@ defines the door contract (2.05–2.15 m clear, 90–110° swing, 200–400 ms, 
 | Portals | 2 |
 | Visible rooms at once | 4 |
 | Furniture items / distinct | ≥ 8 / ≥ 5 |
+| Lights | 4 |
 | Room-load hitch | ≤ 1 frame |
+
+**Aggregate frame** (`defaults.scene_budget`, enforced by `audit_cluster.py --street`): the street
+chunk plus every room visible through open doors — 2 480 draw calls, 4.5 M triangles, 1 536 MB
+VRAM, 8 lights (2 casting shadows), 4 rooms. A room that passes its own audit can still blow the
+frame; that is exactly what the cluster check exists for.
 
 Shells come from `ifcopenshell`, `sweethome3d`, `freecad` or `openscad`; furniture from
 `polyhaven-models`, `quaternius-furniture`, `poly-pizza` or `google-scanned-objects`; interior
