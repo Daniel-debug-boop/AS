@@ -11,6 +11,7 @@ class EngineProfileTests(unittest.TestCase):
                 "scenario_id": "slice-worst-case", "build_id": "abc123",
                 "engine": "Godot", "engine_version": {"major": 4, "minor": 4},
                 "os": "Windows", "cpu": "Intel Core i5",
+                "gpu_adapter_label": "Intel Iris Xe", "system_ram_gb": 8,
                 "target_hardware_label": "ThinkPad test device"
             },
             "metrics": {
