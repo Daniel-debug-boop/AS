@@ -83,6 +83,9 @@ Governed by `open-world-manifest/specs/interior_streaming.md`; scope by `playboo
 - [ ] Doors are portals: walk through, no teleport, no fade, no scene swap (P16). **[X]** capture per building
 - [ ] Every room passes `audit_glb.py --room` (120 draw calls, 250 k tris, 16 materials). **[M]** JSON per room
 - [ ] ≤ 4 rooms rendering at the worst crossroads. **[X]** profiler capture with the room list
+- [ ] Aggregate frame (street + visible rooms) inside `scene_budget`. **[M]** `audit_cluster.py --street`
+- [ ] ≤ 4 lights per room and ≤ 8 lights in the frame. **[M]** `audit_glb.py --room` + `audit_cluster.py`
+- [ ] `ATTRIBUTIONS.md` generated from sidecars and complete. **[M]** `attributions.py --check` exits 0
 - [ ] No room load blocks the main thread more than one frame. **[X]** frame-time trace, every door twice
 - [ ] Navmesh path street → every room, with off-mesh links at doors. **[S]** path query per room
 
@@ -153,6 +156,7 @@ Read the budget from the manifest that matches the work and write it into `docs/
 - hero assets → `02_3d_models_kits.json` defaults.budget
 - materials → `04_pbr_textures_hdri.json` defaults.budget
 - interiors → `12_interiors_furniture.json` defaults.interior_budget (per room, not per district)
+- aggregate frame → `12_interiors_furniture.json` defaults.scene_budget (street + visible rooms)
 
 Never raise a budget to make a check pass. Raise it only with a written decision that names the
 target hardware and the reason.
