@@ -35,7 +35,7 @@ def validate(profile: dict, budget: dict, report_path: Path) -> list[dict]:
     def add(name: str, value: Any, cap: Any, passed: bool | None, detail: str) -> None:
         checks.append({"check": name, "value": value, "cap": cap, "passed": passed, "detail": detail})
 
-    required_meta = ("scenario_id", "build_id", "engine", "engine_version", "os", "cpu", "gpu_adapter_label", "target_hardware_label")
+    required_meta = ("scenario_id", "build_id", "engine", "engine_version", "os", "cpu", "gpu_adapter_label", "target_hardware_label", "renderer", "display_resolution", "quality_preset")
     missing_meta = [key for key in required_meta if not metadata.get(key)]
     add("capture_identity", missing_meta or "complete", "all required metadata", not missing_meta,
         "missing: " + ", ".join(missing_meta) if missing_meta else "capture identity present")
