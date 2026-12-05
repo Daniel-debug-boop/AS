@@ -47,6 +47,9 @@ Example project-owned budget:
   "video_memory_peak_mb_max": 1024,
   "draw_calls_max": 1500,
   "primitives_max": 3000000,
+  "pipeline_compilations_draw_max": 0,
+  "pipeline_compilations_mesh_max": 0,
+  "pipeline_compilations_surface_max": 0,
   "streaming_hitch_ms_max": 100,
   "min_samples": 1800,
   "require_gpu_trace": true
