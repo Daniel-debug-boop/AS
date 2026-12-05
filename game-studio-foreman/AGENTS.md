@@ -42,7 +42,7 @@ constitution: **[M]** machine, **[S]** scene query, **[R]** render review, **[X]
 ### G0 — Scope
 - [ ] Scope class declared, exactly one: **single space** · **city district** · **district with enterable buildings** (≤ 24 rooms across ≤ 6 buildings).
   The third class is supported, not a cut: `playbooks/district-with-interiors.md` is its playbook and
-  `specs/interior_streaming.md` §4.1 is its cap. Declaring it is never a reason to delete interiors.
+  `../specs/interior_streaming.md` §4.1 is its cap. Declaring it is never a reason to delete interiors.
 - [ ] One-sentence pitch: genre, camera, core verb, target platform, target session length.
 - [ ] Engine chosen from `07_engines_runtimes.json`, written into the project config.
 - [ ] Vertical slice defined: one playable space, one complete loop, ≤ 20 minutes of content.
