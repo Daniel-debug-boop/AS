@@ -40,7 +40,7 @@ Each gate lists what must exist and how it is checked. Checks are tagged as in t
 constitution: **[M]** machine, **[S]** scene query, **[R]** render review, **[X]** evidence.
 
 ### G0 — Scope
-- [ ] Scope class declared, exactly one: **single space** · **city district** · **district with enterable buildings** (≤ 24 rooms across ≤ 6 buildings).
+- [ ] Scope class declared, exactly one: **single space** · **city block** · **city district** · **district with enterable buildings** (≤ 24 rooms across ≤ 6 buildings).
   The third class is supported, not a cut: `playbooks/district-with-interiors.md` is its playbook and
   `../specs/interior_streaming.md` §4.1 is its cap. Declaring it is never a reason to delete interiors.
 - [ ] One-sentence pitch: genre, camera, core verb, target platform, target session length.
