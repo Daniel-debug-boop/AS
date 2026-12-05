@@ -5,37 +5,63 @@
   "description": "Schema for a categorized manifest of free/CC0 asset, dataset, physics and optimization sources that AI game-building agents are allowed to route to.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["manifest_id", "title", "version", "description", "entries"],
+  "required": [
+    "manifest_id",
+    "title",
+    "version",
+    "description",
+    "entries"
+  ],
   "properties": {
     "manifest_id": {
       "type": "string",
       "pattern": "^[a-z0-9_]+$",
       "description": "Stable identifier of this manifest file, e.g. 01_gis_3d_cities."
     },
-    "title": { "type": "string", "minLength": 3 },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
     "version": {
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "description": "Semantic version of this manifest's contents."
     },
-    "description": { "type": "string", "minLength": 10 },
+    "description": {
+      "type": "string",
+      "minLength": 10
+    },
     "defaults": {
       "type": "object",
       "additionalProperties": false,
       "description": "Values inherited by every entry unless the entry overrides them.",
       "properties": {
-        "requires_optimization_gate": { "type": "boolean" },
-        "scale": { "$ref": "#/$defs/scale" },
-        "pivot": { "$ref": "#/$defs/pivot" },
-        "budget": { "$ref": "#/$defs/budget" },
-        "interior_budget": { "$ref": "#/$defs/interiorBudget" },
-        "scene_budget": { "$ref": "#/$defs/sceneBudget" }
+        "requires_optimization_gate": {
+          "type": "boolean"
+        },
+        "scale": {
+          "$ref": "#/$defs/scale"
+        },
+        "pivot": {
+          "$ref": "#/$defs/pivot"
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        },
+        "interior_budget": {
+          "$ref": "#/$defs/interiorBudget"
+        },
+        "scene_budget": {
+          "$ref": "#/$defs/sceneBudget"
+        }
       }
     },
     "entries": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/entry" }
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
     }
   },
   "$defs": {
@@ -47,12 +73,22 @@
     },
     "pivot": {
       "type": "string",
-      "enum": ["bottom_center", "center", "origin", "top_center"]
+      "enum": [
+        "bottom_center",
+        "center",
+        "origin",
+        "top_center"
+      ]
     },
     "license": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["spdx", "name", "url", "attribution_required"],
+      "required": [
+        "spdx",
+        "name",
+        "url",
+        "attribution_required"
+      ],
       "properties": {
         "spdx": {
           "type": "string",
@@ -79,21 +115,59 @@
           ],
           "description": "SPDX identifier, or a documented sentinel when the source mixes licenses."
         },
-        "name": { "type": "string", "minLength": 2 },
-        "url": { "$ref": "#/$defs/httpsUrl" },
-        "attribution_required": { "type": "boolean" },
-        "notes": { "type": "string" }
+        "name": {
+          "type": "string",
+          "minLength": 2
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "attribution_required": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
       }
     },
     "scale": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["units_per_meter", "up_axis", "forward_axis"],
+      "required": [
+        "units_per_meter",
+        "up_axis",
+        "forward_axis"
+      ],
       "properties": {
-        "units_per_meter": { "type": "number", "exclusiveMinimum": 0 },
-        "up_axis": { "type": "string", "enum": ["Y", "Z"] },
-        "forward_axis": { "type": "string", "enum": ["-Z", "+Z", "-Y", "+Y", "-X", "+X"] },
-        "handedness": { "type": "string", "enum": ["right", "left"] }
+        "units_per_meter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "up_axis": {
+          "type": "string",
+          "enum": [
+            "Y",
+            "Z"
+          ]
+        },
+        "forward_axis": {
+          "type": "string",
+          "enum": [
+            "-Z",
+            "+Z",
+            "-Y",
+            "+Y",
+            "-X",
+            "+X"
+          ]
+        },
+        "handedness": {
+          "type": "string",
+          "enum": [
+            "right",
+            "left"
+          ]
+        }
       }
     },
     "budget": {
@@ -101,18 +175,44 @@
       "additionalProperties": false,
       "description": "Machine-readable production budget. scripts/audit_glb.py enforces it on every optimized artifact.",
       "properties": {
-        "fps_target": { "type": "integer", "minimum": 30, "maximum": 240 },
-        "draw_calls_max": { "type": "integer", "minimum": 1 },
-        "triangles_visible_max": { "type": "integer", "minimum": 1000 },
-        "texture_vram_mb_max": { "type": "number", "exclusiveMinimum": 0 },
-        "materials_max_per_asset": { "type": "integer", "minimum": 1 },
-        "lod_min_levels": { "type": "integer", "minimum": 1, "maximum": 10 },
-        "streaming_chunk_m": { "type": "number", "exclusiveMinimum": 0 },
+        "fps_target": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 240
+        },
+        "draw_calls_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "triangles_visible_max": {
+          "type": "integer",
+          "minimum": 1000
+        },
+        "texture_vram_mb_max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "materials_max_per_asset": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lod_min_levels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "streaming_chunk_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "texel_density_px_per_m": {
           "type": "array",
           "minItems": 2,
           "maxItems": 2,
-          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
           "description": "[minimum, target] texels per linear meter. Consistency matters more than the number."
         }
       }
@@ -134,22 +234,61 @@
         "streaming_hitch_frames_max"
       ],
       "properties": {
-        "draw_calls_per_room_max": { "type": "integer", "minimum": 1 },
-        "triangles_per_room_max": { "type": "integer", "minimum": 1000 },
-        "texture_vram_mb_per_room_max": { "type": "number", "exclusiveMinimum": 0 },
-        "materials_max_per_room": { "type": "integer", "minimum": 1 },
-        "lights_max_per_room": { "type": "integer", "minimum": 0 },
-        "rooms_visible_max": { "type": "integer", "minimum": 1, "maximum": 16 },
-        "portals_per_room_max": { "type": "integer", "minimum": 1, "maximum": 8 },
-        "furniture_items_min": { "type": "integer", "minimum": 1 },
-        "distinct_furniture_min": { "type": "integer", "minimum": 1 },
-        "door_open_ms_max": { "type": "integer", "minimum": 50 },
-        "streaming_hitch_frames_max": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "draw_calls_per_room_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "triangles_per_room_max": {
+          "type": "integer",
+          "minimum": 1000
+        },
+        "texture_vram_mb_per_room_max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "materials_max_per_room": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lights_max_per_room": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rooms_visible_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "portals_per_room_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "furniture_items_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "distinct_furniture_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "door_open_ms_max": {
+          "type": "integer",
+          "minimum": 50
+        },
+        "streaming_hitch_frames_max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
         "room_height_m": {
           "type": "array",
           "minItems": 2,
           "maxItems": 2,
-          "items": { "type": "number", "exclusiveMinimum": 0 }
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
         }
       }
     },
@@ -167,13 +306,35 @@
         "rooms_visible_max"
       ],
       "properties": {
-        "draw_calls_max": { "type": "integer", "minimum": 1 },
-        "triangles_max": { "type": "integer", "minimum": 1000 },
-        "texture_vram_mb_max": { "type": "number", "exclusiveMinimum": 0 },
-        "materials_max": { "type": "integer", "minimum": 1 },
-        "lights_max": { "type": "integer", "minimum": 0 },
-        "shadow_lights_max": { "type": "integer", "minimum": 0 },
-        "rooms_visible_max": { "type": "integer", "minimum": 0, "maximum": 16 }
+        "draw_calls_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "triangles_max": {
+          "type": "integer",
+          "minimum": 1000
+        },
+        "texture_vram_mb_max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "materials_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lights_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shadow_lights_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rooms_visible_max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        }
       }
     },
     "format": {
@@ -226,11 +387,23 @@
     "optimizationStep": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["tool", "entry"],
+      "required": [
+        "tool",
+        "entry"
+      ],
       "properties": {
-        "tool": { "type": "string", "minLength": 2 },
-        "entry": { "type": "string", "description": "id of the tool entry in 06_optimization_pipeline.json." },
-        "command": { "type": "string", "description": "Runnable, documented command form." }
+        "tool": {
+          "type": "string",
+          "minLength": 2
+        },
+        "entry": {
+          "type": "string",
+          "description": "id of the tool entry in 06_optimization_pipeline.json."
+        },
+        "command": {
+          "type": "string",
+          "description": "Runnable, documented command form."
+        }
       }
     },
     "entry": {
@@ -254,7 +427,10 @@
           "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
           "description": "Globally unique kebab-case id. Referenced by other entries and by asset sidecars."
         },
-        "name": { "type": "string", "minLength": 2 },
+        "name": {
+          "type": "string",
+          "minLength": 2
+        },
         "category": {
           "type": "string",
           "enum": [
@@ -278,7 +454,9 @@
             "level_editor",
             "procedural_tool",
             "validator_tool",
-            "mcp_server"
+            "mcp_server",
+            "agent_skill",
+            "resource_catalog"
           ]
         },
         "access_method": {
@@ -289,25 +467,40 @@
             "browser_session_or_user_prompt",
             "direct_download",
             "strict_2d_only",
-            "mandatory_optimization_gate"
+            "mandatory_optimization_gate",
+            "skill_install",
+            "catalog_lookup"
           ],
           "description": "How an agent must obtain this resource. Governs tooling and failure handling."
         },
-        "url": { "$ref": "#/$defs/httpsUrl" },
-        "api_docs_url": { "$ref": "#/$defs/httpsUrl" },
-        "homepage": { "$ref": "#/$defs/httpsUrl" },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "api_docs_url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "homepage": {
+          "$ref": "#/$defs/httpsUrl"
+        },
         "formats": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "$ref": "#/$defs/format" }
+          "items": {
+            "$ref": "#/$defs/format"
+          }
         },
-        "license": { "$ref": "#/$defs/license" },
+        "license": {
+          "$ref": "#/$defs/license"
+        },
         "tags": {
           "type": "array",
           "minItems": 2,
           "uniqueItems": true,
-          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_+-]*$" }
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_+-]*$"
+          }
         },
         "agent_instructions": {
           "type": "string",
@@ -316,7 +509,9 @@
         },
         "restriction": {
           "type": "string",
-          "enum": ["2D_UI_HUD_ONLY"],
+          "enum": [
+            "2D_UI_HUD_ONLY"
+          ],
           "description": "A hard usage boundary. 2D_UI_HUD_ONLY forbids all 3D world use."
         },
         "auth_env_var": {
@@ -331,23 +526,42 @@
         "endpoints": {
           "type": "array",
           "description": "Concrete, working endpoint URLs. Do not repeat `url` here.",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "example_request": {
           "type": "string",
           "description": "A runnable example (curl or CLI) verified against the endpoint shape."
         },
-        "free_tier": { "type": "boolean" },
-        "requires_account": { "type": "boolean" },
-        "scale": { "$ref": "#/$defs/scale" },
-        "pivot": { "$ref": "#/$defs/pivot" },
+        "free_tier": {
+          "type": "boolean"
+        },
+        "requires_account": {
+          "type": "boolean"
+        },
+        "scale": {
+          "$ref": "#/$defs/scale"
+        },
+        "pivot": {
+          "$ref": "#/$defs/pivot"
+        },
         "lod": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["levels"],
+          "required": [
+            "levels"
+          ],
           "properties": {
-            "levels": { "type": "integer", "minimum": 1, "maximum": 10 },
-            "max_error_meters": { "type": "number", "minimum": 0 }
+            "levels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "max_error_meters": {
+              "type": "number",
+              "minimum": 0
+            }
           }
         },
         "requires_optimization_gate": {
@@ -356,10 +570,16 @@
         },
         "optimization_steps": {
           "type": "array",
-          "items": { "$ref": "#/$defs/optimizationStep" }
+          "items": {
+            "$ref": "#/$defs/optimizationStep"
+          }
         },
-        "file_size_hint": { "type": "string" },
-        "notes": { "type": "string" }
+        "file_size_hint": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
       }
     }
   }
