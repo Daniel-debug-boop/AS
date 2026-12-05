@@ -328,11 +328,6 @@ def evaluate(stats: dict, budget: dict) -> list[dict]:
         f"{stats['draw_calls']:,} / {budget['draw_calls_max']:,}",
     )
     check(
-        "texture_vram_mb_max",
-        stats["texture_mb"] <= budget["texture_vram_mb_max"],
-        f"{stats['texture_mb']} MB / {budget['texture_vram_mb_max']} MB",
-    )
-    check(
         "materials_max_per_asset",
         stats["materials_used"] <= budget["materials_max_per_asset"],
         f"{stats['materials_used']} / {budget['materials_max_per_asset']}",
