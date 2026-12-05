@@ -57,7 +57,7 @@ open-world-manifest/
 | `08_audio_sfx_music` | SFX, ambience, music | Open + token (Freesound) |
 | `09_art_authoring_tools` | Repairing, baking, painting, atlasing, validating | Open source |
 | `10_procedural_and_level_tools` | Terrain math, geodata, routing, tile levels | Open source |
-| `11_mcp_servers` | Letting an agent drive the engine, DCC and asset catalogues | Open source |
+| `11_mcp_servers` | Letting an agent drive the engine, DCC and asset catalogues | Local open-source + optional hosted |
 | `13_agent_skills` | Reusable task skills for game design, Godot, Blender and CC0 asset discovery | Open source; inspect each skill license |
 | `14_free_resource_catalogs` | Discovering additional free assets and geospatial MCP servers | Mixed; check every linked source |
 
