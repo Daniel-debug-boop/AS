@@ -28,7 +28,7 @@ cd AS
 opencode
 ```
 
-On Windows PowerShell, run validation with `./check.ps1 all`; on macOS/Linux/Git Bash, use `./check.sh all` or `./check.ps1 all`. Both runners use the pinned `requirements-dev.txt` inside a project-local virtual environment.
+On Windows PowerShell, run `./check.ps1 all`; on macOS/Linux/Git Bash, run `./check.sh all`. Both runners use the pinned `requirements-dev.txt` inside a project-local virtual environment.
 
 Inside OpenCode, run `/as-audit` to execute the repository validation workflow. Check MCP status
 with `opencode mcp list`. Only enable editor MCPs for the engine actually used; see
@@ -58,7 +58,8 @@ AS/
 │   ├── 11_mcp_servers.json          # Blender/Godot/Unity/Unreal/Playwright + asset search/license MCPs
 │   ├── 13_agent_skills.json         # reusable Godot/Blender/multi-engine agent skills
 │   └── 14_free_resource_catalogs.json # asset discovery + geospatial MCP directories
-├── check.sh                         # one command / interactive menu for every check
+├── check.sh                         # POSIX / Git Bash validation runner
+├── check.ps1                        # native Windows PowerShell validation runner
 ├── Makefile                         # make check | manifests | links | attributions | room | cluster
 ├── game-studio-foreman/              # production gates, genre playbooks, loadable agent skills and MCP bindings
 │   ├── AGENTS.md
@@ -101,13 +102,14 @@ Start here: [Game Studio Foreman guide](game-studio-foreman/README.md) · [Studi
 ## Quickstart
 
 ```bash
-./check.sh            # interactive menu
+./check.sh            # interactive menu (POSIX / Git Bash)
 ./check.sh all        # every check, in order
+# Windows PowerShell: .\\check.ps1 all
 make check            # same thing from a Makefile
 ```
 
-`check.sh` creates `.venv` and installs `jsonschema` into it on first run; it never touches the
-system Python. Individually:
+Both runners create a project-local `.venv` and install the pinned dependencies from
+`requirements-dev.txt`; they never install packages into the system Python. Individually:
 
 ```bash
 python3 scripts/validate_manifests.py
