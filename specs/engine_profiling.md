@@ -33,7 +33,7 @@ The recorder writes per-frame samples and percentiles. It does not provide unive
 ## Validate
 
 ```bash
-python scripts/validate_engine_profile.py path/to/as_profile.json --budget path/to/docs/budget.json
+python scripts/validate_engine_profile.py path/to/as_profile.json --budget docs/project-brief.json
 ```
 
 Example project-owned budget:
