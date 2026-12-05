@@ -50,7 +50,7 @@ AS/
 ├── specs/interior_streaming.md      # Doors, room cells, portal culling, per-room budget
 ├── specs/gis_asset_ingestion.md     # CRS, scale, geometry, UV and material repair
 ├── specs/engine_profiling.md        # Runtime profile evidence contract
-├── addons/as_profiler/as_profiler.gd # Godot 4 runtime capture helper
+├── addons/as_profiler/as_profiler.gd # Godot 4.4+ runtime capture helper
 ├── templates/project-brief.example.json
 ├── schemas/project-brief.schema.json
 ├── schemas/asset-provenance.schema.json
