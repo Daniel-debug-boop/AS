@@ -85,7 +85,7 @@ Expected:
 ```
   01_gis_3d_cities.json            entries= 5  manifest_id=01_gis_3d_cities  version=1.1.0
   ...
-  files checked: 14   unique entry ids: 79
+  files checked: 14   unique entry ids: 81
 
 OK: all manifests are valid, unique, and internally consistent.
 OK: no dead URLs.
