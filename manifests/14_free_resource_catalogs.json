@@ -38,13 +38,14 @@
       ],
       "agent_instructions": "Use the catalog to discover candidate sources and compare recorded license evidence. Read the linked source's current license before downloading or shipping any asset; do not inherit the catalog's CC0 license for third-party files. Prefer CC0 entries, record the source URL and retrieval date in sidecars, and run AS attribution checks for anything requiring credit. Pin a catalog release for reproducible builds.",
       "endpoints": [
-        "https://github.com/TMHSDigital/Free-Game-Dev-Assets/tree/main/catalog",
-        "https://github.com/TMHSDigital/Free-Game-Dev-Assets/blob/main/docs/data.md"
+        "https://tmhsdigital.github.io/Free-Game-Dev-Assets/data.json",
+        "https://tmhsdigital.github.io/Free-Game-Dev-Assets/catalog.csv",
+        "https://tmhsdigital.github.io/Free-Game-Dev-Assets/llms.txt"
       ],
-      "example_request": "curl -L https://raw.githubusercontent.com/TMHSDigital/Free-Game-Dev-Assets/main/data.json -o free-game-dev-assets.json",
+      "example_request": "curl -fsSL https://tmhsdigital.github.io/Free-Game-Dev-Assets/data.json -o free-game-dev-assets.json",
       "free_tier": true,
       "requires_account": false,
-      "notes": "Useful discovery index with per-source license evidence and downloadable data. Catalog license is not a substitute for asset-level clearance."
+      "notes": "Useful discovery index with per-source license evidence, data.json, CSV, CLI and an MCP server with search_assets/get_asset/check_license/list_stacks. Catalog license is not a substitute for asset-level clearance."
     },
     {
       "id": "awesome-game-assets-catalog",
