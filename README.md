@@ -48,6 +48,10 @@ with `opencode mcp list`. Only enable editor MCPs for the engine actually used; 
 AS/
 ├── AGENTS.md                        # Binding constitution: prohibitions, gate, AAA quality bar
 ├── specs/interior_streaming.md      # Doors, room cells, portal culling, per-room budget
+├── specs/gis_asset_ingestion.md     # CRS, scale, geometry, UV and material repair
+├── specs/engine_profiling.md        # Runtime profile evidence contract
+├── templates/project-brief.example.json
+├── schemas/project-brief.schema.json
 ├── schema/manifest.schema.json      # JSON Schema (draft 2020-12), incl. production + per-room budgets
 ├── manifests/
 │   ├── 01_gis_3d_cities.json        # PLATEAU, German CityGML, 3D BAG, Overture, OSM Overpass
@@ -98,6 +102,17 @@ AS/
 | `14_free_resource_catalogs` | Discovering additional free assets and geospatial MCP servers | Mixed; check every linked source |
 
 ---
+
+## Start with a real vertical slice
+
+Do not ask an agent to generate a whole AAA city in one prompt. AS now defines a repeatable first milestone: one real 100 × 100 m block, 3–8 exterior shells, one enterable building with 2–4 rooms, portal culling, street-to-room navigation and one 3–5 minute gameplay loop. The project brief forces the engine, dataset/AOI, CRS, target hardware, renderer, frame budget and non-goals to be explicit before code is generated.
+
+- [Open-world vertical-slice playbook](game-studio-foreman/playbooks/open-world-city.md)
+- [Project brief template](templates/project-brief.example.json) and [schema](schemas/project-brief.schema.json)
+- [GIS/3D ingestion and repair contract](specs/gis_asset_ingestion.md)
+- [Runtime profiling contract](specs/engine_profiling.md)
+
+Run `python scripts/validate_project_brief.py docs/project-brief.json` at G0. A sample brief is a template, not confirmation of your location or hardware.
 
 ## Production operating layer
 
@@ -199,8 +214,7 @@ python3 scripts/audit_glb.py build/rooms/lobby_l0.glb --room \
   --budget-from manifests/12_interiors_furniture.json
 ```
 
-`audit_glb.py` has no dependencies: it reads the GLB container directly and measures what the
-engine would pay for, then fails on any budget violation. `--json` emits a report designed to be
+`audit_glb.py` has no dependencies: it reads static GLB container metrics. It does not measure actual GPU VRAM, shader cost, physics cost or runtime frame time. Run the target engine profiler separately; static success is not a runtime pass. `--json` emits a report designed to be
 attached to the asset sidecar.
 
 ---
