@@ -32,7 +32,6 @@
       "room_height_m": [2.7, 5.0]
     },
     "scene_budget": {
-      "fps_target": 60,
       "draw_calls_max": 2480,
       "triangles_max": 4500000,
       "texture_vram_mb_max": 1536,

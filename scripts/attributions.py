@@ -1,21 +1,17 @@
 #!/usr/bin/env python3
 """Generate ATTRIBUTIONS.md from asset sidecars, and fail when a required credit is missing.
 
-Routing at scale means hundreds of CC BY objects: Google Scanned Objects from
-`google-scanned-objects`, Sketchfab CC BY models, Poly Pizza CC BY, Sweet Home 3D catalogue
-models. Hand-writing those rows is how attribution quietly goes missing, and a missing credit is
-a licence violation, not a documentation nit (AGENTS.md §7).
+Routing at scale means hundreds of CC BY objects: Google Scanned Objects, Sketchfab CC BY
+models, Poly Pizza CC BY, Sweet Home 3D catalogue models. Hand-writing those rows is how
+attribution quietly goes missing, and a missing credit is a licence violation (AGENTS.md §7).
 
 A sidecar is the JSON written next to each asset by the optimization gate (§4). This script reads
 every sidecar, resolves `source_entry` against the manifests, and emits one deterministic table.
 
-    # generate from a project's asset folder
-    python3 scripts/attributions.py --sidecars ../assets --out ATTRIBUTIONS.md
+    python3 scripts/attributions.py --sidecars assets --out ATTRIBUTIONS.md   # generate
+    python3 scripts/attributions.py --sidecars assets --check                 # gate
 
-    # gate: exit 1 if a credit is missing, an entry is unknown, or a non-commercial licence appears
-    python3 scripts/attributions.py --sidecars ../assets --check
-
-Sidecar shape (the `attribution` block is optional for CC0 and REQUIRED for CC BY):
+Sidecar shape (the `attribution` block is optional for CC0, required for CC BY):
 
     {
       "asset_id": "berlin-mitte-haus1-reception-sofa_l0",
@@ -29,9 +25,10 @@ Sidecar shape (the `attribution` block is optional for CC0 and REQUIRED for CC B
     }
 
 `attribution.licence` overrides the entry licence, which is how a per-asset licence from a mixed
-source (Sketchfab, Poly Pizza) is recorded without lying about the source.
+source (Sketchfab, Poly Pizza) is recorded without misstating the source. JSON files in the scan
+that are not sidecars (no `asset_id`) are counted and ignored, not silently treated as assets.
 
-Exit status: 0 = clean (or written), 1 = a credit is missing or forbidden, 2 = bad usage.
+Exit status: 0 = clean, 1 = a credit is missing or forbidden, 2 = bad usage.
 """
 
 from __future__ import annotations
@@ -40,12 +37,9 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST_DIR = REPO_ROOT / "manifests"
-
-FORBIDDEN_SPDX = ("NC", "NONCOMMERCIAL")
 PUBLIC_DOMAIN = ("CC0-1.0", "PUBLIC-DOMAIN")
 
 
@@ -88,10 +82,10 @@ def find_sidecars(raw_paths: list[str]) -> tuple[list[Path], list[str]]:
     return found, problems
 
 
-def collect(sidecars: list[Path], entries: dict[str, dict]) -> tuple[list[dict], list[str]]:
+def collect(sidecars: list[Path], entries: dict[str, dict]) -> tuple[list[dict], list[str], int]:
     rows: dict[tuple, dict] = {}
     problems: list[str] = []
-    used = 0
+    ignored = 0
 
     for path in sidecars:
         try:
@@ -100,8 +94,8 @@ def collect(sidecars: list[Path], entries: dict[str, dict]) -> tuple[list[dict],
             problems.append(f"{rel(path)}: invalid JSON: {exc}")
             continue
         if not isinstance(sidecar, dict) or not sidecar.get("asset_id") or not sidecar.get("source_entry"):
-            continue  # not a sidecar (budget file, routes file, …)
-        used += 1
+            ignored += 1
+            continue
 
         entry_id = sidecar["source_entry"]
         entry = entries.get(entry_id)
@@ -109,66 +103,64 @@ def collect(sidecars: list[Path], entries: dict[str, dict]) -> tuple[list[dict],
             problems.append(
                 f"{rel(path)}: source_entry '{entry_id}' does not resolve to any manifest entry"
             )
-            licence = {}
-            source_name = entry_id
-        else:
-            licence = entry.get("license") or {}
-            source_name = entry.get("name", entry_id)
+            entry = {}
+        entry_licence = entry.get("license") or {}
 
         attribution = sidecar.get("attribution") or {}
-        effective = attribution.get("licence") or licence
-        spdx = (effective or {}).get("spdx", "UNKNOWN")
-        required = bool((effective or {}).get("attribution_required", True))
-        title = (attribution.get("title") or sidecar.get("asset_id") or "").strip()
+        licence = attribution.get("licence") or entry_licence
+        spdx = licence.get("spdx", "UNKNOWN")
+        needs_credit = spdx not in PUBLIC_DOMAIN and bool(licence.get("attribution_required", True))
+        title = (attribution.get("title") or sidecar["asset_id"]).strip()
         author = (attribution.get("author") or "").strip()
-        source_url = (attribution.get("source_url") or (entry or {}).get("url") or "").strip()
+        source_url = (attribution.get("source_url") or entry.get("url") or "").strip()
 
-        if any(token in spdx.upper() for token in FORBIDDEN_SPDX):
+        if "NC" in spdx.upper():
             problems.append(
                 f"{rel(path)}: '{spdx}' is non-commercial and forbidden in a commercial build (§7)"
             )
-        if required and spdx not in PUBLIC_DOMAIN:
-            missing = [name for name, value in
-                       (("author", author), ("title", title), ("source_url", source_url)) if not value]
-            if missing:
-                problems.append(
-                    f"{rel(path)}: licence {spdx} requires attribution but {', '.join(missing)} is missing"
-                )
+        missing = [name for name, value in
+                   (("author", author), ("title", title), ("source_url", source_url)) if not value]
+        if needs_credit and missing:
+            problems.append(
+                f"{rel(path)}: licence {spdx} requires attribution but {', '.join(missing)} is missing"
+            )
 
-        key = (entry_id, spdx, title, author, source_url)
-        row = rows.setdefault(key, {
+        row = rows.setdefault((entry_id, spdx, title, author, source_url), {
             "source_entry": entry_id,
-            "source_name": source_name,
+            "source_name": entry.get("name", entry_id),
             "spdx": spdx,
-            "licence_name": (effective or {}).get("name", spdx),
-            "licence_url": (effective or {}).get("url", ""),
-            "attribution_required": required and spdx not in PUBLIC_DOMAIN,
+            "licence_name": licence.get("name", spdx),
+            "licence_url": licence.get("url", ""),
+            "attribution_required": needs_credit,
             "title": title,
             "author": author,
             "source_url": source_url,
             "assets": [],
         })
-        row["assets"].append(str(sidecar["asset_id"]))
+        row["assets"].append(sidecar["asset_id"])
 
-    if used == 0 and sidecars:
+    if not rows and not ignored and sidecars:
         problems.append("no sidecars found: expected JSON with 'asset_id' and 'source_entry'")
-    return sorted(rows.values(), key=lambda r: (r["spdx"], r["source_entry"], r["title"], r["author"])), problems
+    ordered = sorted(rows.values(), key=lambda r: (r["spdx"], r["source_entry"], r["title"], r["author"]))
+    return ordered, problems, ignored
 
 
 def cell(text: str) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ").strip()
 
 
+def link(label: str, url: str) -> str:
+    return f"[{cell(label)}]({url})" if url else cell(label)
+
+
 def render(rows: list[dict]) -> str:
     required = [r for r in rows if r["attribution_required"]]
     free = [r for r in rows if not r["attribution_required"]]
-
     lines = [
         "# Attributions",
         "",
         "Generated by `scripts/attributions.py` from asset sidecars. Do not edit by hand:",
-        "re-run the script after adding or removing assets. Regenerating is also the check —",
-        "a source that cannot be credited makes the script exit non-zero.",
+        "re-run after adding assets. A source that cannot be credited makes the script exit non-zero.",
         "",
         f"Assets recorded: **{sum(len(r['assets']) for r in rows)}** "
         f"across **{len(rows)}** source/licence rows.",
@@ -177,15 +169,12 @@ def render(rows: list[dict]) -> str:
         "",
     ]
     if required:
-        lines += [
-            "| Title | Author | Source | Licence | Assets |",
-            "|---|---|---|---|---|",
-        ]
+        lines += ["| Title | Author | Source | Licence | Assets |", "|---|---|---|---|---|"]
         for row in required:
-            licence = f"[{cell(row['licence_name'])}]({row['licence_url']})" if row["licence_url"] else cell(row["licence_name"])
-            source = f"[{cell(row['source_name'])}]({row['source_url']})" if row["source_url"] else cell(row["source_name"])
             lines.append(
-                f"| {cell(row['title'])} | {cell(row['author'])} | {source} | {licence} | {len(row['assets'])} |"
+                f"| {cell(row['title'])} | {cell(row['author'])} | "
+                f"{link(row['source_name'], row['source_url'])} | "
+                f"{link(row['licence_name'], row['licence_url'])} | {len(row['assets'])} |"
             )
     else:
         lines.append("_None. Every recorded asset is public domain or licence-free._")
@@ -194,18 +183,17 @@ def render(rows: list[dict]) -> str:
     if free:
         lines += ["| Source | Licence | Assets |", "|---|---|---|"]
         for row in free:
-            licence = f"[{cell(row['licence_name'])}]({row['licence_url']})" if row["licence_url"] else cell(row["licence_name"])
-            lines.append(f"| {cell(row['source_name'])} | {licence} | {len(row['assets'])} |")
+            lines.append(
+                f"| {cell(row['source_name'])} | "
+                f"{link(row['licence_name'], row['licence_url'])} | {len(row['assets'])} |"
+            )
     else:
         lines.append("_None recorded._")
 
     lines += [
         "",
-        "## Tools",
-        "",
-        "GPL/LGPL tools (Blender, FreeCAD, IfcOpenShell, OpenSCAD, Sweet Home 3D) are used to",
-        "process assets, not shipped inside them. Their licences do not extend to the output; see",
-        "`AGENTS.md` §7. Engine and middleware credits belong in the product's own credits screen.",
+        "GPL/LGPL tools (Blender, FreeCAD, IfcOpenShell, OpenSCAD, Sweet Home 3D) process assets",
+        "rather than ship inside them, so their licences do not extend to this output (AGENTS.md §7).",
         "",
     ]
     return "\n".join(lines)
@@ -217,7 +205,7 @@ def main() -> int:
                         help="sidecar files or directories to scan (default: assets)")
     parser.add_argument("--manifest-dir", default=str(DEFAULT_MANIFEST_DIR))
     parser.add_argument("--out", default="ATTRIBUTIONS.md", help="Markdown output path")
-    parser.add_argument("--json", action="store_true", help="print the resolved rows as JSON")
+    parser.add_argument("--json", action="store_true", help="print rows and problems as JSON only")
     parser.add_argument("--check", action="store_true",
                         help="do not write; exit 1 when a credit is missing or forbidden")
     args = parser.parse_args()
@@ -230,19 +218,20 @@ def main() -> int:
     entries, problems = load_entries(manifest_dir)
     sidecars, path_problems = find_sidecars(args.sidecars)
     problems.extend(path_problems)
-    rows, row_problems = collect(sidecars, entries)
+    rows, row_problems, ignored = collect(sidecars, entries)
     problems.extend(row_problems)
 
     if args.json:
-        print(json.dumps({"rows": rows, "problems": problems}, indent=2))
+        print(json.dumps({"rows": rows, "problems": problems, "ignored": ignored}, indent=2))
+        return 1 if problems else 0
+
+    if args.check:
+        print(f"  sidecars scanned: {len(sidecars) - ignored}   rows: {len(rows)}"
+              + (f"   ignored: {ignored} non-sidecar JSON" if ignored else ""))
     else:
-        markdown = render(rows)
-        if args.check:
-            print(f"  sidecars scanned: {len(sidecars)}   rows: {len(rows)}")
-        else:
-            out = Path(args.out)
-            out.write_text(markdown, encoding="utf-8")
-            print(f"  wrote {out}  ({len(rows)} rows, {sum(len(r['assets']) for r in rows)} assets)")
+        out = Path(args.out)
+        out.write_text(render(rows), encoding="utf-8")
+        print(f"  wrote {out}  ({len(rows)} rows, {sum(len(r['assets']) for r in rows)} assets)")
 
     if problems:
         print(f"\nFAILED: {len(problems)} attribution problem(s)\n")

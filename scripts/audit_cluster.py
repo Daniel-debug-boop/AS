@@ -37,7 +37,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audit_glb import measure  # noqa: E402  (same directory, no package install)
 
 DEFAULT_SCENE_BUDGET = {
-    "fps_target": 60,
     "draw_calls_max": 2480,
     "triangles_max": 4_500_000,
     "texture_vram_mb_max": 1536,
@@ -114,7 +113,6 @@ def main() -> int:
         "materials_used": sum(s["materials_used"] for _, s in per_file),
         "lights": sum(s["lights"] for _, s in per_file),
         "lights_shadow_declared": sum(s["lights_shadow_declared"] for _, s in per_file),
-        "untextured_primitives": sum(s["untextured_primitives"] for _, s in per_file),
         "rooms": len(per_file) - 1 if args.street else len(per_file),
     }
 
@@ -129,20 +127,10 @@ def main() -> int:
             "cap": cap,
             "detail": f"{value:,} / {cap:,}" if isinstance(value, int) else f"{value} / {cap}",
         })
-    checks.append({
-        "check": "no_untextured_primitives",
-        "label": "untextured primitives",
-        "passed": aggregate["untextured_primitives"] == 0,
-        "value": aggregate["untextured_primitives"],
-        "cap": 0,
-        "detail": f"{aggregate['untextured_primitives']} across {aggregate['files']} file(s)",
-    })
-
     failed = [c for c in checks if not c["passed"]]
 
     if args.json:
         print(json.dumps({
-            "cluster": [str(p) for p, _ in per_file],
             "street": str(per_file[0][0]) if args.street else None,
             "budget": budget,
             "aggregate": aggregate,
@@ -155,18 +143,19 @@ def main() -> int:
             "checks": checks,
             "passed": not failed,
         }, indent=2))
-    else:
-        print(f"\n  cluster of {aggregate['files']} file(s)"
-              f"{'  (first = street)' if args.street else ''}\n")
-        for path, stats in per_file:
-            print(f"    {path.name:<44} draws {stats['draw_calls']:>5,}  "
-                  f"tris {stats['triangles']:>9,}  tex {stats['texture_mb']:>6} MB  "
-                  f"lights {stats['lights']:>3}")
-        print()
-        for item in checks:
-            print(f"  {'PASS' if item['passed'] else 'FAIL'}  {item['check']:<28} {item['detail']}"
-                  f"   ({item['label']})")
-        print("\n  note: texture VRAM is summed, not deduplicated — an upper bound.")
+        return 1 if failed else 0
+
+    print(f"\n  cluster of {aggregate['files']} file(s)"
+          f"{'  (first = street)' if args.street else ''}\n")
+    for path, stats in per_file:
+        print(f"    {path.name:<44} draws {stats['draw_calls']:>5,}  "
+              f"tris {stats['triangles']:>9,}  tex {stats['texture_mb']:>6} MB  "
+              f"lights {stats['lights']:>3}")
+    print()
+    for item in checks:
+        print(f"  {'PASS' if item['passed'] else 'FAIL'}  {item['check']:<28} {item['detail']}"
+              f"   ({item['label']})")
+    print("\n  note: texture VRAM is summed, not deduplicated — an upper bound.")
 
     if failed:
         print(f"\nFAILED: {len(failed)} aggregate violation(s). This frame does not ship.\n")

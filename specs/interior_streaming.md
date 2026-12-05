@@ -3,7 +3,7 @@
 > Normative companion to `AGENTS.md` §6.8 and to `manifests/12_interiors_furniture.json`.
 > Every enterable building obeys this document. A room that does not is not shipped.
 
-An open world dies indoors. Exterior data is solved (01), exteriors stream on a 500 m grid, and
+An open world dies indoors. Exterior data is routed (01), exteriors stream on a 500 m grid, and
 every surface is measured. Interiors break that model because a city block can hold hundreds of
 rooms, each with its own furniture, materials and lights, and no budget written for a street
 survives contact with a cupboard.
@@ -20,7 +20,7 @@ are portals, and both are measured.**
 | **Room** | One enclosed volume with a floor, ceiling and closed walls except at portals. Bounded by a box. Maps 1:1 to one `.glb` and one occlusion cell. |
 | **Cell** | The streaming and culling unit. Always exactly one room. Never split a room across two cells. |
 | **Portal** | A door, archway, window or hole that joins two cells. An open passage is a portal with `kind=arch`; a door is a portal with `kind=door`. |
-| **Cluster** | A room plus the rooms visible through its open portals. The unit the renderer culls. |
+| **Cluster** | Every cell that renders in one frame: the exterior chunk in view, the current room, and the rooms visible through its open portals (at most 4 rooms). The unit both the renderer and `audit_cluster.py` measure. |
 | **Shell** | Walls, floor, ceiling and openings — no furniture, no props. |
 | **Dressing** | Furniture, wall props, rugs, lights, decals placed inside a shell. |
 | **Interior root** | Empty node at the building's ground-floor entrance, world origin for the cell's local space. |
@@ -105,7 +105,7 @@ visible neighbours included in the same frame.
 | Texture VRAM, resident | **256 MB** | Four visible rooms × 256 MB ≈ 1 GB of the 1.5 GB budget |
 | Materials bound | **16** | 1 per furniture family + 4 architecture surfaces + decals |
 | Portals per room | **2** | Beyond 2, culling degrades to "render everything"; split the room |
-| Visible rooms at once | **4** | One room + 3 through open portals |
+| Visible rooms at once | **4** | One room + 3 through open portals — the `rooms_visible_max` of `defaults.scene_budget`, enforced by `audit_cluster.py` |
 | Furniture items | **≥ 8 placed**, **≥ 5 distinct asset ids** | A room with 3 identical chairs reads as a test scene |
 | Streaming hitch | **≤ 1 frame** (> 16.7 ms is a failure) | Rooms are small; a hitch means the load is synchronous |
 
@@ -117,8 +117,23 @@ python3 scripts/audit_glb.py build/rooms/berlin-mitte-haus1-reception_l0.glb \
 ```
 
 The `--room` flag maps `draw_calls_per_room_max`, `triangles_per_room_max`,
-`texture_vram_mb_per_room_max` and `materials_max_per_room` onto the standard audit checks. A room
-over 120 draw calls is rebuilt (atlas the furniture, instance the repeats), not excused.
+`texture_vram_mb_per_room_max`, `materials_max_per_room` and `lights_max_per_room` onto the
+standard audit checks. A room over 120 draw calls is rebuilt (atlas the furniture, instance the
+repeats), not excused.
+
+### 4.1 District cap (how many rooms a slice may hold)
+
+The frame cap (4 visible) is a rendering limit. The authoring cap is separate: **24 enterable
+rooms across at most 6 buildings** per district slice, of which at most 8 may be gameplay-critical
+(a key, a puzzle, a quest turn). The rest are ambient — entered, looked at, left.
+
+24 is where a solo agent stops producing rooms an art director would keep: shell, dress, audit and
+save wiring take roughly half an hour each once the pipeline is warm, so 24 rooms is about two
+working days, and 6 buildings is where one street still reads as one place. Scope above it looks
+like a city and plays like an asset gallery. Count the rows in `docs/rooms.md`; the cap is a scope
+check at G0/G1, not a geometry check.
+
+`playbooks/district-with-interiors.md` is the composite playbook for this scope.
 
 ---
 
@@ -181,7 +196,8 @@ Godot 4 has no portal node (that was Godot 3). Visibility ranges plus baked occl
 | Doors | 5/5 doors open 90–110° in 200–400 ms, clear 2.05–2.15 m, no leaf clip | **[S]** door table + 1 capture |
 | Rooms are rooms | Every enclosed volume is a separate cell; a camera teleport finds no hidden gap | **[S]** cell list vs collider count |
 | Budget | Every room `audit_glb.py --room` exit 0 | **[M]** JSON per room |
-| Cluster | Never more than 4 rooms rendering; measure at a 3-door crossroads room | **[X]** profiler capture with the room list |
+| Cluster | Never more than 4 rooms rendering; measure at a 3-door crossroads room | **[M]** `audit_cluster.py --street` exits 0; **[X]** profiler capture with the room list |
+| District cap | `docs/rooms.md` has ≤ 24 room rows across ≤ 6 buildings | **[S]** count the registry rows |
 | Hitch | Walk every door of one building twice; no frame > 16.7 ms | **[X]** frame-time trace |
 | Navmesh | Every room reachable from the street through the navmesh, including through doors | **[S]** path query street → each room |
 | Save | Quit and reload: door states, player room and interior position restored | **[X]** save diff |
