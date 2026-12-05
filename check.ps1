@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("all", "manifests", "tests", "links", "attributions", "room", "cluster")]
+    [ValidateSet("all", "manifests", "tests", "brief", "links", "attributions", "room", "cluster")]
     [string]$Command = "all",
 
     [Parameter(ValueFromRemainingArguments = $true)]
@@ -30,6 +30,12 @@ function Ensure-Python {
     }
 }
 
+function Invoke-BriefCheck {
+    $Brief = if ($env:PROJECT_BRIEF) { $env:PROJECT_BRIEF } else { "docs/project-brief.json" }
+    if (-not (Test-Path $Brief)) { throw "Missing $Brief. Copy templates/project-brief.example.json and fill confirmed values first." }
+    Invoke-PythonCheck @("scripts/validate_project_brief.py", $Brief)
+}
+
 function Invoke-PythonCheck {
     param([string[]]$PythonArguments)
     & $Python @PythonArguments
@@ -44,6 +50,7 @@ switch ($Command) {
         Invoke-PythonCheck @("scripts/validate_manifests.py")
         Write-Host "== Unit tests =="
         Invoke-PythonCheck @("-m", "unittest", "discover", "-s", "tests", "-v")
+        if (Test-Path "docs/project-brief.json") { Write-Host "== G0 project brief =="; Invoke-BriefCheck } else { Write-Host "G0 brief skipped: docs/project-brief.json not created yet." }
         Write-Host "== Link checks =="
         Invoke-PythonCheck (@("scripts/check_links.py") + $RemainingArgs)
         Write-Host "== Attributions =="
@@ -55,6 +62,7 @@ switch ($Command) {
     }
     "manifests" { Invoke-PythonCheck @("scripts/validate_manifests.py") }
     "tests" { Invoke-PythonCheck @("-m", "unittest", "discover", "-s", "tests", "-v") }
+    "brief" { Invoke-BriefCheck }
     "links" { Invoke-PythonCheck (@("scripts/check_links.py") + $RemainingArgs) }
     "attributions" {
         if (Test-Path "assets") {
