@@ -1,6 +1,6 @@
 # AS — Open-World Game Development Toolkit
 
-A **Universal Open-Source & Free Asset / Physics / Dataset Router** for AI game-building agents.
+A **Universal Free Asset / Physics / Dataset Router** for AI game-building agents.
 
 Agents waste enormous effort inventing physics solvers, extruding grey boxes into "cities", and
 guessing at asset URLs. This repository replaces that guesswork with a small, machine-readable
@@ -9,6 +9,36 @@ scripts that enforce both.
 
 It ships **pointers, not binaries**. The rules that bind an agent live in [`AGENTS.md`](AGENTS.md) —
 read that first.
+
+## Repository license
+
+No repository-level `LICENSE` file has been selected yet. Until the owner chooses and adds one,
+the AS source code should be treated as all-rights-reserved; this is separate from the individual
+licenses recorded for assets, tools, datasets, and linked resources in the manifests.
+
+## OpenCode integration
+
+AS includes a native OpenCode skill, an `/as-audit` command, and a project MCP configuration.
+Open this repository as your OpenCode workspace; the skill and command are discovered from
+`.opencode/`. The included config enables the optional 3DAssets.dev remote MCP. Disable it in
+`opencode.json` if you do not need asset search.
+
+For an existing game project, copy `.opencode/skills/as-game-production/` and
+`.opencode/commands/as-audit.md` into that project's `.opencode/` directory, then add the
+AS repository's root `AGENTS.md` to your project instructions. Merge the `mcp` object from
+`opencode.json` into your existing OpenCode config rather than replacing your config.
+
+```bash
+git clone https://github.com/Daniel-debug-boop/AS.git
+cd AS
+opencode
+```
+
+On Windows PowerShell, run `.\check.ps1 all`; on macOS/Linux/Git Bash, run `./check.sh all`. Both runners use the pinned `requirements-dev.txt` inside a project-local virtual environment.
+
+Inside OpenCode, run `/as-audit` to execute the repository validation workflow. Check MCP status
+with `opencode mcp list`. Only enable editor MCPs for the engine actually used; see
+`game-studio-foreman/mcp/servers.json` for the catalogue and loopback/security notes.
 
 ---
 
@@ -34,7 +64,8 @@ AS/
 │   ├── 11_mcp_servers.json          # Blender/Godot/Unity/Unreal/Playwright + asset search/license MCPs
 │   ├── 13_agent_skills.json         # reusable Godot/Blender/multi-engine agent skills
 │   └── 14_free_resource_catalogs.json # asset discovery + geospatial MCP directories
-├── check.sh                         # one command / interactive menu for every check
+├── check.sh                         # POSIX / Git Bash validation runner
+├── check.ps1                        # native Windows PowerShell validation runner
 ├── Makefile                         # make check | manifests | links | attributions | room | cluster
 ├── game-studio-foreman/              # production gates, genre playbooks, loadable agent skills and MCP bindings
 │   ├── AGENTS.md
@@ -68,16 +99,23 @@ AS/
 
 ---
 
-## Production operating layer\n\nThe `game-studio-foreman/` directory contains the production process that complements the source manifests: G0–G6 gates, critic review protocol, reusable skills for world building, asset routing, interiors, art, gameplay and performance, plus genre playbooks and editor MCP bindings.\n\nStart here: [Game Studio Foreman guide](game-studio-foreman/README.md) · [Studio rules](game-studio-foreman/AGENTS.md) · [MCP bindings](game-studio-foreman/mcp/servers.json) · [Playbooks](game-studio-foreman/playbooks/) · [Skills](game-studio-foreman/skills/).\n\n## Quickstart
+## Production operating layer
+
+The `game-studio-foreman/` directory contains the production process that complements the source manifests: G0–G6 gates, critic review protocol, reusable skills for world building, asset routing, interiors, art, gameplay and performance, plus genre playbooks and editor MCP bindings.
+
+Start here: [Game Studio Foreman guide](game-studio-foreman/README.md) · [Studio rules](game-studio-foreman/AGENTS.md) · [MCP bindings](game-studio-foreman/mcp/servers.json) · [Playbooks](game-studio-foreman/playbooks/) · [Skills](game-studio-foreman/skills/).
+
+## Quickstart
 
 ```bash
-./check.sh            # interactive menu
+./check.sh            # interactive menu (POSIX / Git Bash)
 ./check.sh all        # every check, in order
+# Windows PowerShell: .\\check.ps1 all
 make check            # same thing from a Makefile
 ```
 
-`check.sh` creates `.venv` and installs `jsonschema` into it on first run; it never touches the
-system Python. Individually:
+Both runners create a project-local `.venv` and install the pinned dependencies from
+`requirements-dev.txt`; they never install packages into the system Python. Individually:
 
 ```bash
 python3 scripts/validate_manifests.py
@@ -116,7 +154,31 @@ curl -s 'https://ambientcg.com/api/v3/assets?type=material&limit=5&include=downl
 
 ---
 
-## Agent skills and MCP integrations\n\n`13_agent_skills.json` indexes reusable skills rather than forcing an agent to improvise every workflow.\nStart with the multi-engine router, then load only the focused Godot, Blender or game-design skill needed.\nFor 3D asset discovery, the 3DAssets.dev skill pairs with the CC0 source in manifest 02 and its MCP in manifest 11.\n\nInstall a skill with the documented Skills CLI, for example:\n\n```bash\nnpx skills add gamedev-skills/awesome-gamedev-agent-skills\nnpx skills add setcodes/gamedev-skills\nnpx skills add EL4CTEO/blender-skills\nnpx skills add 3dassets-dev/3dassets\n```\n\n`11_mcp_servers.json` contains editor bridges and the hosted 3DAssets.dev MCP endpoint (`https://3dassets.dev/mcp`).\nConnect only the server needed for the current task. Keep editor bridges bound to localhost where possible,\nreview permissions before enabling filesystem or scene-write tools, and save backups before destructive operations.\n\n`14_free_resource_catalogs.json` adds meta-catalogues for discovering sources that do not yet have a dedicated\nAS entry. A catalogue license applies to the index itself—not to every linked asset.\n\n---\n\n## The gate, and the audit that enforces it
+## Agent skills and MCP integrations
+
+`13_agent_skills.json` indexes reusable skills rather than forcing an agent to improvise every workflow.
+Start with the multi-engine router, then load only the focused Godot, Blender or game-design skill needed.
+For 3D asset discovery, the 3DAssets.dev skill pairs with the CC0 source in manifest 02 and its MCP in manifest 11.
+
+Install a skill with the documented Skills CLI, for example:
+
+```bash
+npx skills add gamedev-skills/awesome-gamedev-agent-skills
+npx skills add setcodes/gamedev-skills
+npx skills add EL4CTEO/blender-skills
+npx skills add 3dassets-dev/3dassets
+```
+
+`11_mcp_servers.json` contains editor bridges and the hosted 3DAssets.dev MCP endpoint (`https://3dassets.dev/mcp`).
+Connect only the server needed for the current task. Keep editor bridges bound to localhost where possible,
+review permissions before enabling filesystem or scene-write tools, and save backups before destructive operations.
+
+`14_free_resource_catalogs.json` adds meta-catalogues for discovering sources that do not yet have a dedicated
+AS entry. A catalogue license applies to the index itself—not to every linked asset.
+
+---
+
+## The gate, and the audit that enforces it
 
 ```
 raw .glb / .fbx / CityGML
@@ -124,7 +186,7 @@ raw .glb / .fbx / CityGML
         ├── cjio            slice to the AOI, one LoD, strip attributes
         ├── gltf-transform  dedupe + prune + weld, KTX2/WebP textures
         ├── gltfpack        LOD chain, vertex cache, quantization, meshopt
-        └── audit_glb.py    triangles, draw calls, VRAM, pivot, scale — exit 0 or it does not ship
+        └── audit_glb.py    triangles, draw calls, embedded texture payload, pivot, scale — exit 0 or it does not ship
         │
    optimized .glb ──► engine
 ```
@@ -154,7 +216,7 @@ defines the door contract (2.05–2.15 m clear, 90–110° swing, 200–400 ms, 
 |---|---|
 | Draw calls | 120 |
 | Triangles | 250 000 |
-| Texture VRAM | 256 MB |
+| Texture target | 256 MB (actual VRAM requires engine profiling) |
 | Materials | 16 |
 | Portals | 2 |
 | Visible rooms at once | 4 |
@@ -164,7 +226,7 @@ defines the door contract (2.05–2.15 m clear, 90–110° swing, 200–400 ms, 
 
 **Aggregate frame** (`defaults.scene_budget`, enforced by `audit_cluster.py --street`): the street
 chunk plus every room visible through open doors — 2 480 draw calls, 4.5 M triangles, 1 536 MB
-VRAM, 8 lights (2 casting shadows), 4 rooms. A room that passes its own audit can still blow the
+texture target, 8 lights (2 casting shadows), 4 rooms. A room that passes its own audit can still blow the
 frame; that is exactly what the cluster check exists for.
 
 Shells come from `ifcopenshell`, `sweethome3d`, `freecad` or `openscad`; furniture from
@@ -214,3 +276,5 @@ the validator enforces that. 3D manifests also publish `defaults.budget`, which
 Every entry declares an SPDX licence plus `attribution_required`. Most sources are CC0; PLATEAU,
 3D BAG, OSM and much of the German data are attribution-required or share-alike. Emit
 `ATTRIBUTIONS.md` for anything CC-BY or ODbL.
+
+> **Memory measurement boundary:** the GLB auditors count embedded image payload bytes only. They do not calculate decoded texture allocation, mipmaps, external image files, GPU residency, or actual VRAM. Texture memory budgets are planning targets; verify real memory in the target engine/profiler before shipping.

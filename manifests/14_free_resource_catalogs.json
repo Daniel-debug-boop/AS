@@ -76,9 +76,6 @@
         "textures"
       ],
       "agent_instructions": "Use only as a secondary discovery index when the primary AS manifests lack a suitable source. Follow the link to the actual publisher, confirm current license and file format, then add a properly sourced entry to the relevant AS manifest instead of relying on this directory's summary.",
-      "endpoints": [
-        "https://github.com/A19200332/awesome-game-assets"
-      ],
       "free_tier": true,
       "requires_account": false,
       "notes": "Broad directory useful for finding candidates; weaker license evidence than the dedicated Free Game Dev Assets catalog."
@@ -113,9 +110,6 @@
         "open_data"
       ],
       "agent_instructions": "Use this directory when a task needs a geospatial MCP beyond the tools already in AS. Choose a specific server based on required capability (STAC discovery, raster/vector processing, geocoding, routing, OSM, satellite imagery). Inspect the selected server's repository, license, supported MCP transport, data-provider terms and authentication needs before installation. Prefer local/offline tools such as GDAL/PDAL when an MCP adds no meaningful capability. Never install every server in the directory.",
-      "endpoints": [
-        "https://github.com/sparkgeo/geo-mcp-servers"
-      ],
       "free_tier": true,
       "requires_account": false,
       "notes": "Discovery index, not itself a geospatial data provider or a single MCP server."
@@ -148,9 +142,6 @@
         "multi_engine"
       ],
       "agent_instructions": "Use as a secondary discovery index when manifests 11 and 13 do not contain a suitable integration. Filter for the active engine, agent client and task type; prefer entries explicitly marked free/open-source. Follow through to the publisher repository, verify the actual license, pricing, compatibility, last update and install instructions, then create a dedicated AS record only after inspection. Never install a whole collection just because it appears in the directory.",
-      "endpoints": [
-        "https://gameskill.dev/skills"
-      ],
       "free_tier": true,
       "requires_account": false,
       "notes": "Directory is useful for finding new skill and MCP candidates; it includes paid and free options, so apply AS's license and cost filters."

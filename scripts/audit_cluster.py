@@ -15,8 +15,8 @@ geometry check. This script sums the cells that render in one frame and fails on
 `rooms_visible_max`. Without it every path is a room.
 
 Caveats stated honestly, because they are where this check stops:
-  * Texture VRAM is summed, not deduplicated. It is an upper bound: two rooms sharing an atlas
-    are counted twice. Passing is therefore meaningful; failing may be pessimistic.
+  * Embedded image payload bytes are summed, not deduplicated. This is neither an upper nor
+    lower bound for GPU memory. The static audit reports payload bytes but does not enforce VRAM.
   * glTF cannot express shadow casting. `shadow_lights_max` is checked against lights whose
     extras declare cast_shadow; anything else needs an engine-side capture (see
     specs/interior_streaming.md §7).
@@ -50,7 +50,6 @@ DEFAULT_SCENE_BUDGET = {
 AGGREGATE_CHECKS = (
     ("draw_calls_max", "draw_calls", "draw calls"),
     ("triangles_max", "triangles", "triangles"),
-    ("texture_vram_mb_max", "texture_mb", "texture VRAM (MB, upper bound)"),
     ("materials_max", "materials_used", "materials bound"),
     ("lights_max", "lights", "punctual lights"),
     ("shadow_lights_max", "lights_shadow_declared", "lights declaring cast_shadow"),
@@ -109,7 +108,8 @@ def main() -> int:
         "files": len(per_file),
         "draw_calls": sum(s["draw_calls"] for _, s in per_file),
         "triangles": sum(s["triangles"] for _, s in per_file),
-        "texture_mb": round(sum(s["texture_mb"] for _, s in per_file), 2),
+        "texture_mb": round(sum(s["texture_mb"] for _, s in per_file), 6),
+        "texture_memory_note": "Embedded image payload only; not decoded or GPU memory.",
         "materials_used": sum(s["materials_used"] for _, s in per_file),
         "lights": sum(s["lights"] for _, s in per_file),
         "lights_shadow_declared": sum(s["lights_shadow_declared"] for _, s in per_file),
@@ -142,6 +142,7 @@ def main() -> int:
             ],
             "checks": checks,
             "passed": not failed,
+            "requires_engine_validation": ["texture_vram_mb_max", "p95_frame_time"],
         }, indent=2))
         return 1 if failed else 0
 
@@ -155,7 +156,7 @@ def main() -> int:
     for item in checks:
         print(f"  {'PASS' if item['passed'] else 'FAIL'}  {item['check']:<28} {item['detail']}"
               f"   ({item['label']})")
-    print("\n  note: texture VRAM is summed, not deduplicated — an upper bound.")
+    print("\n  note: texture MB is embedded payload only, not GPU VRAM. Profile memory in the target engine.")
 
     if failed:
         print(f"\nFAILED: {len(failed)} aggregate violation(s). This frame does not ship.\n")

@@ -1,0 +1,2 @@
+# Development and validation dependencies. Keep this file deterministic.
+jsonschema==4.26.0

@@ -22,7 +22,9 @@ artifact is measured before it enters the engine.
 
 ---
 
-The production workflow lives in [`game-studio-foreman/AGENTS.md`](game-studio-foreman/AGENTS.md). For every project, combine these source, license and optimization rules with its G0–G6 gates, task-specific skill and genre playbook. The root constitution remains authoritative for source and asset validation.\n\n## 1. Route before you build
+The production workflow lives in [`game-studio-foreman/AGENTS.md`](game-studio-foreman/AGENTS.md). For every project, combine these source, license and optimization rules with its G0–G6 gates, task-specific skill and genre playbook. The root constitution remains authoritative for source and asset validation.
+
+## 1. Route before you build
 
 Read the manifests in this order and take the first source that satisfies the request.
 
@@ -223,7 +225,7 @@ restated; if you need one, write the count or the render that decides it first.
 |---|---|
 | 0 untextured primitives | **[M]** `audit_glb.py` → `no_untextured_primitives` |
 | ≤ 4 materials per prop, ≤ 8 per chunk | **[M]** `audit_glb.py` → `materials_max_per_asset` |
-| Texture VRAM inside budget | **[M]** `audit_glb.py` → `texture_vram_mb_max` |
+| Actual GPU texture memory inside budget | **[X]** target-engine profiler capture; static GLB audit only reports embedded payload bytes |
 | KTX2 or WebP only, no PNG/JPG in a production glb | **[X]** sidecar `texture_format` + `gltf-transform inspect` output |
 | Texel density 256–512 px/m background, 512–1024 px/m hero | **[X] + [R]** one `px/m` value per material in the sidecar; the reviewer recomputes 5 of them from texture size ÷ UV world size and any deviation over 5% fails |
 | No texture larger than 4096 on a web target | **[X]** `gltf-transform inspect` texture table |
@@ -257,7 +259,7 @@ restated; if you need one, write the count or the render that decides it first.
 
 | Requirement | Check |
 |---|---|
-| Inside draw-call, triangle, VRAM and material budgets | **[M]** `audit_glb.py` against the manifest `defaults.budget` |
+| Inside draw-call, triangle and material budgets; actual VRAM profiled in-engine | **[M]/[X]** static GLB audit plus target-engine profiler |
 | 60 fps in the shipped build | **[X]** profiler trace: p95 frame time ≤ 16.7 ms over 60 s of play, attached to the change |
 | No per-frame allocation in the streaming/physics loop | **[X]** profiler trace shows 0 GC allocations per frame in that loop; without the trace the row is unverified |
 | Fixed timestep 1/60 with accumulator | **[S]** grep the loop config in the project |
@@ -292,7 +294,7 @@ Full contract and acceptance tests: `specs/interior_streaming.md`.
 | One room = one cell = one sealed volume | **[S]** room table vs cell count vs collider volumes |
 | Door clear opening 2.05–2.15 m, 0.80–0.95 m wide | **[S]** measure 5 placed doors |
 | Door swing 90–110° in 200–400 ms, collider released past 60% open | **[S]** door table + one capture |
-| ≤ 120 draw calls, 250 k tris, 256 MB VRAM, 16 materials per room | **[M]** `audit_glb.py --room --budget-from manifests/12_interiors_furniture.json` |
+| ≤ 120 draw calls, 250 k tris, 16 materials per room; actual texture memory profiled in-engine | **[M]/[X]** room audit plus engine profiler |
 | ≤ 4 rooms rendering at the worst crossroads | **[X]** profiler capture with the visible-room list |
 | Room load never blocks the main thread > 1 frame | **[X]** frame-time trace walking every door twice |
 | ≥ 8 furniture items, ≥ 5 distinct asset ids per room | **[S]** room record dump |
@@ -349,7 +351,7 @@ python3 scripts/attributions.py --sidecars assets --check
 | `validate_manifests.py` | Manifests are schema-valid, ids unique, tools resolve, 3D manifests publish a budget |
 | `check_links.py` | No dead endpoint ships in the router |
 | `gltf-validator` | The file is legal glTF, not merely loadable by one engine |
-| `audit_glb.py` | Inside budget: triangles, draw calls, VRAM, materials, pivot, scale, no untextured primitives |
+| `audit_glb.py` | Static checks: triangles, draw calls, embedded texture payload, materials, pivot, scale, no untextured primitives; not GPU VRAM |
 | `audit_glb.py --room` | The same, against the per-room caps in `12_interiors_furniture.json` (120 draw calls, 250 k tris, 4 lights) |
 | `audit_cluster.py` | One frame at once: street + visible rooms inside `scene_budget` (2 480 draw calls, 4.5 M tris, 1 536 MB, 8 lights, 4 rooms) |
 | `attributions.py --check` | Every sidecar resolves to a manifest entry, carries a complete credit, and is not CC BY-NC |

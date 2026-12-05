@@ -148,9 +148,6 @@
         "claude"
       ],
       "agent_instructions": "Use the Skills CLI to list available skills, then install only the relevant Godot skill (or the whole set if the task spans several systems). Use `npx skills add grndctrl/godot-skills --list` before installation. Verify scripts and scenes with the project's actual Godot binary; never treat skill instructions as proof that a scene runs.",
-      "endpoints": [
-        "https://github.com/grndctrl/godot-skills"
-      ],
       "example_request": "npx skills add grndctrl/godot-skills --list",
       "free_tier": true,
       "requires_account": false,
@@ -185,9 +182,6 @@
         "optimization"
       ],
       "agent_instructions": "Use this toolkit when the task benefits from repeatable project checks as well as guidance. Read its supported-engine matrix and run its validators against a copy or working branch first. Keep AS's own asset, attribution and aggregate-scene checks as separate release gates; do not assume toolkit checks replace them.",
-      "endpoints": [
-        "https://github.com/flxnsee/gamedev-toolkit"
-      ],
       "example_request": "git clone https://github.com/flxnsee/gamedev-toolkit.git",
       "free_tier": true,
       "requires_account": false,

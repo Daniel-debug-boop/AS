@@ -1,6 +1,6 @@
 {
   "version": "1.1.0",
-  "note": "Every entry is verified against ../../manifests/11_mcp_servers.json. Run ../../scripts/check_links.py to re-verify. Nothing here needs a paid account except Aseprite itself.",
+  "note": "Every server entry must match manifests/11_mcp_servers.json. Run scripts/check_links.py to re-verify source URLs. Enable only the MCPs required by the current engine/task; keep unauthenticated editor bridges bound to loopback.",
   "servers": [
     {
       "id": "mcp-blender",
@@ -118,6 +118,28 @@
       ],
       "transport": "stdio",
       "notes": "Best when many rooms share a few plans: the shell is a module with parameters, reviewable in a diff."
+    },
+    {
+      "id": "mcp-3dassets",
+      "manifest_entry": "mcp-3dassets",
+      "purpose": "Search and retrieve CC0 GLB assets with source metadata",
+      "install": "https://3dassets.dev/mcp",
+      "requires": [
+        "OpenCode remote MCP support"
+      ],
+      "transport": "Streamable HTTP",
+      "notes": "Hosted remote MCP; use search_assets/search_packs, then get_asset and get_asset_usage. Preserve source IDs and metadata, then run AS optimization checks. Account/upload tools are optional; do not create accounts or upload without user approval."
+    },
+    {
+      "id": "mcp-free-game-dev-assets",
+      "manifest_entry": "mcp-free-game-dev-assets",
+      "purpose": "Search free game-development asset catalogues and inspect license evidence",
+      "install": "npx -y github:TMHSDigital/Free-Game-Dev-Assets mcp",
+      "requires": [
+        "Node.js 18+"
+      ],
+      "transport": "stdio",
+      "notes": "Local catalogue MCP. Treat catalogue license checks as discovery evidence only; verify the original publisher license for each asset before shipping. Pin a version or commit for reproducible production use."
     }
   ],
   "recommended_stack": {

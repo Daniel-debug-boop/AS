@@ -4,6 +4,7 @@
 #   ./check.sh                 # interactive menu
 #   ./check.sh all             # every check, in order
 #   ./check.sh manifests       # schema + invariants + budgets
+#   ./check.sh tests           # unit tests
 #   ./check.sh links           # every URL resolves (add --strict for bot-wall failures)
 #   ./check.sh attributions    # ATTRIBUTIONS.md from sidecars, fail on a missing credit
 #   ./check.sh room FILE.glb   # one interior room against the per-room budget
@@ -25,7 +26,7 @@ ensure_python() {
   PY=.venv/bin/python
   if ! "$PY" -c 'import jsonschema' >/dev/null 2>&1; then
     echo "→ installing jsonschema into .venv…"
-    "$PY" -m pip install --quiet jsonschema
+    "$PY" -m pip install --quiet -r requirements-dev.txt
   fi
 }
 
@@ -33,6 +34,12 @@ run_manifests() {
   ensure_python
   echo "── manifests ────────────────────────────────────────"
   "$PY" scripts/validate_manifests.py
+}
+
+run_tests() {
+  ensure_python
+  echo "── unit tests ────────────────────────────────────────"
+  "$PY" -m unittest discover -s tests -v
 }
 
 run_links() {
@@ -68,6 +75,7 @@ run_cluster() {
 
 run_all() {
   run_manifests
+  run_tests
   run_links
   run_attributions
   echo
@@ -79,20 +87,22 @@ menu() {
   echo "open-world-manifest — checks"
   echo "  1) all"
   echo "  2) manifests (schema, ids, budgets)"
-  echo "  3) links (every URL)"
-  echo "  4) attributions → ATTRIBUTIONS.md"
-  echo "  5) room audit      (per-room budget)"
-  echo "  6) cluster audit   (street + visible rooms)"
+  echo "  3) unit tests"
+  echo "  4) links (every URL)"
+  echo "  5) attributions → ATTRIBUTIONS.md"
+  echo "  6) room audit      (per-room budget)"
+  echo "  7) cluster audit   (street + visible rooms)"
   echo "  q) quit"
   printf "  choice: "
   read -r choice
   case "$choice" in
     1) run_all ;;
     2) run_manifests ;;
-    3) run_links ;;
-    4) run_attributions ;;
-    5) printf "  room .glb path: "; read -r glb; run_room "$glb" ;;
-    6) printf "  .glb paths (street first, space separated): "; read -r -a files; run_cluster "${files[@]}" ;;
+    3) run_tests ;;
+    4) run_links ;;
+    5) run_attributions ;;
+    6) printf "  room .glb path: "; read -r glb; run_room "$glb" ;;
+    7) printf "  .glb paths (street first, space separated): "; read -r -a files; run_cluster "${files[@]}" ;;
     q|Q) exit 0 ;;
     *) echo "  unknown choice: $choice"; exit 2 ;;
   esac
@@ -101,6 +111,7 @@ menu() {
 case "${1:-}" in
   all)          run_all ;;
   manifests|validate) run_manifests ;;
+  tests|test) run_tests ;;
   links)        shift; run_links "$@" ;;
   attributions|credits) run_attributions ;;
   room)         shift; run_room "$@" ;;
