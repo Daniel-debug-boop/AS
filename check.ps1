@@ -58,7 +58,8 @@ switch ($Command) {
         Invoke-PythonCheck @("scripts/validate_manifests.py")
         Write-Host "== Unit tests =="
         Invoke-PythonCheck @("-m", "unittest", "discover", "-s", "tests", "-v")
-        if (Test-Path "docs/project-brief.json") { Write-Host "== G0 project brief =="; Invoke-BriefCheck } else { Write-Host "G0 brief skipped: docs/project-brief.json not created yet." }
+        $BriefPath = if ($env:PROJECT_BRIEF) { $env:PROJECT_BRIEF } else { "docs/project-brief.json" }
+        if (Test-Path $BriefPath) { Write-Host "== G0 project brief =="; Invoke-BriefCheck } else { Write-Host "G0 brief skipped: $BriefPath not created yet." }
         Write-Host "== Link checks =="
         Invoke-PythonCheck (@("scripts/check_links.py") + $RemainingArgs)
         Write-Host "== Provenance sidecars =="; Invoke-SidecarChecks
@@ -91,4 +92,4 @@ switch ($Command) {
     }
 }
 
-Write-Host "AS check '$Command' completed successfully."
+Write-Host "AS check '$Command' completed. Any skipped/unverified gates are listed above."
