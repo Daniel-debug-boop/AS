@@ -13,17 +13,26 @@ var _items: Dictionary = {}
 
 func _ready() -> void:
 	if not load_catalog(catalog_path):
-		push_error("ASInventoryComponent: inventory catalog could not be loaded.")
+		push_error("ASInventoryComponent: inventory catalog could not be loaded: " + catalog_path)
 
 
 func load_catalog(path: String) -> bool:
 	if not FileAccess.file_exists(path):
+		push_error("ASInventoryComponent: catalog file does not exist: " + path)
 		return false
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
+		push_error("ASInventoryComponent: cannot open catalog: " + path)
 		return false
-	var data = JSON.parse_string(file.get_as_text())
+	var parser := JSON.new()
+	var parse_error := parser.parse(file.get_as_text())
+	file.close()
+	if parse_error != OK:
+		push_error("ASInventoryComponent: invalid catalog JSON: " + parser.get_error_message())
+		return false
+	var data: Variant = parser.data
 	if typeof(data) != TYPE_DICTIONARY or int(data.get("version", 0)) != 1:
+		push_error("ASInventoryComponent: catalog must be a version 1 object.")
 		return false
 	var definitions = data.get("items", [])
 	if typeof(definitions) != TYPE_ARRAY:
@@ -34,7 +43,8 @@ func load_catalog(path: String) -> bool:
 			return false
 		var item_id := str(definition.get("id", "")).strip_edges()
 		var raw_stack_limit = definition.get("max_stack", null)
-		if item_id.is_empty() or typeof(raw_stack_limit) != TYPE_INT or int(raw_stack_limit) < 1 or parsed.has(item_id):
+		if item_id.is_empty() or not _is_positive_integer(raw_stack_limit) or parsed.has(item_id):
+			push_error("ASInventoryComponent: invalid item ID or stack limit: " + item_id)
 			return false
 		parsed[item_id] = int(raw_stack_limit)
 	for item_id in _items:
@@ -98,3 +108,10 @@ func import_state(data: Dictionary) -> bool:
 	_items = validated
 	inventory_changed.emit(_items.duplicate(true))
 	return true
+
+
+func _is_positive_integer(value: Variant) -> bool:
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return false
+	var numeric := float(value)
+	return is_finite(numeric) and numeric >= 1.0 and is_equal_approx(numeric, roundf(numeric))

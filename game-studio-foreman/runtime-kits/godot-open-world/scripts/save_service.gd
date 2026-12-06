@@ -30,7 +30,7 @@ func write_save(subsystems: Dictionary) -> bool:
 		"version": CURRENT_VERSION,
 		"saved_at_unix": int(Time.get_unix_time_from_system()),
 		"checksum_sha256": checksum,
-		"subsystems": subsystems.duplicate(true)
+		"subsystems_json": payload_text
 	}
 	var serialized := JSON.stringify(envelope, "\t")
 	if serialized.to_utf8_buffer().size() > MAX_SAVE_BYTES:
@@ -115,20 +115,40 @@ func _read_save_file(path: String) -> Dictionary:
 	if file.get_length() <= 0 or file.get_length() > MAX_SAVE_BYTES:
 		file.close()
 		return {"ok": false, "reason": "Save file is empty or exceeds the size limit."}
-	var parsed = JSON.parse_string(file.get_as_text())
+	var parser := JSON.new()
+	var parse_error := parser.parse(file.get_as_text())
 	file.close()
+	if parse_error != OK:
+		return {"ok": false, "reason": "Save envelope JSON is invalid: " + parser.get_error_message()}
+	var parsed: Variant = parser.data
 	if typeof(parsed) != TYPE_DICTIONARY or parsed.get("format", "") != "as_save":
 		return {"ok": false, "reason": "Save envelope is invalid."}
 	var version := int(parsed.get("version", 0))
-	var subsystems = parsed.get("subsystems", null)
-	if typeof(subsystems) != TYPE_DICTIONARY or not _is_json_safe(subsystems, 0):
-		return {"ok": false, "reason": "Save subsystem payload is invalid."}
 	if version == 1:
-		return {"ok": true, "version": CURRENT_VERSION, "subsystems": subsystems.duplicate(true), "migrated_from": 1}
+		var legacy = parsed.get("subsystems", null)
+		if typeof(legacy) != TYPE_DICTIONARY or not _is_json_safe(legacy, 0):
+			return {"ok": false, "reason": "Legacy save payload is invalid."}
+		return {"ok": true, "version": CURRENT_VERSION, "subsystems": legacy.duplicate(true), "migrated_from": 1}
 	if version != CURRENT_VERSION:
 		return {"ok": false, "reason": "Unsupported save version %d." % version}
+
+	var payload_text := ""
+	var subsystems: Variant = null
+	if typeof(parsed.get("subsystems_json", null)) == TYPE_STRING:
+		payload_text = str(parsed["subsystems_json"])
+		var payload_parser := JSON.new()
+		var payload_error := payload_parser.parse(payload_text)
+		if payload_error != OK:
+			return {"ok": false, "reason": "Save subsystem JSON is invalid."}
+		subsystems = payload_parser.data
+	else:
+		# Read the earlier v2 object envelope for forward compatibility with pre-release test builds.
+		subsystems = parsed.get("subsystems", null)
+		payload_text = JSON.stringify(subsystems)
+	if typeof(subsystems) != TYPE_DICTIONARY or not _is_json_safe(subsystems, 0):
+		return {"ok": false, "reason": "Save subsystem payload is invalid."}
 	var expected_checksum := str(parsed.get("checksum_sha256", ""))
-	if expected_checksum.is_empty() or expected_checksum != _checksum(JSON.stringify(subsystems)):
+	if expected_checksum.is_empty() or expected_checksum != _checksum(payload_text):
 		return {"ok": false, "reason": "Save checksum does not match."}
 	return {"ok": true, "version": CURRENT_VERSION, "subsystems": subsystems.duplicate(true)}
 
