@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate a playable Godot 4 third-person systems starter (graybox only)."""
 from __future__ import annotations
-import argparse, json, re, sys
+import argparse, re, sys
 from pathlib import Path
 
 FILES = {
@@ -217,15 +217,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", default="AS Playable Starter")
     parser.add_argument("--output", required=True)
-    parser.add_argument("--force", action="store_true", help="allow an empty existing directory")
     args = parser.parse_args()
     name = re.sub(r"\s+", " ", re.sub(r"[^A-Za-z0-9 _-]", "", args.name)).strip()[:48]
     if not name:
         print("ERROR: project name is empty", file=sys.stderr)
         return 2
     target = Path(args.output).expanduser().resolve()
-    if target.exists() and (not target.is_dir() or (any(target.iterdir()) and not args.force)):
-        print(f"ERROR: output must be new or empty: {target}", file=sys.stderr)
+    if target.exists() and (not target.is_dir() or any(target.iterdir())):
+        print(f"ERROR: output must be a new or empty directory: {target}", file=sys.stderr)
         return 2
     target.mkdir(parents=True, exist_ok=True)
     for relative, template in FILES.items():
