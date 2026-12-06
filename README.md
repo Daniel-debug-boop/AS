@@ -122,6 +122,7 @@ Do not ask an agent to generate a whole AAA city in one prompt. AS now defines a
 - [GIS/3D ingestion and repair contract](specs/gis_asset_ingestion.md)
 - [Runtime profiling contract](specs/engine_profiling.md)
 - [Godot Open-World Runtime Kit](game-studio-foreman/runtime-kits/godot-open-world/README.md)
+- [Godot Visual Quality Kit](game-studio-foreman/runtime-kits/godot-open-world/docs/VISUAL-QUALITY.md)
 
 Run `python scripts/validate_project_brief.py docs/project-brief.json` at G0. A sample brief is a template, not confirmation of your location or hardware.
 
@@ -133,13 +134,13 @@ Start here: [Game Studio Foreman guide](game-studio-foreman/README.md) · [Studi
 
 ## Generate a playable systems starter
 
-For a new Godot 4.4+ project, generate an original third-person graybox with movement, mouse-look, sprint, jump, pickup objective, pause and JSON save/load:
+For a new Godot 4.4+ project, generate an original third-person graybox with movement, mouse-look, sprint, jump, pickup objective, pause, JSON save/load, a natural-day color grade and reusable visual shader templates:
 
 ```bash
 python scripts/create_game_starter.py --name "My Game" --output ../MyGame
 ```
 
-Open the generated project in Godot and run it. This is a systems scaffold, not finished art; it is not marked runtime-tested until you open and test it in the engine.
+Open the generated project in Godot and run it. The starter applies a lightweight color grade by default and copies the optional shader templates into the project. Bind licensed PBR textures before assigning those materials. This is a systems scaffold, not finished art; it is not marked runtime-tested until you open and test it in the engine.
 
 Use `/as-build-game` in OpenCode to orchestrate the full vertical-slice workflow.
 
