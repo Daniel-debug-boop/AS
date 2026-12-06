@@ -223,7 +223,7 @@ def main() -> int:
     for relative, template in FILES.items():
         path = target / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(template.format(name=name), encoding="utf-8")
+        path.write_text(template.replace("{name}", name), encoding="utf-8")
     print(f"Created Godot 4 starter: {target}")
     print("Not runtime-verified: open it in Godot 4.4+ and test before production use.")
     return 0
