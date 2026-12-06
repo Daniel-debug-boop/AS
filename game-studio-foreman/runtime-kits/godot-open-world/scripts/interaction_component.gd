@@ -11,6 +11,13 @@ signal prompt_changed(prompt: String)
 signal interaction_performed(target: Node)
 
 
+func _ready() -> void:
+    var ray := get_node_or_null(raycast_path) as RayCast3D
+    if ray != null:
+        ray.enabled = true
+        ray.target_position = ray.target_position.normalized() * max_distance
+
+
 func _unhandled_input(event: InputEvent) -> void:
     if not event.is_action_pressed(action_name):
         return
@@ -18,6 +25,7 @@ func _unhandled_input(event: InputEvent) -> void:
     if ray == null or not ray.is_colliding():
         prompt_changed.emit("")
         return
+    ray.force_raycast_update()
     var target := ray.get_collider() as Node
     if target == null or not target.has_method("interact"):
         prompt_changed.emit("")
@@ -34,6 +42,4 @@ func get_current_prompt() -> String:
     var target := ray.get_collider() as Node
     if target != null and target.has_method("get_interaction_prompt"):
         return str(target.call("get_interaction_prompt"))
-    if target != null and target.has_method("interaction_prompt"):
-        return str(target.get("interaction_prompt"))
     return ""
