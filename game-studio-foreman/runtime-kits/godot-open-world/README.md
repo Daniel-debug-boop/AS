@@ -50,7 +50,7 @@ Copy `scripts/` into the target Godot project, then attach modules to nodes acco
 
 ### Vehicle
 - Use a VehicleBody3D root with four correctly configured VehicleWheel3D children.
-- This module maps actions to native vehicle properties. Suspension, tire friction and rigid-body dynamics remain engine-owned and must be tuned/profiled in a vehicle test scene.
+- This module maps actions to native vehicle properties. Godot documents known limitations in VehicleBody3D and says it is not designed for realistic 3D vehicle physics; it is a prototype baseline, not GTA-grade handling. For production vehicle feel, select and validate a dedicated vehicle physics integration or engine-native alternative. Suspension, tire friction and rigid-body dynamics remain engine-owned and must be tuned/profiled in a vehicle test scene.
 
 ## Data formats
 
