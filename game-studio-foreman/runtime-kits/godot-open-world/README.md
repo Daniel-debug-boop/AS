@@ -17,6 +17,9 @@ This kit supplies reusable **gameplay/runtime building blocks**, not a finished 
 | `save_service.gd` | Versioned JSON save envelope, validation and migration hook | FileAccess |
 | `vehicle_input_controller.gd` | Input mapping for engine-native VehicleBody3D | VehicleBody3D + VehicleWheel3D |
 | `health_component.gd` | Reusable health/damage/death signals | Node |
+| `inventory_component.gd` | Catalog-validated item stacks and save-safe state | JSON + Node |
+| `weapon_raycast.gd` | Hitscan interaction/damage adapter | PhysicsRayQueryParameters3D |
+| `door_interactable.gd` | Lock/open/close interaction and animation state | AnimationPlayer |
 | `chunk_manifest.example.json` | Stable chunk IDs, scene paths and grid coordinates | JSON |
 | `mission_manifest.example.json` | Data-driven mission and objective definitions | JSON |
 
@@ -54,7 +57,7 @@ Copy `scripts/` into the target Godot project, then attach modules to nodes acco
 
 ## Data formats
 
-See the two example JSON manifests. IDs must be stable across regeneration and save versions. Chunk coordinates are integer grid coordinates; world position is computed as `grid * chunk_size_m`. Keep GIS CRS/origin transformations in the ingestion sidecar and do not put raw geographic coordinates in the runtime manifest.
+See the example chunk, mission and item catalog JSON manifests. IDs must be stable across regeneration and save versions. Chunk coordinates are integer grid coordinates; world position is computed as `grid * chunk_size_m`. Keep GIS CRS/origin transformations in the ingestion sidecar and do not put raw geographic coordinates in the runtime manifest.
 
 ## Validation status
 
