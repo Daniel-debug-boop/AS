@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "missions": [
+    {
+      "id": "first_delivery",
+      "title": "First Delivery",
+      "objectives": [
+        {"id": "collect_package", "type": "interact", "target": "package_a"},
+        {"id": "reach_destination", "type": "enter_area", "target": "delivery_zone"}
+      ]
+    }
+  ]
+}
