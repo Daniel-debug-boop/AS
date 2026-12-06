@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "cells": [
+    {"id": "apartment_lobby", "scene": "res://interiors/apartment_lobby.tscn"},
+    {"id": "apartment_hall", "scene": "res://interiors/apartment_hall.tscn"},
+    {"id": "apartment_room_a", "scene": "res://interiors/apartment_room_a.tscn"},
+    {"id": "apartment_room_b", "scene": "res://interiors/apartment_room_b.tscn"}
+  ],
+  "portals": [
+    {"id": "lobby_to_hall", "a": "apartment_lobby", "b": "apartment_hall", "open_by_default": true},
+    {"id": "hall_to_room_a", "a": "apartment_hall", "b": "apartment_room_a", "open_by_default": false},
+    {"id": "hall_to_room_b", "a": "apartment_hall", "b": "apartment_room_b", "open_by_default": false}
+  ]
+}

@@ -4,77 +4,59 @@
 
 Create these actions in Project Settings → Input Map (or in project.godot):
 
-- `interact`
-- `vehicle_accelerate`
-- `vehicle_reverse`
-- `vehicle_brake`
-- `vehicle_left`
-- `vehicle_right`
+- interact
+- vehicle_accelerate
+- vehicle_reverse
+- vehicle_brake
+- vehicle_left
+- vehicle_right
 
-Bind keyboard and controller inputs separately. Persist user remapping in a project settings/save subsystem; do not hardcode controller-specific assumptions into gameplay.
+Bind keyboard and controller inputs separately. Persist user remapping in the project settings/save subsystem.
 
-## Chunk streaming
+## World chunks and NPCs
 
-1. Build chunk scenes from approved GIS/building sources, not primitive stand-ins.
-2. Give each scene a Node3D root; keep geometry local to the chunk origin.
-3. Create `res://data/chunks.json` from the example. IDs must be unique and stable.
-4. Add a Node3D named WorldChunkStreamer, attach `world_chunk_streamer.gd`, set manifest path and focus path to the player.
-5. Set load/unload radius from measured memory/visibility budgets. The defaults are not a performance guarantee.
-6. Add collision/navigation data and test movement in both directions over every seam. This module only streams scenes; it does not stitch navigation or collision seams automatically.
+Use Node3D-rooted chunk scenes with stable IDs, local origins and real collision/navigation data. Attach world_chunk_streamer.gd to a Node3D, assign its focus path and size radii from measurements. This streamer does not stitch navigation meshes, collision or road seams.
 
-## NPC navigation
-
-1. NPC root: CharacterBody3D. Add NavigationAgent3D child named exactly `NavigationAgent3D`.
-2. Bake a NavigationRegion3D in the test scene and wait for map synchronization before testing path queries.
-3. Assign patrol markers and optional target_actor in the Inspector.
-4. Tune agent radius/height, path desired distance, avoidance and collision layers against the character capsule.
-5. Capture idle, patrol, chase, lose-target and return states. Add animation/audio transitions in the project.
-6. Use distance-based update tiers for large populations. Do not run every distant NPC at full decision frequency.
+NPC roots use CharacterBody3D with NavigationAgent3D named exactly NavigationAgent3D. Bake navigation regions and test map synchronization, avoidance, patrol, chase, target loss and return. Distance-throttle AI decisions for large populations.
 
 ## Missions and persistence
 
-Load the mission manifest once from a central director:
+Load the mission manifest once and export each subsystem as a JSON-safe dictionary under a stable key. The v2 save envelope checksums its payload, rotates a .bak file, recovers a valid backup when the primary file is damaged, and reads legacy v1 envelopes. The checksum detects accidental corruption; it is not a security or anti-cheat boundary. Each subsystem must validate its own semantic state before applying it.
 
-```gdscript
-var missions := ASMissionDirector.new()
-add_child(missions)
-assert(missions.load_manifest("res://data/missions.json"))
-missions.start_mission("first_delivery")
-missions.complete_objective("first_delivery", "collect_package")
-```
-
-For saving, each subsystem exports a dictionary under its stable key, for example:
-
-```gdscript
-var payload := {
-    "missions": missions.export_state(),
-    "player_health": health.export_state()
-}
-save_service.write_save(payload)
-```
-
-After load, validate each subsystem payload and restore it explicitly. Never deserialize arbitrary object instances or execute code from a save file. Add migrations before changing the save schema version.
+Never deserialize arbitrary object instances or execute code from a save file.
 
 ## Inventory and combat
 
-1. Copy `item_catalog.example.json` to `res://data/items.json`, then define project-specific stable item IDs and stack limits.
-2. Attach `inventory_component.gd` to the player or inventory service and set its catalog path.
-3. Use `add_item` / `remove_item` and handle `inventory_changed`; the module intentionally contains no UI, crafting, equipment slots or economy rules.
-4. Attach `weapon_raycast.gd` to a weapon/controller node, assign camera and actor paths, and add a `fire_weapon` Input Map action.
-5. Damage targets by adding `health_component.gd` as a child named `HealthComponent`, or implement `apply_damage(amount, source)` on the collider.
-6. Add server-authoritative damage validation, ammo/reload, recoil, animation, audio, hit effects, line-of-sight rules and accessibility before production. The hitscan module is a local prototype adapter, not a multiplayer anti-cheat boundary.
+Copy item_catalog.example.json into res://data/items.json and define stable item IDs and stack limits. Attach inventory_component.gd and use add_item/remove_item. Attach weapon_raycast.gd, assign camera/actor paths and add a fire_weapon action. Add ammo, reload, recoil, effects, audio, line-of-sight and accessibility in the consuming game.
 
-## Doors and enterable interiors
+Local hitscan and interaction adapters are not a network security boundary. Add server-authoritative validation for damage, inventory, interaction range/line-of-sight, mission transitions and vehicle ownership before any multiplayer use.
 
-1. Attach `door_interactable.gd` to the imported door root; assign an AnimationPlayer with `open` and `close` animations (or configure alternate animation names).
-2. Add a RayCast3D to the player and use `interaction_component.gd` to call the door's `interact(actor)` method.
-3. Test locked/unlocked behavior, animation interruption, collision timing, save persistence and traversal in both directions.
-4. This module does not implement portal occlusion, room-cell streaming or navmesh links. Follow `specs/interior_streaming.md` and the district-with-interiors playbook for those requirements.
+## Doors and interior cells
 
-## Vehicle tuning
+Attach door_interactable.gd to a door root with an AnimationPlayer containing open/close animations. Create one Node3D-rooted PackedScene per interior cell and add interior_cell_streamer.gd to a shared service node. Place an Area3D with interior_cell_trigger.gd at every cell entrance and assign the destination cell ID.
 
-The input adapter expects VehicleBody3D and correctly configured VehicleWheel3D children. Set wheel positions, use_as_traction/use_as_steering, wheel radius, suspension and friction in a dedicated test scene. Validate braking, reverse, slope, curb impact, rollover and controller input. Use a physics plugin only when its Godot version and target platform are confirmed; preserve its license notices.
+Connect door state to set_portal_open(portal_id, is_open). The streamer loads the active cell and its directly connected open-portal neighbours. It does not generate navmesh links, room occlusion, acoustic zones, or lighting transitions.
+
+## Traffic and pedestrian crossings
+
+Follow docs/TRAFFIC-AND-POPULATION.md. Author and validate a versioned lane graph and conflict geometry. Use one ASTrafficIntersectionController per controlled intersection and call configure(graph.get_intersection(intersection_id)) after the route graph loads.
+
+On ASTrafficPopulationManager, set intersection_controller_paths to a Dictionary keyed by intersection ID, with each value a NodePath to the corresponding controller relative to the manager. The manager validates that every intersection in the manifest has a controller before spawning. Vehicle agents receive this registry and fail closed when a controlled movement has no valid controller.
+
+The pedestrian crossing interactable calls request_pedestrian_crossing(). The controller waits for the vehicle phase to clear and all reservations to be released before showing WALK. Do not treat authored conflict tables as automatically derived from road meshes; review them against swept vehicle paths.
+
+Traffic LOD only throttles route-steering decisions. VehicleBody3D physics still runs at the physics tick. Spawn selection is a basic random lane sample, not demand-driven traffic.
+
+## Vehicles
+
+The player input adapter maps actions to VehicleBody3D properties. Configure wheel positions, traction/steering flags, wheel radius, suspension and friction in a dedicated test scene. Validate reverse, braking, slopes, curbs and rollover. Do not claim realistic handling without vehicle-specific testing.
+
+## Floating origin and diagnostics
+
+Use world_origin_rebaser.gd only with explicit non-overlapping world-root paths. Every physics, navigation, audio, networking, animation and save system that stores world positions needs an adapter. Persist absolute positions through to_absolute_position() and restore with to_local_position().
+
+runtime_diagnostics.gd samples bounded frame-time and custom metrics with p50/p95/p99. It does not measure GPU time; capture GPU separately with the engine profiler.
 
 ## Multiplayer boundary
 
-These modules are local single-player building blocks. Before network use, make the server authoritative for mission state, inventory, damage, vehicle ownership and chunk visibility. Validate every client request server-side. Add replication/interpolation deliberately; do not trust a client-side signal or save file.
+These modules are local single-player building blocks. Add server-authoritative validation, replication, interpolation, abuse tests and disconnect/rejoin behavior before online release. Never trust client-side signals or save files.

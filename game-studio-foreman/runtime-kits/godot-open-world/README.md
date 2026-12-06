@@ -1,68 +1,50 @@
 # Godot Open-World Runtime Kit
 
-Version: 0.1.0  
-Target: Godot 4.4+ (verify compatibility against the exact project version before integration).
+Version: 0.2.0  
+Target: Godot 4.4+ (pin and verify the exact engine build in the consuming project).
 
-This kit supplies reusable **gameplay/runtime building blocks**, not a finished open-world game. It deliberately delegates physics, pathfinding, terrain rendering and large-world authoring to Godot and the selected addons in the AS manifests.
+This kit supplies reusable gameplay/runtime building blocks. It is not a finished open-world game, ready-made city or AAA simulation. It delegates physics, pathfinding, terrain, rendering, asset production and export to Godot and project-selected integrations.
 
 ## Included modules
 
-| Module | Responsibility | Engine dependency |
+| System | Modules | Responsibility |
 |---|---|---|
-| `world_chunk_streamer.gd` | Manifest-driven asynchronous PackedScene chunk loading/unloading with stable IDs | ResourceLoader |
-| `npc_navigation_brain.gd` | Patrol/idle/chase state decisions and path following | CharacterBody3D + NavigationAgent3D |
-| `interaction_component.gd` | Camera/raycast-based interaction dispatch | RayCast3D |
-| `interactable.gd` | Common interaction contract | Node3D |
-| `mission_director.gd` | Data-driven objectives, state transitions and saveable progress | Signals + JSON |
-| `save_service.gd` | Versioned JSON save envelope, validation and migration hook | FileAccess |
-| `vehicle_input_controller.gd` | Input mapping for engine-native VehicleBody3D | VehicleBody3D + VehicleWheel3D |
-| `health_component.gd` | Reusable health/damage/death signals | Node |
-| `inventory_component.gd` | Catalog-validated item stacks and save-safe state | JSON + Node |
-| `weapon_raycast.gd` | Hitscan interaction/damage adapter | PhysicsRayQueryParameters3D |
-| `door_interactable.gd` | Lock/open/close interaction and animation state | AnimationPlayer |
-| `chunk_manifest.example.json` | Stable chunk IDs, scene paths and grid coordinates | JSON |
-| `mission_manifest.example.json` | Data-driven mission and objective definitions | JSON |
+| World | world_chunk_streamer.gd, world_origin_rebaser.gd | Stable-ID async chunk loading and opt-in floating-origin shifts |
+| NPCs | npc_navigation_brain.gd | Patrol/idle/chase/return decisions over NavigationAgent3D |
+| Traffic | traffic_route_graph.gd, traffic_vehicle_agent.gd, traffic_intersection_controller.gd, traffic_population_manager.gd, pedestrian_crossing_request.gd | Lane graph, vehicle routing, junction reservations, signal phases, bounded population and pedestrian calls |
+| Interiors | interior_cell_streamer.gd, interior_cell_trigger.gd, door_interactable.gd | Open-portal room-cell streaming, inactive-cell simulation shutdown and interaction |
+| Gameplay | interaction_component.gd, interactable.gd, mission_director.gd, health_component.gd, inventory_component.gd, weapon_raycast.gd | Validated interaction, missions, health, inventory and hitscan adapter |
+| Vehicles | vehicle_input_controller.gd | Input mapping for engine-native VehicleBody3D |
+| Persistence | save_service.gd | JSON-only save envelope, size/depth limits, checksum, backup recovery and v1 migration |
+| Diagnostics | runtime_diagnostics.gd | Bounded frame-time/custom metric sampling with p50/p95/p99 |
+| Data | data/*.example.json | Example chunk, mission, item, traffic and interior manifests |
 
 ## Installation
 
-Copy `scripts/` into the target Godot project, then attach modules to nodes according to each script's header and this guide. Do not overwrite existing project scripts. Add the example JSON files under `res://data/` and edit the paths/IDs for the actual project.
+Copy required scripts into the target Godot project without overwriting existing code. Copy example JSON manifests into res://data/ and replace every placeholder path/ID with authored content. Register node paths in the Inspector or through code.
 
-1. Select the engine and renderer in G0. Confirm exact Godot version and target hardware.
-2. Use the engine's built-in physics/navigation systems or a compatible physics addon from `manifests/05_physics_gameplay.json`.
-3. Use Terrain3D for large heightfields where appropriate; use real GIS sources and the mandatory asset gate for city/building geometry. This kit does not generate fake city geometry.
-4. Build one 100 × 100 m slice, one chunk boundary, one NPC route, one interaction and one mission before expanding.
-5. Capture actual engine logs, gameplay and profiler evidence. The modules are parser-tested in CI; that does not prove a project's integration or target-hardware performance.
+1. Select engine, renderer, platform and exact engine version before integration.
+2. Use engine-native physics/navigation or a compatible addon listed in the AS manifests.
+3. Build real environment assets through the GIS/provenance/optimization gates; this runtime kit does not create city geometry.
+4. Integrate one small vertical slice first: player, one streamed world chunk, one NPC, one interior portal, one traffic junction, one mission and save/load.
+5. Run actual engine scenes, exported builds and target hardware profiles. Keep CPU and GPU frame time separate.
 
-## Required scene contracts
+## Important integration boundaries
 
-### Chunk scene
-- A PackedScene with a Node3D root.
-- Scene origin is the chunk's southwest/local-grid origin; keep all child transforms local to that origin.
-- Scene path and stable ID appear in the chunk manifest.
-- Bake navigation per chunk and explicitly test connectivity across chunk seams. This streamer does not merge navmeshes or invent off-mesh links.
-
-### NPC scene
-- CharacterBody3D root with a NavigationAgent3D child named `NavigationAgent3D`.
-- Assign patrol marker Node3D references in the Inspector.
-- The brain uses CharacterBody3D's engine movement API; it is not a physics solver. Tune navigation avoidance and collision layers in the actual project.
-
-### Interaction
-- Add a RayCast3D to the player camera and assign it to the interaction component.
-- Interactable targets extend Node3D and implement `interact(actor)`.
-- Use server-authoritative validation for multiplayer; this local component is not a network security boundary.
-
-### Vehicle
-- Use a VehicleBody3D root with four correctly configured VehicleWheel3D children.
-- This module maps actions to native vehicle properties. Godot documents known limitations in VehicleBody3D and says it is not designed for realistic 3D vehicle physics; it is a prototype baseline, not GTA-grade handling. For production vehicle feel, select and validate a dedicated vehicle physics integration or engine-native alternative. Suspension, tire friction and rigid-body dynamics remain engine-owned and must be tuned/profiled in a vehicle test scene.
-
-## Data formats
-
-See the example chunk, mission and item catalog JSON manifests. IDs must be stable across regeneration and save versions. Chunk coordinates are integer grid coordinates; world position is computed as `grid * chunk_size_m`. Keep GIS CRS/origin transformations in the ingestion sidecar and do not put raw geographic coordinates in the runtime manifest.
+- Chunk streaming does not stitch navigation, collision, roads, portals, HLOD or origin shifts automatically.
+- Interior cell streaming disables simulation/collision in hidden retained cells but does not implement occlusion portals, navmesh links, acoustic zones or lighting probes.
+- Traffic uses authored lane centerlines and conflict tables. The initial LOD throttles route decisions; rigid-body physics remains active. The population manager is not a city-scale demand simulator.
+- Native VehicleBody3D is a prototype baseline, not validated realistic vehicle dynamics. Select and test a dedicated vehicle integration when handling quality requires it.
+- Weapon hitscan and interactions are local building blocks, not multiplayer anti-cheat; these local adapters are not a network security boundary.
+- Save migration preserves v1 subsystem data and adds integrity checking for v2. The checksum is not a security boundary and subsystems must validate imported state.
+- Floating-origin support shifts only explicitly registered roots. External systems must be adapted before it is enabled.
+- Unreal and Unity currently have integration contracts/source routes, not an equivalent executable runtime kit.
 
 ## Validation status
 
-- GDScript parse/import smoke test: enforced by repository CI.
-- JSON examples: checked by Python unit tests.
-- Engine gameplay integration: **not verified by this repository CI**.
-- Target hardware performance: **not measured by this repository CI**.
-- Art, sound, dataset rights and plugin licenses: project-specific; retain source notices and attribution.
+- Repository CI parses runtime GDScript and runs Godot headless behavioral smoke checks plus Python manifest/contract tests.
+- The example traffic/interior manifests are schema/contract examples; referenced scenes are placeholders until a consuming project supplies the scenes.
+- Editor integration, gameplay correctness, navmesh/physics interaction, exported builds, asset rights, memory behavior and target-hardware performance are not certified by a parser or isolated smoke test.
+- Treat every budget as a project gate that must be measured, not a guarantee.
+
+Read docs/PRODUCTION-READINESS.md before using this kit in a release build.
