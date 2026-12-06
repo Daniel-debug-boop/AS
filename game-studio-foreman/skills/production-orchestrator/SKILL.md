@@ -12,6 +12,7 @@ Use this skill when asked to build a game or take an existing game toward a play
 - game-studio-foreman/AGENTS.md
 - game-studio-foreman/playbooks/game-production-pipeline.md
 - The closest genre playbook
+- For Godot open-world work, `game-studio-foreman/runtime-kits/godot-open-world/README.md`, its integration notes and runtime module contracts
 - The existing project's brief, decisions, backlog and current gate
 
 ## Orchestration

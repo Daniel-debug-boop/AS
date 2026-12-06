@@ -17,6 +17,9 @@ game-studio-foreman/
 ├── playbooks/game-production-pipeline.md # End-to-end scope-to-release workflow
 ├── engine-addon-integration.md # Engine plugin compatibility, installation and validation protocol
 ├── engine-stack-selection.md  # Godot/Unreal/Unity/web stack tradeoffs
+├── runtime-kits/               # Reusable runtime modules and cross-engine contracts
+│   ├── godot-open-world/        # Godot 4.4+ reference runtime kit
+│   └── engine-adapters.md       # Unreal/Unity integration contracts
 ├── mcp/servers.json           # Verified MCP bindings (engine, DCC, CAD, browser, art tools)
 ├── skills/                    # Loadable agent skills, one craft each
 │   ├── world-builder/
@@ -69,7 +72,7 @@ do is make every hour of agent time converge toward a shipping bar instead of a 
 1. Use this integrated directory inside the AS repository.
 2. Give the agent `game-studio-foreman/AGENTS.md` for production process and the repository-root `AGENTS.md` for source, license and optimization rules.
 3. Register the MCP servers in `game-studio-foreman/mcp/servers.json` for the engine and DCC you picked.
-4. Start with a playbook, not with code. Use `/as-build-game` to coordinate the full implementation and verification loop.
+4. For Godot open-world projects, the reference modules live in `runtime-kits/godot-open-world/`; they are parser-tested but still require project-level integration and target-hardware profiling. Start with a playbook, not with code. Use `/as-build-game` to coordinate the full implementation and verification loop.
 
 ```bash
 # One repository now contains both the resource manifests and studio workflows.

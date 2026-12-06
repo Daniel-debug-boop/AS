@@ -75,6 +75,8 @@ AS/
 ├── check.ps1                        # native Windows PowerShell validation runner
 ├── Makefile                         # make check | manifests | links | attributions | room | cluster
 ├── game-studio-foreman/              # production gates, genre playbooks, loadable agent skills and MCP bindings
+│   ├── runtime-kits/godot-open-world/ # chunk streaming, NPC, mission, interaction, save, vehicle and health modules
+│   ├── runtime-kits/engine-adapters.md # Unreal and Unity integration contracts
 │   ├── AGENTS.md
 │   ├── mcp/servers.json
 │   ├── skills/
@@ -119,6 +121,7 @@ Do not ask an agent to generate a whole AAA city in one prompt. AS now defines a
 - [Project brief template](templates/project-brief.example.json) and [schema](schemas/project-brief.schema.json)
 - [GIS/3D ingestion and repair contract](specs/gis_asset_ingestion.md)
 - [Runtime profiling contract](specs/engine_profiling.md)
+- [Godot Open-World Runtime Kit](game-studio-foreman/runtime-kits/godot-open-world/README.md)
 
 Run `python scripts/validate_project_brief.py docs/project-brief.json` at G0. A sample brief is a template, not confirmation of your location or hardware.
 

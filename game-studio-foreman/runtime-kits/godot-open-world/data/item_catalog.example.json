@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "items": [
+    {"id": "health_pack", "max_stack": 5},
+    {"id": "delivery_package", "max_stack": 1},
+    {"id": "ammo_light", "max_stack": 240}
+  ]
+}

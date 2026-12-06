@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "chunk_size_m": 100.0,
+  "chunks": [
+    {"id": "block_0_0", "scene": "res://world/chunks/block_0_0.tscn", "grid": [0, 0]},
+    {"id": "block_1_0", "scene": "res://world/chunks/block_1_0.tscn", "grid": [1, 0]},
+    {"id": "block_0_1", "scene": "res://world/chunks/block_0_1.tscn", "grid": [0, 1]}
+  ]
+}

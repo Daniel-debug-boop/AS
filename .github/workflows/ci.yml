@@ -59,6 +59,18 @@ jobs:
           python scripts/create_game_starter.py --name "AS CI Starter" --output /tmp/as-starter
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path /tmp/as-starter --quit
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path /tmp/as-starter --quit-after 3
+      - name: Parse Godot open-world runtime kit scripts
+        run: |
+          mkdir -p /tmp/as-runtime-kit/scripts
+          cp game-studio-foreman/runtime-kits/godot-open-world/scripts/*.gd /tmp/as-runtime-kit/scripts/
+          cat > /tmp/as-runtime-kit/project.godot <<'EOF'
+          config_version=5
+          [application]
+          config/name="AS Runtime Kit Parse Smoke"
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          EOF
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path /tmp/as-runtime-kit --quit
       - name: Compile Python scripts
         run: python -m compileall -q scripts tests
       - name: Run unit tests
