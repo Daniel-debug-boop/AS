@@ -36,9 +36,6 @@
         "addon"
       ],
       "agent_instructions": "Use ProtonScatter for editor-authored procedural placement of vegetation and repeated environmental props in Godot 4. Install the Godot 4 branch/release, enable the plugin, and create a small test scene before applying it to production terrain. Keep source meshes and texture licenses in individual provenance sidecars; do not assume the demo folder's texture rights are covered by the addon MIT license. Test density, collision, culling, LOD transitions and runtime cost on the target renderer and hardware.",
-      "endpoints": [
-        "https://github.com/HungryProton/scatter"
-      ],
       "example_request": "git clone --depth 1 https://github.com/HungryProton/scatter.git",
       "free_tier": true,
       "requires_account": false,
@@ -112,8 +109,7 @@
       "search_url_template": "https://www.fab.com/search?q={query}",
       "agent_instructions": "Use this as an Unreal PCG architecture reference, not as a freely redistributable asset source. Study the graph decomposition for arterial roads, districts, blocks, lots, parks and vegetation, then build original project graphs and original or separately licensed assets. The sample demonstrates procedural city construction but does not include the full traffic-light and pedestrian AI setup needed for a playable city. Respect Fab's current AI-use restriction and content license; never ingest the sample assets into model training or publish them independently.",
       "endpoints": [
-        "https://dev.epicgames.com/documentation/unreal-engine/city-sample-pcg-for-unreal-engine",
-        "https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68"
+        "https://dev.epicgames.com/documentation/unreal-engine/city-sample-pcg-for-unreal-engine"
       ],
       "free_tier": true,
       "requires_account": true,
@@ -148,9 +144,6 @@
         "unity6"
       ],
       "agent_instructions": "Use Unity's Terrain Tools package when a Unity 6 project needs erosion brushes, sculpting tools, brush-mask filters, heightmap import/export or batch terrain-tile settings. Install through Window > Package Manager > Unity Registry > Terrain Tools. Pin the package version in Packages/manifest.json and confirm the project's exact Unity editor version. Treat it as an editor authoring tool, not a runtime world-streaming solution. Verify the installed package license and notices, then test terrain import, tile seams, collision and runtime performance in the target build.",
-      "endpoints": [
-        "https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/terrain-tools"
-      ],
       "example_request": "Add com.unity.terrain-tools through Unity Package Manager; pin the resolved version in Packages/manifest.json.",
       "free_tier": true,
       "requires_account": false,
@@ -184,9 +177,6 @@
         "crowds"
       ],
       "agent_instructions": "Evaluate Entities Graphics when a Unity 6 project needs DOTS-based mesh rendering, instanced rendering and LOD for large numbers of entities. Install a package version explicitly released for the project's editor version; the cited 1.5.0 release is documented for Unity 6000.0. Do not migrate the whole game to DOTS solely for a benchmark: prototype one representative crowd/prop scene, compare CPU and GPU frame times against the existing renderer, and keep only if the measured result wins on target hardware. Record package dependencies and licenses.",
-      "endpoints": [
-        "https://docs.unity.com/en-us/engine/6000.0/manual/packages-list/packages-all/pack-safe/com-unity-entities-graphics"
-      ],
       "example_request": "Add com.unity.entities.graphics through Unity Package Manager and pin the resolved package version.",
       "free_tier": true,
       "requires_account": false,
@@ -219,9 +209,6 @@
         "simulation"
       ],
       "agent_instructions": "Use Mass Entity for large populations of data-oriented agents when ordinary Actor-per-NPC approaches exceed the measured CPU budget. Start with a small Mass processor and representation test; define fragment ownership, update frequency, LOD/representation transitions and navigation integration. Keep nearby gameplay-critical NPCs as richer actors if needed, and reduce update rates or representation detail at distance. Profile entity count, processor cost, memory and behavior correctness before scaling. Do not assume Mass automatically supplies believable pedestrian AI or traffic logic.",
-      "endpoints": [
-        "https://dev.epicgames.com/documentation/unreal-engine/mass-entity-in-unreal-engine"
-      ],
       "free_tier": true,
       "requires_account": false,
       "notes": "A scalable simulation framework, not a complete crowd/traffic game system."
@@ -253,9 +240,6 @@
         "effects"
       ],
       "agent_instructions": "Use Niagara for authored real-time effects such as dust, rain, sparks, impacts, fire and environmental ambience. Build one representative effect, expose artist-facing parameters, set scalability settings and fixed bounds, then profile GPU and CPU cost on target hardware. Use distance and quality tiers; avoid spawning unbounded particles or expensive translucent overdraw. Keep effect source assets and textures separately licensed.",
-      "endpoints": [
-        "https://dev.epicgames.com/documentation/unreal-engine/niagara-overview"
-      ],
       "free_tier": true,
       "requires_account": false,
       "notes": "Powerful VFX authoring and simulation system. High particle counts and transparency can still be expensive."
@@ -287,9 +271,6 @@
         "procedural_animation"
       ],
       "agent_instructions": "Use Control Rig for in-engine rig controls, procedural adjustments and animation authoring workflows. Verify skeleton hierarchy and retargeting compatibility before building controls. Prototype one character with locomotion, one IK use case and one animation transition; check runtime evaluation cost and animation quality. Do not treat Control Rig as a substitute for a properly rigged character, authored animation library or motion-capture cleanup.",
-      "endpoints": [
-        "https://dev.epicgames.com/documentation/unreal-engine/control-rig-in-unreal-engine"
-      ],
       "free_tier": true,
       "requires_account": false,
       "notes": "Animation/rigging framework; source character rigs and animation clips remain separately licensed."
@@ -321,9 +302,6 @@
         "camera_blends"
       ],
       "agent_instructions": "Use Cinemachine for camera rigs, third-person follow, framing, blends and camera behavior instead of building a bespoke camera stack. Pin a package release compatible with the project's Unity editor and render pipeline. Create a camera test scene covering wall obstruction, fast turns, stairs, tight interiors and transitions; tune damping and collision behavior against the actual character controller. Profile camera update cost and validate controller input.",
-      "endpoints": [
-        "https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/index.html"
-      ],
       "free_tier": true,
       "requires_account": false,
       "notes": "Camera framework; it does not supply character movement or game-specific camera design."
@@ -355,9 +333,6 @@
         "content_delivery"
       ],
       "agent_instructions": "Use Addressables to identify, load and release content by address/label and to support remote or local content catalogs. Pin the package version. Define ownership and release rules for every loaded handle, build content catalogs in CI, and test cold-cache, warm-cache, offline, interrupted-download and catalog-update paths. Do not assume Addressables automatically performs world partitioning, scene design or memory budgeting; implement chunk ownership and unload policy explicitly.",
-      "endpoints": [
-        "https://docs.unity3d.com/Packages/com.unity.addressables@2.7/manual/index.html"
-      ],
       "free_tier": true,
       "requires_account": false,
       "notes": "Asset delivery and lifetime management layer, not a world-streaming system by itself."
@@ -389,9 +364,6 @@
         "accessibility"
       ],
       "agent_instructions": "Use the Input System for action maps, keyboard/mouse/gamepad support and rebinding. Pin the package version, define gameplay/UI action maps and control schemes, and test device disconnect/reconnect, rebinding persistence, focus changes and simultaneous devices. Keep input actions separate from gameplay state so the same actions can drive menus, gameplay and accessibility settings.",
-      "endpoints": [
-        "https://docs.unity3d.com/Packages/com.unity.inputsystem@1.14/manual/index.html"
-      ],
       "free_tier": true,
       "requires_account": false,
       "notes": "Input abstraction layer; verify the package version against the project's editor before installation."
