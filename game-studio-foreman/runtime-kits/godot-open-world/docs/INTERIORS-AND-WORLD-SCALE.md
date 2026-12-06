@@ -9,13 +9,14 @@ interior_cell_streamer.gd loads the active room cell plus cells directly connect
 - Place an ASInteriorCellTrigger Area3D at each entrance and assign the shared streamer plus the destination cell ID.
 - Connect door lock/open state to set_portal_open(portal_id, is_open).
 - Keep the active cell correct when the player uses stairs, elevators, teleporters, save/load or fast travel.
+- Hidden retained cells have their scene processing disabled and CollisionObject3D layers/masks set to zero; the original settings are restored when the cell becomes active again.
 - Bake/test navigation connectivity across portals separately. This streamer does not create navmesh links, occlusion portals, audio zones or light-probe transitions.
 
 This is cell streaming, not an occlusion-culling renderer. Large rooms, windows and complex sightlines need a separate visibility system and measured rendering strategy.
 
 ## Floating origin
 
-Use ASWorldOriginRebaser only when the project has a clearly defined set of distinct top-level world roots. Assign the player/camera as focus and register every world root that must shift in the physics tick. Do not list both a parent and its child as roots.
+Use ASWorldOriginRebaser only when the project has a clearly defined set of distinct top-level world roots. Assign the player/camera as focus and register every world root that must shift in the physics tick. The component rejects duplicate roots and parent/child overlap so a subtree is not shifted twice.
 
 The rebaser shifts X/Z in a fixed grid and accumulates the inverse offset. Persist world positions through to_absolute_position(local_position); restore them through to_local_position(absolute_position). Keep GIS/project coordinates in the ingestion/build pipeline and convert to local engine coordinates before spawn.
 

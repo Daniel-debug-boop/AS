@@ -12,10 +12,10 @@ This kit supplies reusable gameplay/runtime building blocks. It is not a finishe
 | World | world_chunk_streamer.gd, world_origin_rebaser.gd | Stable-ID async chunk loading and opt-in floating-origin shifts |
 | NPCs | npc_navigation_brain.gd | Patrol/idle/chase/return decisions over NavigationAgent3D |
 | Traffic | traffic_route_graph.gd, traffic_vehicle_agent.gd, traffic_intersection_controller.gd, traffic_population_manager.gd, pedestrian_crossing_request.gd | Lane graph, vehicle routing, junction reservations, signal phases, bounded population and pedestrian calls |
-| Interiors | interior_cell_streamer.gd, interior_cell_trigger.gd, door_interactable.gd | Open-portal room-cell streaming and interaction |
-| Gameplay | interaction_component.gd, interactable.gd, mission_director.gd, health_component.gd, inventory_component.gd, weapon_raycast.gd | Interaction, missions, health, inventory and hitscan adapter |
+| Interiors | interior_cell_streamer.gd, interior_cell_trigger.gd, door_interactable.gd | Open-portal room-cell streaming, inactive-cell simulation shutdown and interaction |
+| Gameplay | interaction_component.gd, interactable.gd, mission_director.gd, health_component.gd, inventory_component.gd, weapon_raycast.gd | Validated interaction, missions, health, inventory and hitscan adapter |
 | Vehicles | vehicle_input_controller.gd | Input mapping for engine-native VehicleBody3D |
-| Persistence | save_service.gd | JSON-only save envelope, checksum, backup recovery and v1 migration |
+| Persistence | save_service.gd | JSON-only save envelope, size/depth limits, checksum, backup recovery and v1 migration |
 | Diagnostics | runtime_diagnostics.gd | Bounded frame-time/custom metric sampling with p50/p95/p99 |
 | Data | data/*.example.json | Example chunk, mission, item, traffic and interior manifests |
 
@@ -32,7 +32,7 @@ Copy required scripts into the target Godot project without overwriting existing
 ## Important integration boundaries
 
 - Chunk streaming does not stitch navigation, collision, roads, portals, HLOD or origin shifts automatically.
-- Interior cell streaming does not implement occlusion portals, navmesh links, acoustic zones or lighting probes.
+- Interior cell streaming disables simulation/collision in hidden retained cells but does not implement occlusion portals, navmesh links, acoustic zones or lighting probes.
 - Traffic uses authored lane centerlines and conflict tables. The initial LOD throttles route decisions; rigid-body physics remains active. The population manager is not a city-scale demand simulator.
 - Native VehicleBody3D is a prototype baseline, not validated realistic vehicle dynamics. Select and test a dedicated vehicle integration when handling quality requires it.
 - Weapon hitscan and interactions are local building blocks, not multiplayer anti-cheat; these local adapters are not a network security boundary.
@@ -42,9 +42,9 @@ Copy required scripts into the target Godot project without overwriting existing
 
 ## Validation status
 
-- Repository CI parses runtime GDScript and runs manifest/contract tests.
+- Repository CI parses runtime GDScript and runs Godot headless behavioral smoke checks plus Python manifest/contract tests.
 - The example traffic/interior manifests are schema/contract examples; referenced scenes are placeholders until a consuming project supplies the scenes.
-- Editor integration, gameplay correctness, navmesh/physics interaction, exported builds, asset rights, memory behavior and target-hardware performance are not certified by a parser test.
+- Editor integration, gameplay correctness, navmesh/physics interaction, exported builds, asset rights, memory behavior and target-hardware performance are not certified by a parser or isolated smoke test.
 - Treat every budget as a project gate that must be measured, not a guarantee.
 
 Read docs/PRODUCTION-READINESS.md before using this kit in a release build.

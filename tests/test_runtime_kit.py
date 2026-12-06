@@ -91,7 +91,7 @@ class RuntimeKitTests(unittest.TestCase):
             "npc_navigation_brain.gd": ["NavigationAgent3D", "PATROL", "CHASE", "RETURN", "navigation_failed", "is_target_reached", "move_and_slide"],
             "interaction_component.gd": ["RayCast3D", "interact", "interaction_performed", "force_raycast_update", "add_exception"],
             "mission_director.gd": ["start_mission", "complete_objective", "fail_mission", "export_state", "import_state", "MissionState.COMPLETED"],
-            "save_service.gd": ["CURRENT_VERSION", "write_save", "read_save", "checksum_sha256", ".bak", "migrated_from", "_is_json_safe"],
+            "save_service.gd": ["CURRENT_VERSION", "write_save", "read_save", "checksum_sha256", ".bak", "migrated_from", "_is_json_safe", "MAX_SAVE_BYTES"],
             "vehicle_input_controller.gd": ["VehicleBody3D", "engine_force", "steering", "InputMap.has_action"],
             "health_component.gd": ["apply_damage", "restore", "revive", "is_finite", "died"],
             "inventory_component.gd": ["load_catalog", "add_item", "remove_item", "export_state", "import_state", "TYPE_INT"],
@@ -102,15 +102,25 @@ class RuntimeKitTests(unittest.TestCase):
             "traffic/traffic_vehicle_agent.gd": ["VehicleBody3D", "ASTrafficRouteGraph", "request_entry", "set_intersection_controllers"],
             "traffic/traffic_population_manager.gd": ["max_active_vehicles", "spawn_radius_m", "despawn_radius_m", "set_simulation_lod", "controller.configure"],
             "traffic/pedestrian_crossing_request.gd": ["request_pedestrian_crossing", "get_interaction_prompt"],
-            "interiors/interior_cell_streamer.gd": ["load_threaded_request", "set_current_cell", "set_portal_open", "hidden_retention_s"],
+            "interiors/interior_cell_streamer.gd": ["load_threaded_request", "set_current_cell", "set_portal_open", "hidden_retention_s", "PROCESS_MODE_DISABLED", "collision_layer = 0"],
             "interiors/interior_cell_trigger.gd": ["body_entered", "set_current_cell"],
-            "world_origin_rebaser.gd": ["accumulated_offset", "to_absolute_position", "to_local_position"],
+            "world_origin_rebaser.gd": ["accumulated_offset", "to_absolute_position", "to_local_position", "is_ancestor_of"],
             "runtime_diagnostics.gd": ["p50", "p95", "p99", "budget_exceeded"],
         }
         for relative_path, tokens in required.items():
             content = (KIT / "scripts" / relative_path).read_text(encoding="utf-8")
             for token in tokens:
                 self.assertIn(token, content, f"{relative_path} missing {token}")
+
+    def test_runtime_smoke_covers_behavioral_regressions(self):
+        smoke = (KIT / "tests/runtime_smoke.gd").read_text(encoding="utf-8")
+        for token in [
+            "junction controller accepts", "pedestrian phase begins",
+            "valid mission state round-trips", "over-limit inventory import is rejected",
+            "non-finite health state is rejected", "corrupt primary recovers",
+            "legacy v1 save remains readable", "oversized save payload is rejected",
+        ]:
+            self.assertIn(token, smoke)
 
     def test_kit_documents_engine_and_network_boundaries(self):
         readme = (KIT / "README.md").read_text(encoding="utf-8")

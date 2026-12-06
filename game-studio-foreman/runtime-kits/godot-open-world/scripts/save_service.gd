@@ -32,12 +32,24 @@ func write_save(subsystems: Dictionary) -> bool:
 		"checksum_sha256": checksum,
 		"subsystems": subsystems.duplicate(true)
 	}
+	var serialized := JSON.stringify(envelope, "\t")
+	if serialized.to_utf8_buffer().size() > MAX_SAVE_BYTES:
+		save_failed.emit("Save payload exceeds the maximum allowed size.")
+		return false
+	var absolute_final := ProjectSettings.globalize_path(save_path)
+	var parent_directory := absolute_final.get_base_dir()
+	if not DirAccess.dir_exists_absolute(parent_directory):
+		var directory_error := DirAccess.make_dir_recursive_absolute(parent_directory)
+		if directory_error != OK:
+			save_failed.emit("Could not create save directory (error %d)." % directory_error)
+			return false
+
 	var temporary_path := save_path + ".tmp"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
 		save_failed.emit("Cannot open temporary save file (error %d)." % FileAccess.get_open_error())
 		return false
-	file.store_string(JSON.stringify(envelope, "\t"))
+	file.store_string(serialized)
 	file.flush()
 	var write_error := file.get_error()
 	file.close()
@@ -47,7 +59,6 @@ func write_save(subsystems: Dictionary) -> bool:
 		return false
 
 	var absolute_tmp := ProjectSettings.globalize_path(temporary_path)
-	var absolute_final := ProjectSettings.globalize_path(save_path)
 	var backup_path := save_path + ".bak"
 	var absolute_backup := ProjectSettings.globalize_path(backup_path)
 	var moved_previous := false
@@ -113,7 +124,6 @@ func _read_save_file(path: String) -> Dictionary:
 	if typeof(subsystems) != TYPE_DICTIONARY or not _is_json_safe(subsystems, 0):
 		return {"ok": false, "reason": "Save subsystem payload is invalid."}
 	if version == 1:
-		# Version 1 had the same subsystem dictionary but no checksum; preserve it through migration.
 		return {"ok": true, "version": CURRENT_VERSION, "subsystems": subsystems.duplicate(true), "migrated_from": 1}
 	if version != CURRENT_VERSION:
 		return {"ok": false, "reason": "Unsupported save version %d." % version}

@@ -1,6 +1,6 @@
 extends Node3D
 class_name ASInteriorCellStreamer
-## Portal-adjacency cell loader. Only the active cell and open-portal neighbours stay visible.
+## Portal-adjacency cell loader. Hidden cells stop processing and collision participation.
 
 signal cell_loaded(cell_id: String, instance: Node3D)
 signal cell_unloaded(cell_id: String)
@@ -17,6 +17,7 @@ var _loaded: Dictionary = {}
 var _pending: Dictionary = {}
 var _hidden_age: Dictionary = {}
 var _desired: Dictionary = {}
+var _cell_runtime_states: Dictionary = {}
 var _current_cell_id := ""
 
 
@@ -99,10 +100,11 @@ func _load_manifest() -> bool:
 		var portal_id := str(item.get("id", "")).strip_edges()
 		var cell_a := str(item.get("a", ""))
 		var cell_b := str(item.get("b", ""))
-		if portal_id.is_empty() or _portals.has(portal_id) or cell_a == cell_b or not _cells.has(cell_a) or not _cells.has(cell_b):
+		var open_value = item.get("open_by_default", false)
+		if typeof(open_value) != TYPE_BOOL or portal_id.is_empty() or _portals.has(portal_id) or cell_a == cell_b or not _cells.has(cell_a) or not _cells.has(cell_b):
 			streaming_error.emit("Invalid portal record: " + portal_id)
 			return false
-		_portals[portal_id] = {"a": cell_a, "b": cell_b, "open": bool(item.get("open_by_default", false))}
+		_portals[portal_id] = {"a": cell_a, "b": cell_b, "open": open_value}
 	return true
 
 
@@ -171,10 +173,12 @@ func _update_visibility_and_retention(delta: float) -> void:
 		if not is_instance_valid(instance):
 			_loaded.erase(cell_id)
 			_hidden_age.erase(cell_id)
+			_cell_runtime_states.erase(cell_id)
 			continue
 		var should_show := _desired.has(cell_id)
 		if instance.visible != should_show:
 			instance.visible = should_show
+			_set_cell_runtime_enabled(str(cell_id), instance, should_show)
 			cell_visibility_changed.emit(str(cell_id), should_show)
 		if should_show:
 			_hidden_age.erase(cell_id)
@@ -184,5 +188,40 @@ func _update_visibility_and_retention(delta: float) -> void:
 			continue
 		_loaded.erase(cell_id)
 		_hidden_age.erase(cell_id)
+		_cell_runtime_states.erase(cell_id)
 		instance.queue_free()
 		cell_unloaded.emit(str(cell_id))
+
+
+func _set_cell_runtime_enabled(cell_id: String, instance: Node3D, enabled: bool) -> void:
+	if enabled:
+		var saved: Array = _cell_runtime_states.get(cell_id, [])
+		for state in saved:
+			var node: Node = state["node"]
+			if not is_instance_valid(node):
+				continue
+			node.process_mode = int(state["process_mode"])
+			if node is CollisionObject3D:
+				var collision_node := node as CollisionObject3D
+				collision_node.collision_layer = int(state["collision_layer"])
+				collision_node.collision_mask = int(state["collision_mask"])
+		_cell_runtime_states.erase(cell_id)
+		return
+	if _cell_runtime_states.has(cell_id):
+		return
+	var saved: Array = []
+	var pending_nodes: Array[Node] = [instance]
+	while not pending_nodes.is_empty():
+		var node: Node = pending_nodes.pop_back()
+		var state := {"node": node, "process_mode": node.process_mode}
+		if node is CollisionObject3D:
+			var collision_node := node as CollisionObject3D
+			state["collision_layer"] = collision_node.collision_layer
+			state["collision_mask"] = collision_node.collision_mask
+			collision_node.collision_layer = 0
+			collision_node.collision_mask = 0
+		saved.append(state)
+		node.process_mode = Node.PROCESS_MODE_DISABLED
+		for child in node.get_children():
+			pending_nodes.append(child)
+	_cell_runtime_states[cell_id] = saved

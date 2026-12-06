@@ -1,7 +1,7 @@
 extends Node
 class_name ASWorldOriginRebaser
-## Floating-origin coordinator. Rebase distinct top-level world roots during the physics tick.
-## Save absolute positions as local_position + accumulated_offset; never persist rebased coordinates alone.
+## Floating-origin coordinator. Rebase distinct registered roots during the physics tick.
+## Persist absolute positions as local_position + accumulated_offset.
 
 signal origin_shifted(shift: Vector3, accumulated_offset: Vector3)
 
@@ -12,6 +12,7 @@ signal origin_shifted(shift: Vector3, accumulated_offset: Vector3)
 
 var accumulated_offset := Vector3.ZERO
 var _focus: Node3D
+var _validated_roots: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -19,6 +20,19 @@ func _ready() -> void:
 	if _focus == null or world_root_paths.is_empty():
 		push_error("ASWorldOriginRebaser requires a focus and explicit world roots.")
 		set_physics_process(false)
+		return
+	for root_path in world_root_paths:
+		var world_root := get_node_or_null(root_path) as Node3D
+		if world_root == null:
+			push_error("ASWorldOriginRebaser has an invalid root path: " + str(root_path))
+			set_physics_process(false)
+			return
+		for existing in _validated_roots:
+			if existing == world_root or existing.is_ancestor_of(world_root) or world_root.is_ancestor_of(existing):
+				push_error("ASWorldOriginRebaser roots must be unique and non-overlapping.")
+				set_physics_process(false)
+				return
+		_validated_roots.append(world_root)
 
 
 func _physics_process(_delta: float) -> void:
@@ -30,12 +44,11 @@ func _physics_process(_delta: float) -> void:
 	var shift := Vector3(snappedf(focus_position.x, snap_grid_m), 0.0, snappedf(focus_position.z, snap_grid_m))
 	if shift.length_squared() < 0.001:
 		return
-	for root_path in world_root_paths:
-		var root := get_node_or_null(root_path) as Node3D
-		if root == null:
-			push_warning("ASWorldOriginRebaser skipped invalid root: " + str(root_path))
+	for world_root in _validated_roots:
+		if not is_instance_valid(world_root):
+			push_warning("ASWorldOriginRebaser skipped a freed world root.")
 			continue
-		root.global_position -= shift
+		world_root.global_position -= shift
 	accumulated_offset += shift
 	origin_shifted.emit(shift, accumulated_offset)
 
