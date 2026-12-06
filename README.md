@@ -24,7 +24,7 @@ Open this repository as your OpenCode workspace; the skills and commands are dis
 `opencode.json` if you do not need asset search.
 
 For an existing game project, copy `.opencode/skills/as-game-production/` and
-`.opencode/commands/as-audit.md` into that project's `.opencode/` directory, then add the
+`.opencode/commands/as-audit.md` and `.opencode/commands/as-build-game.md` into that project's `.opencode/` directory, then add the
 AS repository's root `AGENTS.md` to your project instructions. Merge the `mcp` object from
 `opencode.json` into your existing OpenCode config rather than replacing your config.
 
