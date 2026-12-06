@@ -74,7 +74,6 @@
       ],
       "agent_instructions": "For Unreal Engine projects, prefer the built-in PCG framework over hand-placing repeated environment content. Use graph-based generators for asset utilities, buildings, biomes and world composition. Start with a small deterministic graph and explicit seed; validate generated bounds, actor counts, collision, navigation, HLOD and memory. For large worlds, follow the official PCG + World Partition guidance and assign generated content to Data Layers/HLOD Layers. Never claim a full playable city from PCG alone: traffic, crowds, missions, gameplay, streaming and performance need separate systems and tests.",
       "endpoints": [
-        "https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-framework-in-unreal-engine",
         "https://dev.epicgames.com/documentation/unreal-engine/using-pcg-with-world-partition-in-unreal-engine"
       ],
       "free_tier": true,
