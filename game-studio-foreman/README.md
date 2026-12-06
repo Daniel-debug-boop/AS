@@ -14,6 +14,7 @@ passes or fails.
 game-studio-foreman/
 ├── AGENTS.md                  # The studio operating system: phases, gates, review protocol
 ├── external-toolkits.md       # Verified external MCP servers / skill packs worth merging
+├── engine-addon-integration.md # Engine plugin compatibility, installation and validation protocol
 ├── mcp/servers.json           # Verified MCP bindings (engine, DCC, CAD, browser, art tools)
 ├── skills/                    # Loadable agent skills, one craft each
 │   ├── world-builder/

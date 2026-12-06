@@ -178,7 +178,7 @@ curl -s 'https://ambientcg.com/api/v3/assets?type=material&limit=5&include=downl
 
 ## Agent skills and MCP integrations
 
-`13_agent_skills.json` indexes reusable skills rather than forcing an agent to improvise every workflow.
+`13_agent_skills.json` indexes reusable skills rather than forcing an agent to improvise every workflow. `15_engine_addons.json` routes engine-native plugins and frameworks after the engine is selected; it is not a command to install every plugin.
 Start with the multi-engine router, then load only the focused Godot, Blender or game-design skill needed.
 For 3D asset discovery, the 3DAssets.dev skill pairs with the CC0 source in manifest 02 and its MCP in manifest 11.
 
@@ -197,6 +197,11 @@ review permissions before enabling filesystem or scene-write tools, and save bac
 
 `14_free_resource_catalogs.json` adds meta-catalogues for discovering sources that do not yet have a dedicated
 AS entry. A catalogue license applies to the index itself—not to every linked asset.
+
+`15_engine_addons.json` adds engine-specific systems. Select by the active engine, verify its supported
+engine version and renderer, install only the minimum compatible set, and run a tiny integration scene
+before using it in a production slice. Plugin code, demo assets, textures and sample-project content can
+carry different licenses; preserve each one independently.
 
 ---
 

@@ -1,0 +1,196 @@
+{
+  "manifest_id": "15_engine_addons",
+  "title": "Engine-Specific Plugins, Frameworks & Reference Projects",
+  "version": "1.0.0",
+  "description": "Curated engine-native systems and reference projects. Entries distinguish installable plugins from built-in engine frameworks and sample projects; compatibility and content licensing must be checked per release.",
+  "defaults": {
+    "requires_optimization_gate": false
+  },
+  "entries": [
+    {
+      "id": "godot-protonscatter",
+      "name": "ProtonScatter (Godot 4)",
+      "category": "procedural_tool",
+      "access_method": "direct_api",
+      "url": "https://github.com/HungryProton/scatter",
+      "api_docs_url": "https://github.com/HungryProton/scatter",
+      "formats": [
+        "zip",
+        "json",
+        "glb"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License (addon; demo assets have separate terms)",
+        "url": "https://github.com/HungryProton/scatter/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "The addon is MIT. The repository states that demo 3D assets are MIT, but bundled textures sourced from Textures.com have separate restrictions and must not be redistributed standalone. Verify the exact release branch and Godot 4 compatibility before installation."
+      },
+      "tags": [
+        "godot",
+        "scatter",
+        "foliage",
+        "procedural",
+        "vegetation",
+        "instancing",
+        "addon"
+      ],
+      "agent_instructions": "Use ProtonScatter for editor-authored procedural placement of vegetation and repeated environmental props in Godot 4. Install the Godot 4 branch/release, enable the plugin, and create a small test scene before applying it to production terrain. Keep source meshes and texture licenses in individual provenance sidecars; do not assume the demo folder's texture rights are covered by the addon MIT license. Test density, collision, culling, LOD transitions and runtime cost on the target renderer and hardware.",
+      "endpoints": [
+        "https://github.com/HungryProton/scatter"
+      ],
+      "example_request": "git clone --depth 1 https://github.com/HungryProton/scatter.git",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Useful companion to Terrain3D: Terrain3D handles terrain surfaces/clipmaps; ProtonScatter handles authored procedural distribution. They solve different layers and should be profiled together."
+    },
+    {
+      "id": "unreal-pcg-framework",
+      "name": "Unreal Engine Procedural Content Generation (PCG) Framework",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-framework-in-unreal-engine",
+      "api_docs_url": "https://dev.epicgames.com/documentation/unreal-engine/pcg-development-guides",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "PROPRIETARY-FREE",
+        "name": "Built-in Unreal Engine feature; governed by Unreal Engine EULA",
+        "url": "https://www.unrealengine.com/eula/unreal",
+        "attribution_required": false,
+        "notes": "This is an engine feature, not a separately MIT-licensed plugin. Unreal Engine EULA and project licensing apply. Do not redistribute engine binaries or example content outside permitted terms."
+      },
+      "tags": [
+        "unreal",
+        "pcg",
+        "procedural",
+        "worldbuilding",
+        "biomes",
+        "buildings",
+        "world_partition",
+        "engine_plugin"
+      ],
+      "agent_instructions": "For Unreal Engine projects, prefer the built-in PCG framework over hand-placing repeated environment content. Use graph-based generators for asset utilities, buildings, biomes and world composition. Start with a small deterministic graph and explicit seed; validate generated bounds, actor counts, collision, navigation, HLOD and memory. For large worlds, follow the official PCG + World Partition guidance and assign generated content to Data Layers/HLOD Layers. Never claim a full playable city from PCG alone: traffic, crowds, missions, gameplay, streaming and performance need separate systems and tests.",
+      "endpoints": [
+        "https://dev.epicgames.com/documentation/unreal-engine/using-pcg-with-world-partition-in-unreal-engine"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Core Unreal capability for procedural worldbuilding. PCG generates and organizes content; it does not automatically provide gameplay, traffic simulation or finished art direction."
+    },
+    {
+      "id": "unreal-city-sample-pcg",
+      "name": "Epic City Sample PCG (reference project)",
+      "category": "level_editor",
+      "access_method": "browser_session_or_user_prompt",
+      "url": "https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68",
+      "api_docs_url": "https://dev.epicgames.com/documentation/unreal-engine/city-sample-pcg-for-unreal-engine",
+      "formats": [
+        "zip",
+        "json",
+        "glb"
+      ],
+      "license": {
+        "spdx": "PROPRIETARY-FREE",
+        "name": "Epic sample content; Unreal Engine/Fab terms apply",
+        "url": "https://www.unrealengine.com/eula/unreal",
+        "attribution_required": false,
+        "notes": "Reference/sample project, not a permissively licensed asset pack. Fab listing indicates AI usage is not allowed. Do not use its content for AI training, do not rehost or redistribute its assets, and verify current Epic/Fab terms before using any content in a shipped project. Use the PCG graphs and official documentation as learning references within permitted terms."
+      },
+      "tags": [
+        "unreal",
+        "city_sample",
+        "pcg",
+        "world_partition",
+        "nanite",
+        "foliage",
+        "reference_project",
+        "urban"
+      ],
+      "search_url_template": "https://www.fab.com/search?q={query}",
+      "agent_instructions": "Use this as an Unreal PCG architecture reference, not as a freely redistributable asset source. Study the graph decomposition for arterial roads, districts, blocks, lots, parks and vegetation, then build original project graphs and original or separately licensed assets. The sample demonstrates procedural city construction but does not include the full traffic-light and pedestrian AI setup needed for a playable city. Respect Fab's current AI-use restriction and content license; never ingest the sample assets into model training or publish them independently.",
+      "endpoints": [
+        "https://dev.epicgames.com/documentation/unreal-engine/city-sample-pcg-for-unreal-engine",
+        "https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68"
+      ],
+      "free_tier": true,
+      "requires_account": true,
+      "notes": "High-value reference for agent-assisted city graph design. Its content permissions are restrictive; treat it as a reference project, not a general free asset pack."
+    },
+    {
+      "id": "unity-terrain-tools",
+      "name": "Unity Terrain Tools (Unity 6)",
+      "category": "procedural_tool",
+      "access_method": "direct_api",
+      "url": "https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/terrain-tools",
+      "api_docs_url": "https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/terrain-tools",
+      "formats": [
+        "json",
+        "zip",
+        "exr"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Unity package license; inspect installed package metadata",
+        "url": "https://unity.com/legal/as-terms",
+        "attribution_required": true,
+        "notes": "Install from the Unity Registry and inspect the package's own LICENSE/Third Party Notices. Do not assume Unity Asset Store EULA or the editor license automatically governs every package component. Unity Asset Store content is prohibited for AI/ML training without express permission."
+      },
+      "tags": [
+        "unity",
+        "terrain",
+        "erosion",
+        "heightmap",
+        "sculpting",
+        "procedural",
+        "unity6"
+      ],
+      "agent_instructions": "Use Unity's Terrain Tools package when a Unity 6 project needs erosion brushes, sculpting tools, brush-mask filters, heightmap import/export or batch terrain-tile settings. Install through Window > Package Manager > Unity Registry > Terrain Tools. Pin the package version in Packages/manifest.json and confirm the project's exact Unity editor version. Treat it as an editor authoring tool, not a runtime world-streaming solution. Verify the installed package license and notices, then test terrain import, tile seams, collision and runtime performance in the target build.",
+      "endpoints": [
+        "https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/terrain-tools"
+      ],
+      "example_request": "Add com.unity.terrain-tools through Unity Package Manager; pin the resolved version in Packages/manifest.json.",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Official terrain authoring extension. It complements Unity's built-in Terrain system but does not replace world streaming, runtime LOD or target-device profiling."
+    },
+    {
+      "id": "unity-entities-graphics",
+      "name": "Unity Entities Graphics (Unity 6 DOTS)",
+      "category": "procedural_tool",
+      "access_method": "direct_api",
+      "url": "https://docs.unity.com/en-us/engine/6000.0/manual/packages-list/packages-all/pack-safe/com-unity-entities-graphics",
+      "api_docs_url": "https://docs.unity.com/en-us/engine/6000.0/manual/packages-list/packages-all/pack-safe/com-unity-entities-graphics",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Unity package license; inspect installed package metadata",
+        "url": "https://unity.com/legal/as-terms",
+        "attribution_required": true,
+        "notes": "Package source and bundled dependencies may carry separate licenses. Inspect the resolved package metadata and Third Party Notices before redistribution; this entry does not grant rights to third-party content."
+      },
+      "tags": [
+        "unity",
+        "dots",
+        "entities",
+        "instancing",
+        "rendering",
+        "lod",
+        "crowds"
+      ],
+      "agent_instructions": "Evaluate Entities Graphics when a Unity 6 project needs DOTS-based mesh rendering, instanced rendering and LOD for large numbers of entities. Install a package version explicitly released for the project's editor version; the cited 1.5.0 release is documented for Unity 6000.0. Do not migrate the whole game to DOTS solely for a benchmark: prototype one representative crowd/prop scene, compare CPU and GPU frame times against the existing renderer, and keep only if the measured result wins on target hardware. Record package dependencies and licenses.",
+      "endpoints": [
+        "https://docs.unity.com/en-us/engine/6000.0/manual/packages-list/packages-all/pack-safe/com-unity-entities-graphics"
+      ],
+      "example_request": "Add com.unity.entities.graphics through Unity Package Manager and pin the resolved package version.",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Useful for dense instance-heavy scenes, but introduces DOTS/ECS architecture and migration costs. Benchmark before adopting."
+    }
+  ]
+}
