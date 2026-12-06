@@ -64,7 +64,7 @@ func configure(definition: Dictionary) -> bool:
 		var phase_id := str(item.get("id", "")).strip_edges()
 		var duration := float(item.get("duration_s", 0.0))
 		var green = item.get("green_movements", [])
-		if phase_id.is_empty() or phase_ids.has(phase_id) or duration < 1.0 or typeof(green) != TYPE_ARRAY or green.is_empty():
+		if phase_id.is_empty() or phase_ids.has(phase_id) or not is_finite(duration) or duration < 1.0 or typeof(green) != TYPE_ARRAY or green.is_empty():
 			return false
 		phase_ids[phase_id] = true
 		var phase_movements := PackedStringArray()
@@ -93,7 +93,11 @@ func configure(definition: Dictionary) -> bool:
 
 
 func _process(delta: float) -> void:
-	if _phases.is_empty():
+	advance_time(delta)
+
+
+func advance_time(delta: float) -> void:
+	if _phases.is_empty() or not is_finite(delta) or delta < 0.0:
 		return
 	_time_left = maxf(0.0, _time_left - delta)
 	match _aspect:
