@@ -26,6 +26,12 @@ The production workflow lives in [`game-studio-foreman/AGENTS.md`](game-studio-f
 
 ## 1. Route before you build
 
+**Vertical-slice rule:** never interpret “make a big realistic open world” as permission to generate a whole city. Start with one measured block (default 100 × 100 m), one core 3–5 minute gameplay loop, one enterable building with 2–4 rooms, real door portals, and a tested street-to-room navmesh route. Expand one adjacent chunk at a time only after the current slice passes static and runtime gates. Use `game-studio-foreman/playbooks/open-world-city.md` and `templates/project-brief.example.json`.
+
+Before implementation, require explicit engine/version, geographic area and dataset, source/target CRS, exact target hardware, renderer/resolution, frame-time budget, gameplay loop, first milestone and non-goals. If any are unknown, ask instead of inventing them. Run `scripts/validate_project_brief.py docs/project-brief.json` at G0. The example brief is not user confirmation. Every converted GIS/3D asset also needs a sidecar based on `templates/asset-provenance.example.json`; validate it with `scripts/validate_asset_sidecar.py SIDEcar.json` before import.
+
+GIS and scanned 3D sources are not production-ready. Follow `specs/gis_asset_ingestion.md`: preserve provenance, reproject to a local metric CRS, rebase origin, validate axis/scale, repair geometry/normals/UVs/materials, and test chunk seams before import.
+
 Read the manifests in this order and take the first source that satisfies the request.
 
 | # | Manifest | Use it for |
@@ -332,7 +338,11 @@ Full contract and acceptance tests: `specs/interior_streaming.md`.
 
 ---
 
-## 9. Verification — the only accepted proof of done
+## 9. Runtime profiling is a separate gate
+
+Static GLB/cluster audits do not measure GPU frame time, decoded texture residency, shader cost, physics cost or streaming stalls. Capture on the exact target device using `specs/engine_profiling.md` and, for Godot 4.4+, `addons/as_profiler/as_profiler.gd`; validate with `scripts/validate_engine_profile.py`. Missing or unsupported metrics are unverified, never zero. Never call a static audit a profiler.
+
+## 10. Verification — the only accepted proof of done
 
 Run these before claiming anything works. All must exit `0`.
 
@@ -384,7 +394,7 @@ python3 scripts/attributions.py --sidecars assets --check     # credits complete
 
 ---
 
-## 10. Agent skills, MCP and discovery routing
+## 11. Agent skills, MCP and discovery routing
 
 - Before starting a task, inspect `13_agent_skills.json`. Choose the smallest relevant skill set; do not install every skill pack.
 - Prefer the multi-engine router for engine detection, then a focused Godot, Blender or game-design skill. Check the target engine version and pin third-party skill repositories to a commit or release for reproducibility.

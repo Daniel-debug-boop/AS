@@ -18,7 +18,7 @@ licenses recorded for assets, tools, datasets, and linked resources in the manif
 
 ## OpenCode integration
 
-AS includes a native OpenCode skill, an `/as-audit` command, and a project MCP configuration.
+AS includes a native OpenCode skill, `/as-plan-slice` and `/as-audit` commands, and a project MCP configuration.
 Open this repository as your OpenCode workspace; the skill and command are discovered from
 `.opencode/`. The included config enables the optional 3DAssets.dev remote MCP. Disable it in
 `opencode.json` if you do not need asset search.
@@ -36,7 +36,7 @@ opencode
 
 On Windows PowerShell, run `.\check.ps1 all`; on macOS/Linux/Git Bash, run `./check.sh all`. Both runners use the pinned `requirements-dev.txt` inside a project-local virtual environment.
 
-Inside OpenCode, run `/as-audit` to execute the repository validation workflow. Check MCP status
+Inside OpenCode, run `/as-plan-slice` to define and validate the first milestone before implementation, then `/as-audit` to execute the repository validation workflow. Check MCP status
 with `opencode mcp list`. Only enable editor MCPs for the engine actually used; see
 `game-studio-foreman/mcp/servers.json` for the catalogue and loopback/security notes.
 
@@ -48,6 +48,13 @@ with `opencode mcp list`. Only enable editor MCPs for the engine actually used; 
 AS/
 ├── AGENTS.md                        # Binding constitution: prohibitions, gate, AAA quality bar
 ├── specs/interior_streaming.md      # Doors, room cells, portal culling, per-room budget
+├── specs/gis_asset_ingestion.md     # CRS, scale, geometry, UV and material repair
+├── specs/engine_profiling.md        # Runtime profile evidence contract
+├── addons/as_profiler/as_profiler.gd # Godot 4.4+ runtime capture helper
+├── templates/project-brief.example.json
+├── schemas/project-brief.schema.json
+├── schemas/asset-provenance.schema.json
+├── templates/asset-provenance.example.json
 ├── schema/manifest.schema.json      # JSON Schema (draft 2020-12), incl. production + per-room budgets
 ├── manifests/
 │   ├── 01_gis_3d_cities.json        # PLATEAU, German CityGML, 3D BAG, Overture, OSM Overpass
@@ -77,6 +84,9 @@ AS/
     ├── check_links.py               # resolves every URL in the manifests
     ├── audit_glb.py                 # asset budget, and --room for a single interior cell
     ├── audit_cluster.py             # aggregate frame: street + visible rooms, incl. lights
+    ├── validate_project_brief.py    # G0 scope/hardware/dataset readiness
+    ├── validate_asset_sidecar.py    # provenance + manifest-route validation
+    ├── validate_engine_profile.py   # runtime evidence vs target budget
     └── attributions.py              # ATTRIBUTIONS.md from sidecars; --check fails a missing credit
 ```
 
@@ -98,6 +108,18 @@ AS/
 | `14_free_resource_catalogs` | Discovering additional free assets and geospatial MCP servers | Mixed; check every linked source |
 
 ---
+
+## Start with a real vertical slice
+
+Do not ask an agent to generate a whole AAA city in one prompt. AS now defines a repeatable first milestone: one real 100 × 100 m block, 3–8 exterior shells, one enterable building with 2–4 rooms, portal culling, street-to-room navigation and one 3–5 minute gameplay loop. The project brief forces the engine, dataset/AOI, CRS, target hardware, renderer, frame budget and non-goals to be explicit before code is generated.
+
+- [Open-world vertical-slice playbook](game-studio-foreman/playbooks/open-world-city.md)
+- OpenCode command: `/as-plan-slice` (scope first, build second)
+- [Project brief template](templates/project-brief.example.json) and [schema](schemas/project-brief.schema.json)
+- [GIS/3D ingestion and repair contract](specs/gis_asset_ingestion.md)
+- [Runtime profiling contract](specs/engine_profiling.md)
+
+Run `python scripts/validate_project_brief.py docs/project-brief.json` at G0. A sample brief is a template, not confirmation of your location or hardware.
 
 ## Production operating layer
 
@@ -199,8 +221,7 @@ python3 scripts/audit_glb.py build/rooms/lobby_l0.glb --room \
   --budget-from manifests/12_interiors_furniture.json
 ```
 
-`audit_glb.py` has no dependencies: it reads the GLB container directly and measures what the
-engine would pay for, then fails on any budget violation. `--json` emits a report designed to be
+`audit_glb.py` has no dependencies: it reads static GLB container metrics. It does not measure actual GPU VRAM, shader cost, physics cost or runtime frame time. Run the target engine profiler separately; static success is not a runtime pass. `--json` emits a report designed to be
 attached to the asset sidecar.
 
 ---

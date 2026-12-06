@@ -4,9 +4,11 @@
 #   ./check.sh                 # interactive menu
 #   ./check.sh all             # every check, in order
 #   ./check.sh manifests       # schema + invariants + budgets
+#   ./check.sh brief           # validate docs/project-brief.json at G0
 #   ./check.sh tests           # unit tests
 #   ./check.sh links           # every URL resolves (add --strict for bot-wall failures)
 #   ./check.sh attributions    # ATTRIBUTIONS.md from sidecars, fail on a missing credit
+#   ./check.sh sidecars        # validate provenance sidecars against AS manifests
 #   ./check.sh room FILE.glb   # one interior room against the per-room budget
 #   ./check.sh cluster FILE... # one frame: street + visible rooms, aggregate budget
 #
@@ -36,6 +38,13 @@ run_manifests() {
   "$PY" scripts/validate_manifests.py
 }
 
+run_brief() {
+  ensure_python
+  local brief="${PROJECT_BRIEF:-docs/project-brief.json}"
+  [ -f "$brief" ] || { echo "ERROR: missing $brief (copy templates/project-brief.example.json first)"; return 2; }
+  "$PY" scripts/validate_project_brief.py "$brief"
+}
+
 run_tests() {
   ensure_python
   echo "── unit tests ────────────────────────────────────────"
@@ -46,6 +55,18 @@ run_links() {
   ensure_python
   echo "── links ────────────────────────────────────────────"
   "$PY" scripts/check_links.py "$@"
+}
+
+run_sidecars() {
+  ensure_python
+  local dir="${SIDECARS:-assets}"
+  if [ ! -d "$dir" ]; then echo "  skipped: no sidecar directory '$dir'"; return 0; fi
+  local found=0
+  while IFS= read -r -d '' file; do
+    found=1
+    "$PY" scripts/validate_asset_sidecar.py "$file"
+  done < <(find "$dir" -type f -name '*.sidecar.json' -print0)
+  if [ "$found" -eq 0 ]; then echo "  skipped: no *.sidecar.json files found in '$dir'"; fi
 }
 
 run_attributions() {
@@ -76,10 +97,12 @@ run_cluster() {
 run_all() {
   run_manifests
   run_tests
+  if [ -f "${PROJECT_BRIEF:-docs/project-brief.json}" ]; then run_brief; else echo "── G0 brief skipped: docs/project-brief.json not created yet ──"; fi
   run_links
+  run_sidecars
   run_attributions
   echo
-  echo "✔ all checks passed. Room/cluster audits need asset paths: ./check.sh room FILE.glb"
+  echo "Configured checks completed. Any skipped/unverified gates are listed above. Room/cluster audits need asset paths: ./check.sh room FILE.glb"
 }
 
 menu() {
@@ -88,10 +111,12 @@ menu() {
   echo "  1) all"
   echo "  2) manifests (schema, ids, budgets)"
   echo "  3) unit tests"
-  echo "  4) links (every URL)"
-  echo "  5) attributions → ATTRIBUTIONS.md"
-  echo "  6) room audit      (per-room budget)"
-  echo "  7) cluster audit   (street + visible rooms)"
+  echo "  4) G0 project brief"
+  echo "  5) links (every URL)"
+  echo "  6) provenance sidecars"
+  echo "  7) attributions → ATTRIBUTIONS.md"
+  echo "  8) room audit      (per-room budget)"
+  echo "  9) cluster audit   (street + visible rooms)"
   echo "  q) quit"
   printf "  choice: "
   read -r choice
@@ -99,10 +124,12 @@ menu() {
     1) run_all ;;
     2) run_manifests ;;
     3) run_tests ;;
-    4) run_links ;;
-    5) run_attributions ;;
-    6) printf "  room .glb path: "; read -r glb; run_room "$glb" ;;
-    7) printf "  .glb paths (street first, space separated): "; read -r -a files; run_cluster "${files[@]}" ;;
+    4) run_brief ;;
+    5) run_links ;;
+    6) run_sidecars ;;
+    7) run_attributions ;;
+    8) printf "  room .glb path: "; read -r glb; run_room "$glb" ;;
+    9) printf "  .glb paths (street first, space separated): "; read -r -a files; run_cluster "${files[@]}" ;;
     q|Q) exit 0 ;;
     *) echo "  unknown choice: $choice"; exit 2 ;;
   esac
@@ -112,6 +139,8 @@ case "${1:-}" in
   all)          run_all ;;
   manifests|validate) run_manifests ;;
   tests|test) run_tests ;;
+  brief) run_brief ;;
+  sidecars) run_sidecars ;;
   links)        shift; run_links "$@" ;;
   attributions|credits) run_attributions ;;
   room)         shift; run_room "$@" ;;

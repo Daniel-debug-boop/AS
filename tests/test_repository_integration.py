@@ -32,6 +32,22 @@ class RepositoryIntegrationTests(unittest.TestCase):
         self.assertIn("name: as-game-production", header)
         self.assertIn("description:", header)
 
+    def test_open_world_production_workflow_files_are_present(self):
+        required = [
+            "specs/gis_asset_ingestion.md",
+            "specs/engine_profiling.md",
+            "schemas/project-brief.schema.json",
+            "schemas/asset-provenance.schema.json",
+            "addons/as_profiler/as_profiler.gd",
+            "scripts/validate_project_brief.py",
+            "scripts/validate_asset_sidecar.py",
+            "scripts/validate_engine_profile.py",
+            ".opencode/commands/as-plan-slice.md",
+        ]
+        for relative_path in required:
+            with self.subTest(path=relative_path):
+                self.assertTrue((ROOT / relative_path).is_file(), relative_path)
+
 
 if __name__ == "__main__":
     unittest.main()
