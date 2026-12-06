@@ -191,7 +191,6 @@ func _on_body_entered(body: Node3D) -> void:
     var manager := get_tree().current_scene
     if manager.has_method("collect_pickup"):
         manager.collect_pickup()
-    queue_free()
 ''',
 "README.md": r'''# {name}
 
