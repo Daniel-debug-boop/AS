@@ -80,6 +80,7 @@ AS/
 │   ├── skills/
 │   └── playbooks/
 └── scripts/
+    ├── create_game_starter.py      # generate a playable Godot 4 systems graybox starter
     ├── validate_manifests.py        # schema + cross-manifest invariants + budget presence
     ├── check_links.py               # resolves every URL in the manifests
     ├── audit_glb.py                 # asset budget, and --room for a single interior cell
