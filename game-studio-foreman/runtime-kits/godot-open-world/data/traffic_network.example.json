@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "coordinate_space": "world_local_m",
+  "lanes": [
+    {
+      "id": "east_approach",
+      "points": [[-80, 0, 0], [-25, 0, 0], [-8, 0, 0]],
+      "speed_limit_kph": 35,
+      "successors": ["north_exit"],
+      "movements_by_successor": {"north_exit": "east_to_north"}
+    },
+    {
+      "id": "west_approach",
+      "points": [[80, 0, 0], [25, 0, 0], [8, 0, 0]],
+      "speed_limit_kph": 35,
+      "successors": ["south_exit"],
+      "movements_by_successor": {"south_exit": "west_to_south"}
+    },
+    {
+      "id": "north_exit",
+      "points": [[-8, 0, 0], [-8, 0, -35], [-8, 0, -80]],
+      "speed_limit_kph": 35,
+      "successors": [],
+      "movements_by_successor": {}
+    },
+    {
+      "id": "south_exit",
+      "points": [[8, 0, 0], [8, 0, 35], [8, 0, 80]],
+      "speed_limit_kph": 35,
+      "successors": [],
+      "movements_by_successor": {}
+    }
+  ],
+  "intersections": [
+    {
+      "id": "central_junction",
+      "movements": [
+        {"id": "east_to_north", "from_lane": "east_approach", "to_lane": "north_exit", "conflicts": ["west_to_south"]},
+        {"id": "west_to_south", "from_lane": "west_approach", "to_lane": "south_exit", "conflicts": ["east_to_north"]}
+      ],
+      "phases": [
+        {"id": "east_west_turns", "duration_s": 12, "green_movements": ["east_to_north"]},
+        {"id": "west_east_turns", "duration_s": 12, "green_movements": ["west_to_south"]}
+      ]
+    }
+  ]
+}
