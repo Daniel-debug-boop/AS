@@ -37,6 +37,9 @@ class RuntimeKitTests(unittest.TestCase):
             "save_service.gd": ["CURRENT_VERSION", "write_save", "read_save", "JSON.parse_string"],
             "vehicle_input_controller.gd": ["VehicleBody3D", "engine_force", "steering"],
             "health_component.gd": ["apply_damage", "restore", "died"],
+            "inventory_component.gd": ["load_catalog", "add_item", "remove_item", "export_state", "import_state"],
+            "weapon_raycast.gd": ["PhysicsRayQueryParameters3D", "intersect_ray", "apply_damage"],
+            "door_interactable.gd": ["set_open", "set_locked", "AnimationPlayer"],
         }
         for filename, tokens in required.items():
             content = (KIT / "scripts" / filename).read_text(encoding="utf-8")
@@ -51,6 +54,9 @@ class RuntimeKitTests(unittest.TestCase):
         self.assertIn("server authoritative", integration.lower())
         self.assertIn("NavigationAgent3D", integration)
         self.assertIn("target hardware", readme.lower())
+        items = json.loads((KIT / "data/item_catalog.example.json").read_text(encoding="utf-8"))
+        item_ids = [entry["id"] for entry in items["items"]]
+        self.assertEqual(len(item_ids), len(set(item_ids)))
 
 
 if __name__ == "__main__":
