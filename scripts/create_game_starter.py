@@ -122,6 +122,7 @@ var pickups := 0
 var complete := false
 var paused := false
 var hud: Label
+@onready var pickup: Area3D = $Pickup
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
@@ -142,6 +143,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func collect_pickup() -> void:
     pickups += 1
     complete = pickups >= 1
+    _set_pickup_collected(complete)
     _refresh()
 
 func save_game() -> void:
@@ -160,7 +162,13 @@ func load_game() -> void:
         return
     pickups = int(data.get("pickups", 0))
     complete = bool(data.get("complete", false))
+    _set_pickup_collected(complete)
     _refresh()
+
+func _set_pickup_collected(collected: bool) -> void:
+    if is_instance_valid(pickup):
+        pickup.visible = not collected
+        pickup.set_deferred("monitoring", not collected)
 
 func _make_hud() -> void:
     var layer := CanvasLayer.new()
