@@ -61,10 +61,12 @@ jobs:
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path /tmp/as-starter --quit-after 3
       - name: Parse Godot open-world runtime kit scripts
         run: |
-          mkdir -p /tmp/as-runtime-kit/scripts /tmp/as-runtime-kit/data /tmp/as-runtime-kit/tests
+          mkdir -p /tmp/as-runtime-kit/scripts /tmp/as-runtime-kit/data /tmp/as-runtime-kit/tests /tmp/as-runtime-kit/shaders
           cp -R game-studio-foreman/runtime-kits/godot-open-world/scripts/. /tmp/as-runtime-kit/scripts/
+          cp -R game-studio-foreman/runtime-kits/godot-open-world/shaders/. /tmp/as-runtime-kit/shaders/
           cp game-studio-foreman/runtime-kits/godot-open-world/data/*.json /tmp/as-runtime-kit/data/
           cp game-studio-foreman/runtime-kits/godot-open-world/tests/runtime_smoke.gd /tmp/as-runtime-kit/tests/runtime_smoke.gd
+          cp game-studio-foreman/runtime-kits/godot-open-world/tests/visual_smoke.gd /tmp/as-runtime-kit/tests/visual_smoke.gd
           cat > /tmp/as-runtime-kit/project.godot <<'EOF'
           config_version=5
           [application]
@@ -75,6 +77,8 @@ jobs:
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path /tmp/as-runtime-kit --quit
       - name: Run Godot runtime smoke tests
         run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path /tmp/as-runtime-kit --script res://tests/runtime_smoke.gd
+      - name: Run Godot visual profile and shader smoke tests
+        run: /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path /tmp/as-runtime-kit --script res://tests/visual_smoke.gd
       - name: Compile Python scripts
         run: python -m compileall -q scripts tests
       - name: Run unit tests
