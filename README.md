@@ -19,8 +19,8 @@ licenses recorded for assets, tools, datasets, and linked resources in the manif
 ## OpenCode integration
 
 AS includes a native OpenCode skill, `/as-plan-slice` and `/as-audit` commands, and a project MCP configuration.
-Open this repository as your OpenCode workspace; the skill and command are discovered from
-`.opencode/`. The included config enables the optional 3DAssets.dev remote MCP. Disable it in
+Open this repository as your OpenCode workspace; the skills and commands are discovered from
+`.opencode/`. Use `/as-plan-slice` to scope a milestone and `/as-build-game` to orchestrate implementation, QA and profiling. The included config enables the optional 3DAssets.dev remote MCP. Disable it in
 `opencode.json` if you do not need asset search.
 
 For an existing game project, copy `.opencode/skills/as-game-production/` and
@@ -126,6 +126,18 @@ Run `python scripts/validate_project_brief.py docs/project-brief.json` at G0. A 
 The `game-studio-foreman/` directory contains the production process that complements the source manifests: G0–G6 gates, critic review protocol, reusable skills for world building, asset routing, interiors, art, gameplay and performance, plus genre playbooks and editor MCP bindings.
 
 Start here: [Game Studio Foreman guide](game-studio-foreman/README.md) · [Studio rules](game-studio-foreman/AGENTS.md) · [MCP bindings](game-studio-foreman/mcp/servers.json) · [Playbooks](game-studio-foreman/playbooks/) · [Skills](game-studio-foreman/skills/).
+
+## Generate a playable systems starter
+
+For a new Godot 4.4+ project, generate an original third-person graybox with movement, mouse-look, sprint, jump, pickup objective, pause and JSON save/load:
+
+```bash
+python scripts/create_game_starter.py --name "My Game" --output ../MyGame
+```
+
+Open the generated project in Godot and run it. This is a systems scaffold, not finished art; it is not marked runtime-tested until you open and test it in the engine.
+
+Use `/as-build-game` in OpenCode to orchestrate the full vertical-slice workflow.
 
 ## Quickstart
 
