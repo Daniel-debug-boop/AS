@@ -37,11 +37,17 @@ func _physics_process(delta: float) -> void:
         velocity.y -= _gravity * delta
     _repath_timer -= delta
     _update_perception()
+    if mode == Mode.IDLE:
+        velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
+        velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
+        move_and_slide()
+        return
     if _repath_timer <= 0.0:
         _repath_timer = repath_interval
         _update_destination()
     if agent.is_navigation_finished():
         if mode == Mode.PATROL and patrol_points.size() > 0:
+            target_reached.emit(patrol_points[_patrol_index])
             _patrol_index = (_patrol_index + 1) % patrol_points.size()
             _set_destination(patrol_points[_patrol_index].global_position)
         elif mode == Mode.RETURN:
