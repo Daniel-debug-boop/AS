@@ -54,6 +54,11 @@ jobs:
           renderer/rendering_method="gl_compatibility"
           EOF
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path /tmp/as-godot-smoke --quit
+      - name: Generate and smoke-test the Godot game starter
+        run: |
+          python scripts/create_game_starter.py --name "AS CI Starter" --output /tmp/as-starter
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path /tmp/as-starter --quit
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path /tmp/as-starter --quit-after 3
       - name: Compile Python scripts
         run: python -m compileall -q scripts tests
       - name: Run unit tests
