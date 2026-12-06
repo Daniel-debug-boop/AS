@@ -94,8 +94,9 @@ func _world_to_grid(position: Vector3) -> Vector2i:
 
 func _request_nearby(center: Vector2i) -> void:
     var requests := 0
+    var per_frame_limit := maxi(1, max_loads_per_frame)
     for chunk_id in _records:
-        if requests >= max_loads_per_frame:
+        if requests >= per_frame_limit:
             break
         if _instances.has(chunk_id) or _pending.has(chunk_id):
             continue
