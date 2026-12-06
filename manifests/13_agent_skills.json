@@ -304,6 +304,42 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "Official Epic Games plugin and skill; specialized to Claude Code and Unreal Editor, not a general cross-agent skill."
+    },
+    {
+      "id": "as-production-orchestrator",
+      "name": "AS Production Orchestrator Skill",
+      "category": "agent_skill",
+      "access_method": "direct_download",
+      "url": "https://github.com/Daniel-debug-boop/AS/tree/main/game-studio-foreman/skills/production-orchestrator",
+      "api_docs_url": "https://github.com/Daniel-debug-boop/AS/blob/main/game-studio-foreman/skills/production-orchestrator/SKILL.md",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "AS repository terms pending repository-level license selection",
+        "url": "https://github.com/Daniel-debug-boop/AS",
+        "attribution_required": true,
+        "notes": "The AS repository has no repository-level LICENSE yet. Treat the skill source as all-rights-reserved until the owner selects a license; linked tools, assets and dependencies retain their own terms."
+      },
+      "tags": [
+        "agent_skill",
+        "orchestration",
+        "production",
+        "qa",
+        "profiling",
+        "godot",
+        "unity",
+        "unreal"
+      ],
+      "agent_instructions": "Use this skill to coordinate bounded game-production tasks from G0 scope through playable vertical slice, QA, target-hardware profiling and release evidence. Read the playbook and project brief first; inspect the real project and connected tools; select one engine and only compatible plugins; create an evidence-backed backlog; delegate only tasks with stable interfaces; run tests after every integration; preserve asset provenance and licenses. Never call a generated scaffold AAA or release-ready without actual engine, gameplay, QA and profiling evidence.",
+      "endpoints": [
+        "https://github.com/Daniel-debug-boop/AS/blob/main/game-studio-foreman/playbooks/game-production-pipeline.md"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Native AS production skill; invoke via copied OpenCode skill directory or use the /as-build-game command in the AS workspace."
     }
   ]
 }

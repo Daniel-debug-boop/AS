@@ -14,7 +14,9 @@ passes or fails.
 game-studio-foreman/
 ├── AGENTS.md                  # The studio operating system: phases, gates, review protocol
 ├── external-toolkits.md       # Verified external MCP servers / skill packs worth merging
+├── playbooks/game-production-pipeline.md # End-to-end scope-to-release workflow
 ├── engine-addon-integration.md # Engine plugin compatibility, installation and validation protocol
+├── engine-stack-selection.md  # Godot/Unreal/Unity/web stack tradeoffs
 ├── mcp/servers.json           # Verified MCP bindings (engine, DCC, CAD, browser, art tools)
 ├── skills/                    # Loadable agent skills, one craft each
 │   ├── world-builder/
@@ -22,7 +24,8 @@ game-studio-foreman/
 │   ├── interior-designer/
 │   ├── art-director/
 │   ├── gameplay-integrator/
-│   └── performance-surgeon/
+│   ├── performance-surgeon/
+│   └── production-orchestrator/
 └── playbooks/                 # Genre production plans with acceptance tests
     ├── open-world-city.md
     ├── district-with-interiors.md   # city + enterable buildings, ≤ 24 rooms (composite scope)
@@ -30,7 +33,8 @@ game-studio-foreman/
     ├── multiplayer-shooter.md
     ├── arcade-racing.md
     ├── survival-horror.md
-    └── 2d-metroidvania.md
+    ├── 2d-metroidvania.md
+    └── game-production-pipeline.md
 ```
 
 ---
@@ -65,7 +69,7 @@ do is make every hour of agent time converge toward a shipping bar instead of a 
 1. Use this integrated directory inside the AS repository.
 2. Give the agent `game-studio-foreman/AGENTS.md` for production process and the repository-root `AGENTS.md` for source, license and optimization rules.
 3. Register the MCP servers in `game-studio-foreman/mcp/servers.json` for the engine and DCC you picked.
-4. Start with a playbook, not with code.
+4. Start with a playbook, not with code. Use `/as-build-game` to coordinate the full implementation and verification loop.
 
 ```bash
 # One repository now contains both the resource manifests and studio workflows.
@@ -103,5 +107,6 @@ G2 with hand-modelled buildings fails as surely as G5 with a 4M-triangle chunk.
 | `art-director` | Materials, palette, lighting, density, decals, UI consistency |
 | `gameplay-integrator` | Physics, vehicles, characters, interaction, save systems |
 | `performance-surgeon` | Draw calls, triangles, VRAM, streaming, stutter |
+| `production-orchestrator` | Coordinates bounded implementation, QA, profiling and release evidence |
 
 Load the one that matches the task; they cross-reference rather than duplicate.
