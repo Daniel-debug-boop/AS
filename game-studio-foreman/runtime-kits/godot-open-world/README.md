@@ -17,6 +17,7 @@ This kit supplies reusable gameplay/runtime building blocks. It is not a finishe
 | Vehicles | vehicle_input_controller.gd | Input mapping for engine-native VehicleBody3D |
 | Persistence | save_service.gd | JSON-only save envelope, size/depth limits, checksum, backup recovery and v1 migration |
 | Diagnostics | runtime_diagnostics.gd | Bounded frame-time/custom metric sampling with p50/p95/p99 |
+| Visuals | scripts/visual_profile.gd, shaders/*.gdshader | Color-grade presets and reusable terrain, wet-surface, foliage and water shader templates |
 | Data | data/*.example.json | Example chunk, mission, item, traffic and interior manifests |
 
 ## Installation
@@ -27,7 +28,10 @@ Copy required scripts into the target Godot project without overwriting existing
 2. Use engine-native physics/navigation or a compatible addon listed in the AS manifests.
 3. Build real environment assets through the GIS/provenance/optimization gates; this runtime kit does not create city geometry.
 4. Integrate one small vertical slice first: player, one streamed world chunk, one NPC, one interior portal, one traffic junction, one mission and save/load.
-5. Run actual engine scenes, exported builds and target hardware profiles. Keep CPU and GPU frame time separate.
+5. Copy the visual profile helper and shader templates only where needed; bind real PBR textures from the asset manifests.
+6. Run actual engine scenes, exported builds and target hardware profiles. Keep CPU and GPU frame time separate.
+
+See [Visual Quality Kit](docs/VISUAL-QUALITY.md) for color grades, shader inputs, renderer limits and integration checks. The templates provide reusable rendering techniques, not finished art or a photorealism guarantee.
 
 ## Important integration boundaries
 
