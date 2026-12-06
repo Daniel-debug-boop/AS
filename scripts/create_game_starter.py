@@ -124,6 +124,7 @@ var paused := false
 var hud: Label
 
 func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_ALWAYS
     _make_hud()
     _refresh()
 
