@@ -46,6 +46,8 @@ Create a clean project and establish:
 Prefer maintained engine systems and manifest sources over hand-written replacements. Prototype
 one feature at a time; do not add dependencies without a compatibility record.
 
+For Godot open-world projects, use the modular reference systems in `runtime-kits/godot-open-world/`. Select only the modules needed for the slice and test them in the declared Godot version; the kit is not a substitute for project-specific integration.
+
 ## 3. World builder — data and streaming
 
 Preserve raw source data. Reproject GIS to local metric coordinates and record CRS, vertical datum,
