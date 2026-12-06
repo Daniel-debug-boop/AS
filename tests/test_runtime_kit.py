@@ -122,6 +122,30 @@ class RuntimeKitTests(unittest.TestCase):
         ]:
             self.assertIn(token, smoke)
 
+
+    def test_visual_quality_kit_resources_and_contracts(self):
+        required = [
+            "scripts/visual_profile.gd",
+            "shaders/terrain_triplanar.gdshader",
+            "shaders/wet_pbr_surface.gdshader",
+            "shaders/foliage_wind.gdshader",
+            "shaders/water_surface.gdshader",
+            "tests/visual_smoke.gd",
+            "docs/VISUAL-QUALITY.md",
+        ]
+        for relative_path in required:
+            self.assertTrue((KIT / relative_path).is_file(), relative_path)
+
+        profile = (KIT / "scripts/visual_profile.gd").read_text(encoding="utf-8")
+        docs = (KIT / "docs/VISUAL-QUALITY.md").read_text(encoding="utf-8")
+        self.assertIn("natural_day", profile)
+        self.assertIn("cinematic_night", profile)
+        self.assertIn("TONE_MAPPER_ACES", profile)
+        self.assertIn('renderer == "forward_plus"', profile)
+        self.assertIn("Compatibility", docs)
+        self.assertIn("SSR", docs)
+        self.assertIn("does not prove", docs.lower())
+
     def test_kit_documents_engine_and_network_boundaries(self):
         readme = (KIT / "README.md").read_text(encoding="utf-8")
         integration = (KIT / "docs/INTEGRATION.md").read_text(encoding="utf-8")
