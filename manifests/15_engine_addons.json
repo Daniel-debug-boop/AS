@@ -1,7 +1,7 @@
 {
   "manifest_id": "15_engine_addons",
   "title": "Engine-Specific Plugins, Frameworks & Reference Projects",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Curated engine-native systems and reference projects. Entries distinguish installable plugins from built-in engine frameworks and sample projects; compatibility and content licensing must be checked per release.",
   "defaults": {
     "requires_optimization_gate": false
@@ -367,6 +367,45 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "Input abstraction layer; verify the package version against the project's editor before installation."
+    },
+    {
+      "id": "godot-limboai",
+      "name": "LimboAI (Godot 4 behavior trees and state machines)",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://github.com/limbonaut/limboai",
+      "api_docs_url": "https://limboai.readthedocs.io/",
+      "homepage": "https://godotengine.org/asset-library/asset/3787",
+      "formats": [
+        "zip",
+        "json"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License (plugin source; demo art separately CC BY 4.0)",
+        "url": "https://github.com/limbonaut/limboai/blob/master/LICENSE",
+        "attribution_required": true,
+        "notes": "The plugin source is MIT. The upstream repository states the demo project art assets are CC BY 4.0; do not assume those assets are covered by the plugin license. Keep the relevant notices and per-asset provenance."
+      },
+      "tags": [
+        "godot",
+        "ai",
+        "behavior_tree",
+        "state_machine",
+        "npc",
+        "blackboard",
+        "debugger",
+        "addon"
+      ],
+      "agent_instructions": "Use LimboAI when a Godot project needs maintainable behavior trees and hierarchical state machines for NPCs, enemies or companion logic. Pin a release compatible with the exact Godot version: upstream documents 1.6.x for Godot 4.4/4.5/4.6 and 1.4.x for Godot 4.4/4.5; do not use 1.8.x on Godot 4.4 because it requires Godot 4.6+. Start with one NPC behavior tree and a visual debugger capture. Profile decision frequency and agent count; use distance tiers for crowds. Plugin source is MIT; demo art is separately CC BY 4.0 and must not be treated as MIT.",
+      "endpoints": [
+        "https://github.com/limbonaut/limboai/releases",
+        "https://godotengine.org/asset-library/asset/3787",
+        "https://limboai.readthedocs.io/"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Recommended optional AI authoring addon for complex NPC behavior. It complements NavigationAgent3D; it does not replace pathfinding, perception design, animation, traffic logic or profiling."
     }
   ]
 }
