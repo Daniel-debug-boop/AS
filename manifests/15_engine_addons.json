@@ -191,6 +191,210 @@
       "free_tier": true,
       "requires_account": false,
       "notes": "Useful for dense instance-heavy scenes, but introduces DOTS/ECS architecture and migration costs. Benchmark before adopting."
+    },
+    {
+      "id": "unreal-mass-entity",
+      "name": "Unreal Mass Entity / Mass Gameplay",
+      "category": "procedural_tool",
+      "access_method": "direct_download",
+      "url": "https://dev.epicgames.com/documentation/unreal-engine/mass-entity-in-unreal-engine",
+      "api_docs_url": "https://dev.epicgames.com/documentation/unreal-engine/mass-entity-in-unreal-engine",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "PROPRIETARY-FREE",
+        "name": "Built-in Unreal Engine feature; Unreal Engine EULA applies",
+        "url": "https://www.unrealengine.com/eula/unreal",
+        "attribution_required": false,
+        "notes": "Engine feature, not an independently permissive plugin. Engine EULA and any sample-content terms apply; do not redistribute engine binaries or sample assets outside permitted terms."
+      },
+      "tags": [
+        "unreal",
+        "mass_entity",
+        "ecs",
+        "crowds",
+        "agents",
+        "simulation"
+      ],
+      "agent_instructions": "Use Mass Entity for large populations of data-oriented agents when ordinary Actor-per-NPC approaches exceed the measured CPU budget. Start with a small Mass processor and representation test; define fragment ownership, update frequency, LOD/representation transitions and navigation integration. Keep nearby gameplay-critical NPCs as richer actors if needed, and reduce update rates or representation detail at distance. Profile entity count, processor cost, memory and behavior correctness before scaling. Do not assume Mass automatically supplies believable pedestrian AI or traffic logic.",
+      "endpoints": [
+        "https://dev.epicgames.com/documentation/unreal-engine/mass-entity-in-unreal-engine"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "A scalable simulation framework, not a complete crowd/traffic game system."
+    },
+    {
+      "id": "unreal-niagara",
+      "name": "Unreal Niagara VFX System",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://dev.epicgames.com/documentation/unreal-engine/niagara-overview",
+      "api_docs_url": "https://dev.epicgames.com/documentation/unreal-engine/niagara-overview",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "PROPRIETARY-FREE",
+        "name": "Built-in Unreal Engine feature; Unreal Engine EULA applies",
+        "url": "https://www.unrealengine.com/eula/unreal",
+        "attribution_required": false,
+        "notes": "Engine feature, not an independently permissive plugin. Engine EULA and any sample-content terms apply; do not redistribute engine binaries or sample assets outside permitted terms."
+      },
+      "tags": [
+        "unreal",
+        "niagara",
+        "vfx",
+        "particles",
+        "gpu_particles",
+        "effects"
+      ],
+      "agent_instructions": "Use Niagara for authored real-time effects such as dust, rain, sparks, impacts, fire and environmental ambience. Build one representative effect, expose artist-facing parameters, set scalability settings and fixed bounds, then profile GPU and CPU cost on target hardware. Use distance and quality tiers; avoid spawning unbounded particles or expensive translucent overdraw. Keep effect source assets and textures separately licensed.",
+      "endpoints": [
+        "https://dev.epicgames.com/documentation/unreal-engine/niagara-overview"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Powerful VFX authoring and simulation system. High particle counts and transparency can still be expensive."
+    },
+    {
+      "id": "unreal-control-rig",
+      "name": "Unreal Control Rig",
+      "category": "art_tool",
+      "access_method": "direct_download",
+      "url": "https://dev.epicgames.com/documentation/unreal-engine/control-rig-in-unreal-engine",
+      "api_docs_url": "https://dev.epicgames.com/documentation/unreal-engine/control-rig-in-unreal-engine",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "PROPRIETARY-FREE",
+        "name": "Built-in Unreal Engine feature; Unreal Engine EULA applies",
+        "url": "https://www.unrealengine.com/eula/unreal",
+        "attribution_required": false,
+        "notes": "Engine feature, not an independently permissive plugin. Engine EULA and any sample-content terms apply; do not redistribute engine binaries or sample assets outside permitted terms."
+      },
+      "tags": [
+        "unreal",
+        "control_rig",
+        "animation",
+        "rigging",
+        "ik",
+        "procedural_animation"
+      ],
+      "agent_instructions": "Use Control Rig for in-engine rig controls, procedural adjustments and animation authoring workflows. Verify skeleton hierarchy and retargeting compatibility before building controls. Prototype one character with locomotion, one IK use case and one animation transition; check runtime evaluation cost and animation quality. Do not treat Control Rig as a substitute for a properly rigged character, authored animation library or motion-capture cleanup.",
+      "endpoints": [
+        "https://dev.epicgames.com/documentation/unreal-engine/control-rig-in-unreal-engine"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Animation/rigging framework; source character rigs and animation clips remain separately licensed."
+    },
+    {
+      "id": "unity-cinemachine",
+      "name": "Unity Cinemachine",
+      "category": "procedural_tool",
+      "access_method": "direct_api",
+      "url": "https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/index.html",
+      "api_docs_url": "https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/index.html",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Unity Registry package; inspect package license and notices",
+        "url": "https://unity.com/legal/as-terms",
+        "attribution_required": true,
+        "notes": "Pin the package version and inspect its package.json, LICENSE and Third Party Notices. Package code and sample assets may have different terms; Asset Store content is not automatically covered by the package license."
+      },
+      "tags": [
+        "unity",
+        "cinemachine",
+        "camera",
+        "third_person",
+        "cinematic",
+        "camera_blends"
+      ],
+      "agent_instructions": "Use Cinemachine for camera rigs, third-person follow, framing, blends and camera behavior instead of building a bespoke camera stack. Pin a package release compatible with the project's Unity editor and render pipeline. Create a camera test scene covering wall obstruction, fast turns, stairs, tight interiors and transitions; tune damping and collision behavior against the actual character controller. Profile camera update cost and validate controller input.",
+      "endpoints": [
+        "https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/index.html"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Camera framework; it does not supply character movement or game-specific camera design."
+    },
+    {
+      "id": "unity-addressables",
+      "name": "Unity Addressables",
+      "category": "procedural_tool",
+      "access_method": "direct_api",
+      "url": "https://docs.unity3d.com/Packages/com.unity.addressables@2.7/manual/index.html",
+      "api_docs_url": "https://docs.unity3d.com/Packages/com.unity.addressables@2.7/manual/index.html",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Unity Registry package; inspect package license and notices",
+        "url": "https://unity.com/legal/as-terms",
+        "attribution_required": true,
+        "notes": "Pin the package version and inspect its package.json, LICENSE and Third Party Notices. Package code and sample assets may have different terms; Asset Store content is not automatically covered by the package license."
+      },
+      "tags": [
+        "unity",
+        "addressables",
+        "asset_loading",
+        "streaming",
+        "bundles",
+        "content_delivery"
+      ],
+      "agent_instructions": "Use Addressables to identify, load and release content by address/label and to support remote or local content catalogs. Pin the package version. Define ownership and release rules for every loaded handle, build content catalogs in CI, and test cold-cache, warm-cache, offline, interrupted-download and catalog-update paths. Do not assume Addressables automatically performs world partitioning, scene design or memory budgeting; implement chunk ownership and unload policy explicitly.",
+      "endpoints": [
+        "https://docs.unity3d.com/Packages/com.unity.addressables@2.7/manual/index.html"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Asset delivery and lifetime management layer, not a world-streaming system by itself."
+    },
+    {
+      "id": "unity-input-system",
+      "name": "Unity Input System",
+      "category": "procedural_tool",
+      "access_method": "direct_api",
+      "url": "https://docs.unity3d.com/Packages/com.unity.inputsystem@1.14/manual/index.html",
+      "api_docs_url": "https://docs.unity3d.com/Packages/com.unity.inputsystem@1.14/manual/index.html",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Unity Registry package; inspect package license and notices",
+        "url": "https://unity.com/legal/as-terms",
+        "attribution_required": true,
+        "notes": "Pin the package version and inspect its package.json, LICENSE and Third Party Notices. Package code and sample assets may have different terms; Asset Store content is not automatically covered by the package license."
+      },
+      "tags": [
+        "unity",
+        "input_system",
+        "gamepad",
+        "keyboard",
+        "rebinding",
+        "accessibility"
+      ],
+      "agent_instructions": "Use the Input System for action maps, keyboard/mouse/gamepad support and rebinding. Pin the package version, define gameplay/UI action maps and control schemes, and test device disconnect/reconnect, rebinding persistence, focus changes and simultaneous devices. Keep input actions separate from gameplay state so the same actions can drive menus, gameplay and accessibility settings.",
+      "endpoints": [
+        "https://docs.unity3d.com/Packages/com.unity.inputsystem@1.14/manual/index.html"
+      ],
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Input abstraction layer; verify the package version against the project's editor before installation."
     }
   ]
 }
