@@ -47,7 +47,7 @@ func _run() -> void:
 		world_environment.environment.tonemap_mode == Environment.TONE_MAPPER_ACES,
 		"profile selects ACES tonemapping"
 	)
-	_check(world_environment.environment.adjustments_enabled, "profile enables BCS color adjustments")
+	_check(world_environment.environment.adjustment_enabled, "profile enables BCS color adjustments")
 	_check(not world_environment.environment.glow_enabled, "low quality keeps glow disabled")
 	_check(
 		not VisualProfile.apply(world_environment, &"unknown_grade", &"low"),
