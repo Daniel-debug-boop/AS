@@ -108,6 +108,5 @@ G2 with hand-modelled buildings fails as surely as G5 with a 4M-triangle chunk.
 | `gameplay-integrator` | Physics, vehicles, characters, interaction, save systems |
 | `performance-surgeon` | Draw calls, triangles, VRAM, streaming, stutter |
 | `production-orchestrator` | Coordinates bounded implementation, QA, profiling and release evidence |
-| `production-orchestrator` | Coordinates the full production pipeline, bounded subtasks and evidence
 
 Load the one that matches the task; they cross-reference rather than duplicate.
