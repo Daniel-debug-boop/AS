@@ -88,15 +88,15 @@ class RuntimeKitTests(unittest.TestCase):
     def test_runtime_modules_expose_required_contracts(self):
         required = {
             "world_chunk_streamer.gd": ["load_threaded_request", "load_threaded_get_status", "chunk_loaded", "chunk_unloaded"],
-            "npc_navigation_brain.gd": ["NavigationAgent3D", "PATROL", "CHASE", "RETURN", "move_and_slide"],
-            "interaction_component.gd": ["RayCast3D", "interact", "interaction_performed"],
-            "mission_director.gd": ["start_mission", "complete_objective", "fail_mission", "export_state", "import_state"],
+            "npc_navigation_brain.gd": ["NavigationAgent3D", "PATROL", "CHASE", "RETURN", "navigation_failed", "is_target_reached", "move_and_slide"],
+            "interaction_component.gd": ["RayCast3D", "interact", "interaction_performed", "force_raycast_update", "add_exception"],
+            "mission_director.gd": ["start_mission", "complete_objective", "fail_mission", "export_state", "import_state", "MissionState.COMPLETED"],
             "save_service.gd": ["CURRENT_VERSION", "write_save", "read_save", "checksum_sha256", ".bak", "migrated_from", "_is_json_safe"],
-            "vehicle_input_controller.gd": ["VehicleBody3D", "engine_force", "steering"],
-            "health_component.gd": ["apply_damage", "restore", "died"],
-            "inventory_component.gd": ["load_catalog", "add_item", "remove_item", "export_state", "import_state"],
-            "weapon_raycast.gd": ["PhysicsRayQueryParameters3D", "intersect_ray", "apply_damage"],
-            "door_interactable.gd": ["set_open", "set_locked", "AnimationPlayer"],
+            "vehicle_input_controller.gd": ["VehicleBody3D", "engine_force", "steering", "InputMap.has_action"],
+            "health_component.gd": ["apply_damage", "restore", "revive", "is_finite", "died"],
+            "inventory_component.gd": ["load_catalog", "add_item", "remove_item", "export_state", "import_state", "TYPE_INT"],
+            "weapon_raycast.gd": ["PhysicsRayQueryParameters3D", "intersect_ray", "apply_damage", "get_parent"],
+            "door_interactable.gd": ["set_open", "set_locked", "AnimationPlayer", "door_state_changed.emit"],
             "traffic/traffic_route_graph.gd": ["ASTrafficRouteGraph", "load_from_dictionary", "get_point_on_lane", "get_successors", "get_intersection_id_for_movement"],
             "traffic/traffic_intersection_controller.gd": ["request_entry", "release_exit", "request_pedestrian_crossing", "Aspect.YELLOW", "Aspect.WALK"],
             "traffic/traffic_vehicle_agent.gd": ["VehicleBody3D", "ASTrafficRouteGraph", "request_entry", "set_intersection_controllers"],
@@ -117,6 +117,7 @@ class RuntimeKitTests(unittest.TestCase):
         integration = (KIT / "docs/INTEGRATION.md").read_text(encoding="utf-8")
         traffic = (KIT / "docs/TRAFFIC-AND-POPULATION.md").read_text(encoding="utf-8")
         world_scale = (KIT / "docs/INTERIORS-AND-WORLD-SCALE.md").read_text(encoding="utf-8")
+        production = (KIT / "docs/PRODUCTION-READINESS.md").read_text(encoding="utf-8")
         self.assertIn("not a finished open-world game", readme)
         self.assertIn("not a network security boundary", readme)
         self.assertIn("server-authoritative", integration.lower())
@@ -126,6 +127,7 @@ class RuntimeKitTests(unittest.TestCase):
         self.assertIn("pedestrian", traffic.lower())
         self.assertIn("Floating origin", world_scale)
         self.assertIn("GPU", world_scale)
+        self.assertIn("target-device", production.lower())
         self.assertIn("source routes", readme)
 
 
