@@ -55,6 +55,22 @@ save_service.write_save(payload)
 
 After load, validate each subsystem payload and restore it explicitly. Never deserialize arbitrary object instances or execute code from a save file. Add migrations before changing the save schema version.
 
+## Inventory and combat
+
+1. Copy `item_catalog.example.json` to `res://data/items.json`, then define project-specific stable item IDs and stack limits.
+2. Attach `inventory_component.gd` to the player or inventory service and set its catalog path.
+3. Use `add_item` / `remove_item` and handle `inventory_changed`; the module intentionally contains no UI, crafting, equipment slots or economy rules.
+4. Attach `weapon_raycast.gd` to a weapon/controller node, assign camera and actor paths, and add a `fire_weapon` Input Map action.
+5. Damage targets by adding `health_component.gd` as a child named `HealthComponent`, or implement `apply_damage(amount, source)` on the collider.
+6. Add server-authoritative damage validation, ammo/reload, recoil, animation, audio, hit effects, line-of-sight rules and accessibility before production. The hitscan module is a local prototype adapter, not a multiplayer anti-cheat boundary.
+
+## Doors and enterable interiors
+
+1. Attach `door_interactable.gd` to the imported door root; assign an AnimationPlayer with `open` and `close` animations (or configure alternate animation names).
+2. Add a RayCast3D to the player and use `interaction_component.gd` to call the door's `interact(actor)` method.
+3. Test locked/unlocked behavior, animation interruption, collision timing, save persistence and traversal in both directions.
+4. This module does not implement portal occlusion, room-cell streaming or navmesh links. Follow `specs/interior_streaming.md` and the district-with-interiors playbook for those requirements.
+
 ## Vehicle tuning
 
 The input adapter expects VehicleBody3D and correctly configured VehicleWheel3D children. Set wheel positions, use_as_traction/use_as_steering, wheel radius, suspension and friction in a dedicated test scene. Validate braking, reverse, slope, curb impact, rollover and controller input. Use a physics plugin only when its Godot version and target platform are confirmed; preserve its license notices.
