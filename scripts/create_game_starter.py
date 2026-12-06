@@ -27,13 +27,19 @@ sprint={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":Shift)]
 interact={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69)]}
 pause={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":Escape)]}
 ''',
-"scenes/main.tscn": r'''[gd_scene load_steps=3 format=3]
+"scenes/main.tscn": r'''[gd_scene load_steps=8 format=3]
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="3"]
 [sub_resource type="BoxShape3D" id="GroundShape"]
 size = Vector3(40, 1, 40)
 [sub_resource type="BoxMesh" id="GroundMesh"]
 size = Vector3(40, 1, 40)
+[sub_resource type="SphereShape3D" id="PickupShape"]
+radius = 0.4
+[sub_resource type="SphereMesh" id="PickupMesh"]
+radius = 0.4
+height = 0.8
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
 [node name="Sun" type="DirectionalLight3D" parent="."]
