@@ -118,6 +118,79 @@
       "free_tier": true,
       "requires_account": true,
       "notes": "High-value reference for agent-assisted city graph design. Its content permissions are restrictive; treat it as a reference project, not a general free asset pack."
+    },
+    {
+      "id": "unity-terrain-tools",
+      "name": "Unity Terrain Tools (Unity 6)",
+      "category": "procedural_tool",
+      "access_method": "direct_api",
+      "url": "https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/terrain-tools",
+      "api_docs_url": "https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/terrain-tools",
+      "formats": [
+        "json",
+        "zip",
+        "exr"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Unity package license; inspect installed package metadata",
+        "url": "https://unity.com/legal/as-terms",
+        "attribution_required": true,
+        "notes": "Install from the Unity Registry and inspect the package's own LICENSE/Third Party Notices. Do not assume Unity Asset Store EULA or the editor license automatically governs every package component. Unity Asset Store content is prohibited for AI/ML training without express permission."
+      },
+      "tags": [
+        "unity",
+        "terrain",
+        "erosion",
+        "heightmap",
+        "sculpting",
+        "procedural",
+        "unity6"
+      ],
+      "agent_instructions": "Use Unity's Terrain Tools package when a Unity 6 project needs erosion brushes, sculpting tools, brush-mask filters, heightmap import/export or batch terrain-tile settings. Install through Window > Package Manager > Unity Registry > Terrain Tools. Pin the package version in Packages/manifest.json and confirm the project's exact Unity editor version. Treat it as an editor authoring tool, not a runtime world-streaming solution. Verify the installed package license and notices, then test terrain import, tile seams, collision and runtime performance in the target build.",
+      "endpoints": [
+        "https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/terrain-tools"
+      ],
+      "example_request": "Add com.unity.terrain-tools through Unity Package Manager; pin the resolved version in Packages/manifest.json.",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Official terrain authoring extension. It complements Unity's built-in Terrain system but does not replace world streaming, runtime LOD or target-device profiling."
+    },
+    {
+      "id": "unity-entities-graphics",
+      "name": "Unity Entities Graphics (Unity 6 DOTS)",
+      "category": "procedural_tool",
+      "access_method": "direct_api",
+      "url": "https://docs.unity.com/en-us/engine/6000.0/manual/packages-list/packages-all/pack-safe/com-unity-entities-graphics",
+      "api_docs_url": "https://docs.unity.com/en-us/engine/6000.0/manual/packages-list/packages-all/pack-safe/com-unity-entities-graphics",
+      "formats": [
+        "json",
+        "zip"
+      ],
+      "license": {
+        "spdx": "MIXED-CHECK-PER-ASSET",
+        "name": "Unity package license; inspect installed package metadata",
+        "url": "https://unity.com/legal/as-terms",
+        "attribution_required": true,
+        "notes": "Package source and bundled dependencies may carry separate licenses. Inspect the resolved package metadata and Third Party Notices before redistribution; this entry does not grant rights to third-party content."
+      },
+      "tags": [
+        "unity",
+        "dots",
+        "entities",
+        "instancing",
+        "rendering",
+        "lod",
+        "crowds"
+      ],
+      "agent_instructions": "Evaluate Entities Graphics when a Unity 6 project needs DOTS-based mesh rendering, instanced rendering and LOD for large numbers of entities. Install a package version explicitly released for the project's editor version; the cited 1.5.0 release is documented for Unity 6000.0. Do not migrate the whole game to DOTS solely for a benchmark: prototype one representative crowd/prop scene, compare CPU and GPU frame times against the existing renderer, and keep only if the measured result wins on target hardware. Record package dependencies and licenses.",
+      "endpoints": [
+        "https://docs.unity.com/en-us/engine/6000.0/manual/packages-list/packages-all/pack-safe/com-unity-entities-graphics"
+      ],
+      "example_request": "Add com.unity.entities.graphics through Unity Package Manager and pin the resolved package version.",
+      "free_tier": true,
+      "requires_account": false,
+      "notes": "Useful for dense instance-heavy scenes, but introduces DOTS/ECS architecture and migration costs. Benchmark before adopting."
     }
   ]
 }
