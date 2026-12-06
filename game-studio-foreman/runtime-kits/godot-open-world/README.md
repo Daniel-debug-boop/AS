@@ -27,7 +27,7 @@ Copy required scripts into the target Godot project without overwriting existing
 2. Use engine-native physics/navigation or a compatible addon listed in the AS manifests.
 3. Build real environment assets through the GIS/provenance/optimization gates; this runtime kit does not create city geometry.
 4. Integrate one small vertical slice first: player, one streamed world chunk, one NPC, one interior portal, one traffic junction, one mission and save/load.
-5. Run actual engine scenes, exported builds and target-hardware profiles. Keep CPU and GPU frame time separate.
+5. Run actual engine scenes, exported builds and target hardware profiles. Keep CPU and GPU frame time separate.
 
 ## Important integration boundaries
 
