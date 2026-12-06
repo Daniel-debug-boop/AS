@@ -45,13 +45,13 @@ static func apply(
 	enable_forward_plus_screen_space_effects: bool = false
 ) -> bool:
 	if world_environment == null:
-		push_error("ASVisualProfile requires a valid WorldEnvironment.")
+		push_warning("ASVisualProfile requires a valid WorldEnvironment.")
 		return false
 	if not GRADES.has(grade):
-		push_error("Unknown AS color grade: %s" % String(grade))
+		push_warning("Unknown AS color grade: %s" % String(grade))
 		return false
 	if not QUALITY_TIERS.has(quality):
-		push_error("Unknown AS visual quality tier: %s" % String(quality))
+		push_warning("Unknown AS visual quality tier: %s" % String(quality))
 		return false
 
 	if world_environment.environment == null:
@@ -66,7 +66,7 @@ static func apply(
 	environment.tonemap_white = float(settings["white"])
 
 	# Godot applies these adjustments after tonemapping. A project LUT is optional.
-	environment.adjustments_enabled = true
+	environment.adjustment_enabled = true
 	environment.adjustment_brightness = float(settings["brightness"])
 	environment.adjustment_contrast = float(settings["contrast"])
 	environment.adjustment_saturation = float(settings["saturation"])
