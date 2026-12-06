@@ -23,9 +23,9 @@ move_back={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83)]
 move_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65)]}
 move_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68)]}
 jump={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":32)]}
-sprint={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":Shift)]}
+sprint={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194325)]}
 interact={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69)]}
-pause={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":Escape)]}
+pause={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194305)]}
 ''',
 "scenes/main.tscn": r'''[gd_scene load_steps=8 format=3]
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="1"]
