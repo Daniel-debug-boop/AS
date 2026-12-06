@@ -7,3 +7,7 @@ class_name ASInteractable
 
 func interact(_actor: Node) -> void:
     pass
+
+
+func get_interaction_prompt() -> String:
+    return interaction_prompt
